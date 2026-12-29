@@ -8,6 +8,8 @@ test('shell vierge, CLI réelle et canari sans erreur console', async ({ page })
   });
 
   await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Concevoir avec précision.' })).toBeVisible();
+  await page.goto('/studio/cad-2d');
   await expect(page.locator('.app-shell')).toBeVisible();
   await expect(page.locator('.context-drawer')).toBeVisible();
   await expect(page.locator('.cad-canvas')).toBeVisible();

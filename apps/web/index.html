@@ -1,11 +1,28 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="dark" class="theme-dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#11161d" />
-    <meta name="description" content="NEXUS-CAD LAB — environnement CAO 2D déterministe" />
-    <title>NEXUS-CAD LAB · Assembly.cad</title>
+    <meta name="theme-color" content="#030406" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="NEXUS — environnement Obsidian de CAO déterministe, CAD 3D et workflows d’ingénierie." />
+    <meta property="og:title" content="NEXUS · Obsidian Engineering" />
+    <meta property="og:description" content="Concevoir, vérifier et livrer avec précision." />
+    <meta property="og:image" content="/assets/theme/og-preview.png" />
+    <link rel="icon" type="image/svg+xml" href="/assets/theme/favicon.svg" />
+    <title>NEXUS · Obsidian Engineering</title>
+    <script>
+      (() => {
+        let theme = 'dark';
+        try {
+          const stored = localStorage.getItem('nexus-cad.theme.v1');
+          if (stored === 'blueprint' || stored === 'dark') theme = stored;
+        } catch { /* Le thème sombre reste le repli explicite. */ }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.classList.remove('theme-dark', 'theme-blueprint');
+        document.documentElement.classList.add(`theme-${theme}`);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

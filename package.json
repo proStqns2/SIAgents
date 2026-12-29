@@ -15,11 +15,12 @@
     "typecheck": "turbo run typecheck && pnpm typecheck:serverless",
     "typecheck:serverless": "tsc -p api/tsconfig.json",
     "test": "turbo run test",
+    "test:contrast": "node scripts/check-contrast.mjs",
     "lint": "turbo run lint && eslint api playwright.config.ts e2e",
     "audit:dependencies": "depcruise --config .depcruiserrc.cjs --exclude node_modules apps/web/src packages/unified-kernel/src services/api/src",
     "audit:bundle": "pnpm build && size-limit",
     "test:e2e": "playwright test",
-    "ci": "pnpm typecheck && pnpm test && pnpm lint && pnpm audit:dependencies && pnpm audit:bundle && pnpm test:e2e"
+    "ci": "pnpm typecheck && pnpm test && pnpm test:contrast && pnpm lint && pnpm audit:dependencies && pnpm audit:bundle && pnpm test:e2e"
   },
   "size-limit": [
     {
@@ -55,6 +56,7 @@
     "@types/node": "^22.20.8",
     "dependency-cruiser": "^18.9.1",
     "eslint": "^9.39.5",
+    "sharp": "^0.35.6",
     "size-limit": "^14.3.0",
     "turbo": "^2.5.0",
     "typescript-eslint": "^8.79.0"

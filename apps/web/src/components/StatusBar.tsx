@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { VersionSchema, formatSI, type Version } from '@nexus-cad/unified-kernel';
 import { useDocumentStore } from '../store/document-store';
 import { useUiStore, type StatusToggle } from '../store/ui-store';
+import { SyncStatusBadge } from './SyncStatus';
 
 const TOGGLES: Array<{ id: StatusToggle; label: string; available: boolean }> = [
   { id: 'osnap', label: 'OSNAP', available: true },
@@ -72,6 +73,7 @@ export function StatusBar() {
       <div className={`status-message ${lastError ? 'error' : ''}`} role={lastError ? 'alert' : 'status'}>
         {lastError ?? `${document.entities.length} entité(s) · révision ${document.revision}`}
       </div>
+      <SyncStatusBadge />
       <span
         className="build-indicator"
         data-verified={version ? 'true' : 'false'}

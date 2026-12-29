@@ -4,6 +4,8 @@ import { ArenaHealthSchema } from '@nexus-cad/unified-kernel';
 import { useDocumentStore } from '../store/document-store';
 import { useUiStore } from '../store/ui-store';
 import { downloadDocument, readDocumentFile, saveDocumentLocally } from '../lib/persistence';
+import { toggleTheme } from '../lib/theme';
+import { Moon, Sun } from '@nexus-cad/icons';
 
 const LABS = [
   { id: 'general', label: 'Général · 2D', available: true },
@@ -17,7 +19,6 @@ export function TopBar() {
   const document = useDocumentStore((state) => state.document);
   const replaceDocument = useDocumentStore((state) => state.replaceDocument);
   const theme = useUiStore((state) => state.theme);
-  const setTheme = useUiStore((state) => state.setTheme);
   const setCommandPaletteOpen = useUiStore((state) => state.setCommandPaletteOpen);
   const fileInput = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -56,10 +57,10 @@ export function TopBar() {
 
   return (
     <header className="top-bar">
-      <div className="top-brand">
-        <span className="brand-mark">N/</span>
-        <span><strong>NEXUS</strong><small>CAD LAB</small></span>
-      </div>
+      <Link to="/" className="top-brand" aria-label="NEXUS · retour au Hub">
+        <img className="brand-mark" src="/assets/theme/logo-mark.svg" width="31" height="31" alt="" />
+        <span><strong>NEXUS</strong><small>OBSIDIAN</small></span>
+      </Link>
       <div className="breadcrumb" aria-label="Fil d’Ariane">
         <span>Workspace</span><b>›</b><span>Project</span><b>›</b><strong>{document.meta.name}</strong>
       </div>
@@ -87,7 +88,8 @@ export function TopBar() {
           Share <span className="soon-badge">Bientôt</span>
         </button>
         <button type="button" className="primary-action" onClick={save}>Save</button>
-        <Link to="/studio/engineering" className="atelier-link">Atelier AI</Link>
+        <Link to="/studio/engineering" className="atelier-link">Atelier 3D</Link>
+        <Link to="/workflow" className="atelier-link">Workflow</Link>
         <button type="button" onClick={() => void checkAiHealth()}>Arena AI</button>
         <button
           type="button"
@@ -102,10 +104,11 @@ export function TopBar() {
         <button
           type="button"
           className="icon-action"
-          onClick={() => setTheme(theme === 'dark' ? 'blueprint' : 'dark')}
-          title={theme === 'dark' ? 'Activer le thème Blueprint' : 'Activer le thème sombre'}
+          onClick={toggleTheme}
+          title={theme === 'dark' ? 'Activer le thème Blueprint' : 'Activer le thème Obsidian'}
+          aria-label={theme === 'dark' ? 'Activer le thème Blueprint' : 'Activer le thème Obsidian'}
         >
-          {theme === 'dark' ? '◐' : '○'}
+          {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
         </button>
         <button type="button" disabled title="Profil et authentification — Bientôt">
           <span className="profile-dot">?</span> <span className="soon-badge">Bientôt</span>

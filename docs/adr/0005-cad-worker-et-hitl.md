@@ -27,7 +27,7 @@ Le MASTER_PLAN impose une exécution CAD réelle sans démo, un calcul détermin
 - Size Limit : initial **161,16 kB gzip** (< 170), lazy sélectionné **33,41 kB** (< 80), CSS initial **9,1 kB** (< 40).
 - Tests analytiques RC/RL, conditions initiales non nulles, grands pas et dernier pas partiel ; tests d’évasion AST et refus sans géométrie de fallback.
 - Canari local en mode production : `/api/version` retourne le SHA Git et `env:"production"`, directement et via le proxy ; une origine arbitraire est refusée.
-- Production Vercel : build `READY/PROMOTED`, canari avec le SHA déployé, route SPA `/studio/engineering` et rollback/restauration en moins de deux minutes vérifiés. Les identifiants et durées sont consignés dans `docs/deployments.md`.
+- Production Vercel antérieure à la refonte Obsidian : build `READY/PROMOTED`, canari avec le SHA déployé, route SPA `/studio/engineering` et rollback/restauration en moins de deux minutes vérifiés. Les identifiants et durées sont consignés dans `docs/deployments.md`.
 
 ## Limites et risques
 

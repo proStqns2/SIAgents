@@ -9,6 +9,10 @@
     ".": {
       "types": "./src/index.ts",
       "import": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./src/client.ts",
+      "import": "./dist/client.js"
     }
   },
   "scripts": {
@@ -22,5 +26,8 @@
   "devDependencies": {
     "@types/react": "^19.1.0",
     "typescript": "~5.8.3"
+  },
+  "dependencies": {
+    "motion": "^15.0.3"
   }
 }

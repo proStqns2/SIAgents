@@ -10,8 +10,20 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   plugins: [tailwindcss(), react()],
   resolve: {
+    dedupe: ['react', 'react-dom'],
     alias: {
       // Une seule source vivante pour Vite ; Node consomme le dist compilé.
+      '@nexus-cad/ui/command-palette': fileURLToPath(
+        new URL('../../packages/ui/src/CommandPalette.tsx', import.meta.url),
+      ),
+      '@nexus-cad/ui/button': fileURLToPath(new URL('../../packages/ui/src/Button.tsx', import.meta.url)),
+      '@nexus-cad/ui/badge': fileURLToPath(new URL('../../packages/ui/src/Badge.tsx', import.meta.url)),
+      '@nexus-cad/ui/styles.css': fileURLToPath(new URL('../../packages/ui/src/styles.css', import.meta.url)),
+      '@nexus-cad/ui': fileURLToPath(new URL('../../packages/ui/src/index.ts', import.meta.url)),
+      '@nexus-cad/icons': fileURLToPath(new URL('../../packages/icons/src/index.ts', import.meta.url)),
+      '@nexus-cad/motion/client': fileURLToPath(new URL('../../packages/motion/src/client.ts', import.meta.url)),
+      '@nexus-cad/motion': fileURLToPath(new URL('../../packages/motion/src/index.ts', import.meta.url)),
+      '@nexus-cad/sync': fileURLToPath(new URL('../../packages/sync/src/index.ts', import.meta.url)),
       '@nexus-cad/unified-kernel': fileURLToPath(
         new URL('../../packages/unified-kernel/src/index.ts', import.meta.url),
       ),
@@ -25,6 +37,9 @@ export default defineConfig({
         new URL('../../packages/domain-electronics/src/index.ts', import.meta.url),
       ),
     },
+  },
+  optimizeDeps: {
+    include: ['react', 'react-dom', '@xyflow/react'],
   },
   server: {
     host: '0.0.0.0',

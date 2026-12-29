@@ -3,6 +3,7 @@ import { toAiErrorResponse } from './errors.js';
 export interface ServerlessRequest {
   method?: string;
   body?: unknown;
+  headers?: Record<string, string | string[] | undefined>;
 }
 
 export interface ServerlessResponse {

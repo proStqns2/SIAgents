@@ -5,6 +5,8 @@ import { getVersionMetadata } from './build-metadata.js';
 import { generateEngineering } from './ai/generate-engineering.js';
 import { getArenaHealth } from './ai/health.js';
 import { toAiErrorResponse } from './ai/errors.js';
+import { syncOperations, toSyncErrorResponse } from './sync.js';
+import { signPrivateAsset } from './assets.js';
 
 const app = Fastify({ logger: true });
 
@@ -72,6 +74,24 @@ app.post('/api/ai/generate-engineering', async (request, reply) => {
 });
 
 app.get('/api/ai/health', async () => getArenaHealth());
+
+app.post('/api/sync/operations', async (request, reply) => {
+  try {
+    return await syncOperations(request.body, request.headers.authorization);
+  } catch (error) {
+    const response = toSyncErrorResponse(error);
+    return reply.code(response.status).send(response.body);
+  }
+});
+
+app.post('/api/assets/sign', async (request, reply) => {
+  try {
+    return await signPrivateAsset(request.body, request.headers.authorization);
+  } catch (error) {
+    const response = toSyncErrorResponse(error);
+    return reply.code(response.status).send(response.body);
+  }
+});
 
 const port = Number(process.env.PORT ?? 3001);
 await app.listen({ port, host: '0.0.0.0' });

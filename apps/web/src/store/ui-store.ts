@@ -14,6 +14,20 @@ export type ThemeName = 'dark' | 'blueprint';
 export type ViewportMode = '2d' | '3d';
 export type StatusToggle = 'osnap' | 'otrack' | 'ortho' | 'polar' | 'grid' | 'snap';
 
+function initialTheme(): ThemeName {
+  if (typeof document !== 'undefined') {
+    const fromDocument = document.documentElement.dataset.theme;
+    if (fromDocument === 'dark' || fromDocument === 'blueprint') return fromDocument;
+  }
+  try {
+    const stored = window.localStorage.getItem('nexus-cad.theme.v1');
+    if (stored === 'dark' || stored === 'blueprint') return stored;
+  } catch {
+    // Le thème reste sombre si le stockage du navigateur est indisponible.
+  }
+  return 'dark';
+}
+
 interface UiState {
   drawerMode: DrawerMode;
   drawerOpen: boolean;
@@ -57,7 +71,7 @@ export const useUiStore = create<UiState>((set) => ({
   drawerOpen: true,
   commandPaletteOpen: false,
   drawerWidth: 264,
-  theme: 'dark',
+  theme: initialTheme(),
   viewportMode: '2d',
   status: { osnap: true, otrack: false, ortho: false, polar: false, grid: true, snap: false },
   activeOsnaps: DEFAULT_OSNAPS,
@@ -69,7 +83,19 @@ export const useUiStore = create<UiState>((set) => ({
   setDrawerOpen: (drawerOpen) => set({ drawerOpen }),
   setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen }),
   setDrawerWidth: (drawerWidth) => set({ drawerWidth: Math.max(240, Math.min(280, drawerWidth)) }),
-  setTheme: (theme) => set({ theme }),
+  setTheme: (theme) => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.classList.remove('theme-dark', 'theme-blueprint');
+      document.documentElement.classList.add(`theme-${theme}`);
+    }
+    try {
+      window.localStorage.setItem('nexus-cad.theme.v1', theme);
+    } catch {
+      // La préférence reste active pour cette session si le stockage est bloqué.
+    }
+    set({ theme });
+  },
   setViewportMode: (viewportMode) => set({ viewportMode }),
   toggleStatus: (toggle) =>
     set((state) => ({ status: { ...state.status, [toggle]: !state.status[toggle] } })),

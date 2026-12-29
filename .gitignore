@@ -12,6 +12,9 @@ out/
 # Turbo
 .turbo/
 
+# Outils locaux temporaires (navigateur, assets, Python)
+.cache/
+
 # Vite
 .vite/
 

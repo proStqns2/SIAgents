@@ -14,6 +14,14 @@
       "types": "./src/CommandPalette.tsx",
       "import": "./dist/CommandPalette.js"
     },
+    "./button": {
+      "types": "./src/Button.tsx",
+      "import": "./dist/Button.js"
+    },
+    "./badge": {
+      "types": "./src/Badge.tsx",
+      "import": "./dist/Badge.js"
+    },
     "./styles.css": "./src/styles.css"
   },
   "scripts": {

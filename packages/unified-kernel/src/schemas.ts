@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { JsonObjectSchema } from './schemas/json.js';
 
 export * from './schemas/api.js';
 export * from './schemas/commands.js';
@@ -7,30 +8,8 @@ export * from './schemas/engineering-model-ir.js';
 export * from './schemas/engineering-blueprint.js';
 export * from './schemas/layer.js';
 export * from './schemas/primitives.js';
-
-/** Valeur JSON récursive : les payloads ne peuvent pas contenir de fonction, de Date ou de undefined. */
-export type JsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | JsonValue[]
-  | { [key: string]: JsonValue };
-
-export function isJsonValue(value: unknown): value is JsonValue {
-  if (value === null || typeof value === 'string' || typeof value === 'boolean') return true;
-  if (typeof value === 'number') return Number.isFinite(value);
-  if (Array.isArray(value)) return value.every(isJsonValue);
-  if (typeof value === 'object' && value !== null) {
-    return Object.values(value).every(isJsonValue);
-  }
-  return false;
-}
-
-export const JsonValueSchema = z.custom<JsonValue>(isJsonValue, {
-  message: 'La valeur doit être du JSON fini et sérialisable',
-});
-export const JsonObjectSchema = z.record(z.string(), JsonValueSchema);
+export * from './schemas/json.js';
+export * from './schemas/sync.js';
 
 export const Vec3Schema = z.object({
   x: z.number().finite(),
@@ -195,13 +174,16 @@ export const AgentEdgeSchema = z.object({
 });
 export type AgentEdge = z.infer<typeof AgentEdgeSchema>;
 
-export const AgentWorkflowIRSchema = z.object({
+export const WorkflowGraphSchema = z.object({
   schemaVersion: z.literal('nexus.workflow/v1'),
   nodes: z.array(AgentNodeSchema),
   edges: z.array(AgentEdgeSchema),
   active: z.boolean(),
+});
+export const AgentWorkflowIRSchema = WorkflowGraphSchema.extend({
   webhookPath: z.string().regex(/^\/webhook\/[A-Za-z0-9_-]+\/chat$/),
 });
+export type WorkflowGraph = z.infer<typeof WorkflowGraphSchema>;
 export type AgentWorkflowIR = z.infer<typeof AgentWorkflowIRSchema>;
 
 export const TerminalCommandActionSchema = z.enum([

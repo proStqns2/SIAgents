@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
+import { useNavigate } from '@tanstack/react-router';
 import { CommandConsole } from './components/CommandConsole';
 import { ContextDrawer } from './components/ContextDrawer';
 import { IconRail } from './components/IconRail';
@@ -7,6 +8,7 @@ import { TopBar } from './components/TopBar';
 import { useUiStore } from './store/ui-store';
 import { COMMAND_REGISTRY } from './lib/command-registry';
 import { executeCommand } from './lib/command-handler';
+import { toggleTheme } from './lib/theme';
 
 const Viewport = lazy(() =>
   import('./components/Viewport').then((module) => ({ default: module.Viewport })),
@@ -17,7 +19,7 @@ const CommandPalette = lazy(() =>
 
 export function App() {
   const theme = useUiStore((state) => state.theme);
-  const setTheme = useUiStore((state) => state.setTheme);
+  const navigate = useNavigate();
   const setDrawerMode = useUiStore((state) => state.setDrawerMode);
   const commandPaletteOpen = useUiStore((state) => state.commandPaletteOpen);
   const setCommandPaletteOpen = useUiStore((state) => state.setCommandPaletteOpen);
@@ -32,6 +34,8 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [setCommandPaletteOpen]);
   const commandItems = [
+    { id: 'open-hub', label: 'Ouvrir le Hub', description: 'Accueil Obsidian', onSelect: () => { void navigate({ to: '/' }); } },
+    { id: 'open-workflow', label: 'Ouvrir le Workflow DAG', description: 'Éditeur déterministe', onSelect: () => { void navigate({ to: '/workflow' }); } },
     ...COMMAND_REGISTRY.filter((command) => command.available).map((command) => ({
       id: command.name,
       label: command.name,
@@ -42,7 +46,7 @@ export function App() {
       id: 'theme-toggle',
       label: 'Basculer le thème',
       description: theme === 'dark' ? 'Activer Blueprint' : 'Activer le thème sombre',
-      onSelect: () => setTheme(theme === 'dark' ? 'blueprint' : 'dark'),
+      onSelect: toggleTheme,
     },
     {
       id: 'open-layers',

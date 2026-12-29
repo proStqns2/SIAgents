@@ -1,4 +1,4 @@
-import { Badge } from '@nexus-cad/ui';
+import { Badge } from '@nexus-cad/ui/badge';
 
 interface PendingPanelProps {
   title: string;

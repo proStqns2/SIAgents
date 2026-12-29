@@ -13,7 +13,17 @@ export default defineConfig({
     trace: 'retain-on-failure',
     launchOptions: executablePath ? {
       executablePath,
-      args: ['--no-sandbox', '--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+      args: [
+        '--no-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-setuid-sandbox',
+        '--no-zygote',
+        '--ignore-gpu-blocklist',
+        '--in-process-gpu',
+        '--use-gl=angle',
+        '--use-angle=swiftshader',
+        '--enable-unsafe-swiftshader',
+      ],
     } : undefined,
   },
   webServer: [

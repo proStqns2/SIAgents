@@ -15,6 +15,7 @@ import { readEngineeringImage, type EngineeringImage } from './image';
 import { EngineeringView } from './EngineeringView';
 import { CadViewport } from './CadViewport';
 import { EngineeringAnalysis } from './EngineeringAnalysis';
+import { PlatformShell } from '../../components/PlatformShell';
 import './engineering.css';
 
 interface ConsoleMessage { level: 'info' | 'error' | 'success'; text: string }
@@ -102,10 +103,10 @@ export function Atelier() {
     log('Proposition rejetée. Le modèle actif est inchangé.');
   }
 
-  return <div className="atelier-page">
+  return <PlatformShell active="engineering" className="atelier-shell"><div className="atelier-page">
     <header className="atelier-header">
       <div><p className="eyebrow">Conception assistée · HITL obligatoire</p><h1>Atelier ingénierie</h1></div>
-      <Link to="/" className="button button-secondary">Retour au CAD 2D</Link>
+      <Link to="/studio/cad-2d" className="button button-secondary">Retour au CAD 2D</Link>
     </header>
     <div className="atelier-grid">
       <aside className="panel">
@@ -149,7 +150,7 @@ export function Atelier() {
       </main>
       <aside className="panel"><h2>Console atelier</h2><div className="console" role="log" aria-live="polite">{messages.length === 0 ? <p className="muted">Aucune opération AI.</p> : messages.map((message, index) => <p key={index} className={message.level}>{message.text}</p>)}</div></aside>
     </div>
-  </div>;
+  </div></PlatformShell>;
 }
 
 function DiffTable({ entries }: { entries: BlueprintDiffEntry[] }) {
