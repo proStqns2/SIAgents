@@ -106,5 +106,6 @@ api/ai/                            # Adaptateurs Vercel
 - OpenSCAD/transpileur, aérospatiale, SysML, SimLab, éditeur nodal, Terminal Bridge, collaboration et services GPU restent à développer.
 - L’audit de sécurité indépendant du worker et de sa whitelist AST reste nécessaire ; il ne constitue pas encore une frontière de sandbox système formellement prouvée.
 - LCP, INP, CLS, FPS et les budgets Lighthouse ne sont pas mesurés.
-- Le build Vercel de production, `/api/version` avec le SHA de production, les en-têtes effectifs et le rollback < 2 min restent **Non vérifiés** ; aucun projet Vercel pertinent n’a été trouvé.
+- La production Vercel `https://siagents.vercel.app` a été validée : build `READY/PROMOTED`, canari avec le SHA de production, route Atelier et rollback/restauration en moins de deux minutes. Les settings globaux du projet restent toutefois en Next.js (`update_project` refuse la modification) : les deployments manuels doivent fournir les settings Vite explicites.
+- Le test Playwright du domaine Vercel et la vérification brute des en-têtes HTTP effectifs restent **Non vérifiés** ; le sandbox bloque `vercel.app` pour Chromium et l’outil web n’expose pas les en-têtes.
 - Le package `motion` reste à intégrer au changement de thème.

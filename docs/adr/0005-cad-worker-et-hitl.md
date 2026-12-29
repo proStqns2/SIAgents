@@ -1,7 +1,7 @@
 # ADR 0005 — Worker JSCAD/Three.js et HITL
 
 Date : 2026-12-29
-Statut : implémenté et validé localement ; déploiement Vercel en cours de vérification
+Statut : implémenté, validé localement et déployé en production Vercel ; limites de vérification documentées
 
 ## Contexte
 
@@ -27,9 +27,10 @@ Le MASTER_PLAN impose une exécution CAD réelle sans démo, un calcul détermin
 - Size Limit : initial **161,16 kB gzip** (< 170), lazy sélectionné **33,41 kB** (< 80), CSS initial **9,1 kB** (< 40).
 - Tests analytiques RC/RL, conditions initiales non nulles, grands pas et dernier pas partiel ; tests d’évasion AST et refus sans géométrie de fallback.
 - Canari local en mode production : `/api/version` retourne le SHA Git et `env:"production"`, directement et via le proxy ; une origine arbitraire est refusée.
+- Production Vercel : build `READY/PROMOTED`, canari avec le SHA déployé, route SPA `/studio/engineering` et rollback/restauration en moins de deux minutes vérifiés. Les identifiants et durées sont consignés dans `docs/deployments.md`.
 
 ## Limites et risques
 
 La whitelist AST et l’isolement du Worker réduisent fortement l’exposition, mais `new Function` ne constitue pas une preuve formelle de sandbox système. Une revue de sécurité indépendante et des tests d’évasion supplémentaires sont encore requis avant de qualifier le worker de sandbox sécurisé.
 
-Les mesures LCP/INP/CLS/FPS, la validation ISO 3952 complète et les 12 mécanismes de référence restent à faire. Le provider IA réel et le déploiement Vercel de production ne sont pas validés par cet ADR tant que les vérifications correspondantes ne sont pas terminées.
+Les mesures LCP/INP/CLS/FPS, la validation ISO 3952 complète et les 12 mécanismes de référence restent à faire. Le provider IA réel reste non validé. Le test Playwright du domaine Vercel et la vérification brute des en-têtes HTTP effectifs restent **Non vérifiés** ; les settings globaux Vercel doivent aussi être corrigés pour fiabiliser les futurs deployments Git automatiques.
