@@ -19,5 +19,8 @@ Les dépendances sont déclarées dans les manifestes pnpm et leurs licences off
 | Monaco Editor | Éditeur de code local prévu | MIT ; workers locaux, zéro CDN |
 | MediaPipe | WebAR optionnel | Apache-2.0 ; module lazy optionnel |
 | PyVista, SymPy, Schemdraw | Service Python scientifique | Licences de leurs paquets Python ; service hors Vercel |
+| `@epicgames-ps/lib-pixelstreamingfrontend-ue5.8` et `@epicgames-ps/lib-pixelstreamingcommon-ue5.8` | Lecteur WebRTC Pixel Streaming chargé à la demande ; entry navigateur sans l’adaptateur Node `ws` | MIT ; paquets npm officiels Epic Games |
+| Blender, Godot, Unreal Engine | Références externes et ateliers, sans code natif copié | Blender GPLv3 ; Godot MIT ; Unreal EULA Epic Games |
+| PixelStreamingInfrastructure | Specs publiques et serveur de signalisation externe | MIT |
 
 Les patterns d’architecture Cursor, Void, Godot et Unreal sont documentés comme références UX uniquement. Leur code source n’est pas copié.

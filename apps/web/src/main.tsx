@@ -10,6 +10,12 @@ import './styles.css';
 
 const Hub = lazy(() => import('./features/hub/Hub').then((module) => ({ default: module.Hub })));
 const Workflow = lazy(() => import('./features/workflow/Workflow').then((module) => ({ default: module.Workflow })));
+const Engines = lazy(() => import('./features/engines/Engines').then((module) => ({ default: module.Engines })));
+const Blender = lazy(() => import('./features/engines/Blender').then((module) => ({ default: module.Blender })));
+const Godot = lazy(() => import('./features/engines/Godot').then((module) => ({ default: module.Godot })));
+const Unreal = lazy(() => import('./features/engines/Unreal').then((module) => ({ default: module.Unreal })));
+const RobotBuilder = lazy(() => import('./features/robot-builder/RobotBuilder').then((module) => ({ default: module.RobotBuilder })));
+const RoboticsIntro = lazy(() => import('./features/robotics/RoboticsIntro').then((module) => ({ default: module.RoboticsIntro })));
 
 function HubRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement du Hub…</div>}><Hub /></Suspense>;
@@ -17,6 +23,30 @@ function HubRoute() {
 
 function WorkflowRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement du Workflow…</div>}><Workflow /></Suspense>;
+}
+
+function EnginesRoute() {
+  return <Suspense fallback={<div className="viewport-loading">Chargement des moteurs…</div>}><Engines /></Suspense>;
+}
+
+function BlenderRoute() {
+  return <Suspense fallback={<div className="viewport-loading">Chargement de l’atelier Blender…</div>}><Blender /></Suspense>;
+}
+
+function GodotRoute() {
+  return <Suspense fallback={<div className="viewport-loading">Chargement de l’atelier Godot…</div>}><Godot /></Suspense>;
+}
+
+function UnrealRoute() {
+  return <Suspense fallback={<div className="viewport-loading">Chargement de l’atelier Unreal…</div>}><Unreal /></Suspense>;
+}
+
+function RobotBuilderRoute() {
+  return <Suspense fallback={<div className="viewport-loading">Chargement de l’atelier Robot…</div>}><RobotBuilder /></Suspense>;
+}
+
+function RoboticsIntroRoute() {
+  return <Suspense fallback={<div className="viewport-loading">Chargement de Robot Lab…</div>}><RoboticsIntro /></Suspense>;
 }
 
 const queryClient = new QueryClient({
@@ -43,8 +73,14 @@ const rootRoute = createRootRoute({ component: RootLayout });
 const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: HubRoute });
 const cad2dRoute = createRoute({ getParentRoute: () => rootRoute, path: '/studio/cad-2d', component: App });
 const atelierRoute = createRoute({ getParentRoute: () => rootRoute, path: '/studio/engineering', component: AtelierRoute });
+const robotBuilderRoute = createRoute({ getParentRoute: () => rootRoute, path: '/studio/robot-builder', component: RobotBuilderRoute });
+const roboticsIntroRoute = createRoute({ getParentRoute: () => rootRoute, path: '/robotics', component: RoboticsIntroRoute });
 const workflowRoute = createRoute({ getParentRoute: () => rootRoute, path: '/workflow', component: WorkflowRoute });
-const routeTree = rootRoute.addChildren([indexRoute, cad2dRoute, atelierRoute, workflowRoute]);
+const enginesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines', component: EnginesRoute });
+const blenderRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/blender', component: BlenderRoute });
+const godotRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/godot', component: GodotRoute });
+const unrealRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/unreal', component: UnrealRoute });
+const routeTree = rootRoute.addChildren([indexRoute, cad2dRoute, atelierRoute, robotBuilderRoute, roboticsIntroRoute, workflowRoute, enginesRoute, blenderRoute, godotRoute, unrealRoute]);
 const router = createRouter({ routeTree });
 
 declare module '@tanstack/react-router' {

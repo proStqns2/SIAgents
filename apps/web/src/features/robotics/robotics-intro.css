@@ -1,0 +1,97 @@
+.robotics-intro {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100dvh;
+  min-height: 38rem;
+  overflow: auto;
+  color: #f4f1ff;
+  background: #080517;
+}
+.robotics-intro::before {
+  content: '';
+  position: fixed;
+  z-index: -2;
+  inset: 0;
+  background-image: linear-gradient(90deg, rgb(5 4 18 / 88%), rgb(8 5 24 / 42%) 52%, rgb(5 4 18 / 76%)), url('/robotics/robot-grid.png');
+  background-position: center;
+  background-size: cover;
+  filter: saturate(1.2);
+}
+.robotics-intro::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 22% 42%, rgb(139 92 246 / 18%), transparent 32%), linear-gradient(0deg, rgb(5 4 18 / 88%), transparent 35%);
+}
+.robotics-intro-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 5rem;
+  padding: 1rem clamp(1.25rem, 4vw, 4.5rem);
+  border-bottom: 1px solid rgb(196 181 253 / 22%);
+  background: rgb(8 5 24 / 66%);
+  backdrop-filter: blur(18px);
+}
+.robotics-intro-brand { display: inline-flex; align-items: center; gap: .75rem; color: inherit; text-decoration: none; }
+.robotics-intro-brand img { width: 2.75rem; height: 2.75rem; object-fit: cover; border: 1px solid rgb(196 181 253 / 45%); border-radius: .65rem; box-shadow: 0 0 28px rgb(139 92 246 / 25%); }
+.robotics-intro-brand > span { display: flex; flex-direction: column; gap: .3rem; }
+.robotics-intro-brand strong { font-size: .82rem; letter-spacing: .2em; }
+.robotics-intro-brand small { color: #b8add8; font: 500 .58rem var(--font-mono); letter-spacing: .14em; }
+.robotics-intro-actions { display: flex; align-items: center; gap: .65rem; }
+.robotics-settings-button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1px solid rgb(196 181 253 / 28%); border-radius: .55rem; color: #d8cef5; background: rgb(24 16 48 / 72%); transition: border-color 160ms ease, color 160ms ease, background 160ms ease; }
+.robotics-settings-button:hover { border-color: #a78bfa; color: white; background: rgb(76 29 149 / 55%); }
+.robotics-enter-button, .robotics-primary-cta { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 2.65rem; border: 1px solid #8b5cf6; border-radius: .55rem; padding: .7rem 1rem; color: #fff; background: linear-gradient(135deg, #6d28d9, #4c1d95); box-shadow: 0 8px 28px rgb(109 40 217 / 25%); font-size: .74rem; font-weight: 650; text-decoration: none; transition: transform 160ms ease, box-shadow 160ms ease; }
+.robotics-enter-button:hover, .robotics-primary-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 34px rgb(139 92 246 / 38%); }
+.robotics-intro-hero { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, .82fr); align-items: center; gap: clamp(2rem, 6vw, 7rem); width: min(100%, 1440px); min-height: calc(100dvh - 10rem); margin: 0 auto; padding: clamp(2rem, 5vw, 5rem) clamp(1.25rem, 5vw, 5rem); }
+.robotics-intro-copy { max-width: 38rem; }
+.robotics-intro-logo { width: 8.5rem; height: 8.5rem; margin-bottom: 1.5rem; overflow: hidden; border: 1px solid rgb(196 181 253 / 42%); border-radius: 1.25rem; box-shadow: 0 0 60px rgb(139 92 246 / 28%); transform: rotate(-3deg); }
+.robotics-intro-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.robotics-intro .eyebrow { color: #c4b5fd; font-size: .62rem; letter-spacing: .14em; }
+.robotics-intro h1 { margin: 1rem 0 1.25rem; color: #fff; font-size: clamp(4rem, 9vw, 8rem); font-weight: 750; letter-spacing: -.09em; line-height: .82; }
+.robotics-intro h1 span { color: #a78bfa; font-weight: 350; }
+.robotics-intro-lead { max-width: 34rem; margin: 0; color: #c9c1dd; font-size: clamp(.9rem, 1.3vw, 1.05rem); line-height: 1.8; }
+.robotics-intro-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 2rem; }
+.robotics-canva-link { display: inline-flex; align-items: center; gap: .4rem; color: #d8cef5; font-size: .76rem; text-decoration: none; }
+.robotics-canva-link:hover { color: white; text-decoration: underline; }
+.robotics-intro-video { display: block; width: 100%; overflow: hidden; border: 1px solid rgb(196 181 253 / 38%); border-radius: 1rem; color: inherit; background: rgb(13 8 32 / 82%); box-shadow: 0 24px 80px rgb(0 0 0 / 38%), 0 0 50px rgb(139 92 246 / 12%); text-decoration: none; transition: transform 180ms ease, border-color 180ms ease; }
+.robotics-intro-video:hover { transform: translateY(-4px); border-color: #a78bfa; }
+.robotics-video-poster { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #0b0620; }
+.robotics-video-background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .72; }
+.robotics-video-poster::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(8 5 24 / 72%), transparent 65%); }
+.robotics-video-logo { position: absolute; z-index: 1; top: 50%; left: 50%; width: 7rem; height: 7rem; object-fit: cover; border: 1px solid rgb(196 181 253 / 52%); border-radius: 1rem; box-shadow: 0 0 45px rgb(139 92 246 / 45%); transform: translate(-50%, -50%) rotate(-4deg); }
+.robotics-video-play { position: absolute; z-index: 2; right: 1.25rem; bottom: 1.25rem; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border: 1px solid rgb(255 255 255 / 55%); border-radius: 50%; color: white; background: rgb(109 40 217 / 82%); box-shadow: 0 0 28px rgb(139 92 246 / 45%); }
+.robotics-video-badge { position: absolute; z-index: 2; top: 1rem; left: 1rem; padding: .35rem .55rem; border: 1px solid rgb(196 181 253 / 35%); border-radius: .3rem; color: #ddd6fe; background: rgb(8 5 24 / 65%); font: 500 .55rem var(--font-mono); letter-spacing: .12em; }
+.robotics-video-caption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.25rem; }
+.robotics-video-caption strong { display: block; margin-top: .35rem; font-size: 1.15rem; font-weight: 550; }
+.robotics-video-caption > span { display: inline-flex; align-items: center; gap: .35rem; color: #c4b5fd; font-size: .7rem; white-space: nowrap; }
+.robotics-intro-footer { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 1rem; width: min(100%, 1440px); margin: 0 auto; padding: 1.25rem clamp(1.25rem, 5vw, 5rem) 2rem; color: #9287b0; font: 500 .58rem var(--font-mono); letter-spacing: .08em; }
+@media (max-width: 900px) {
+  .robotics-intro { height: auto; min-height: 100dvh; }
+  .robotics-intro-hero { grid-template-columns: 1fr; min-height: 0; gap: 2.5rem; }
+  .robotics-intro-copy { max-width: 42rem; }
+  .robotics-intro-video { max-width: 38rem; }
+  .robotics-intro-footer { flex-direction: column; }
+}
+@media (max-width: 560px) {
+  .robotics-intro-header { align-items: flex-start; padding-inline: 1rem; }
+  .robotics-intro-brand small { display: none; }
+  .robotics-enter-button { min-height: 2.4rem; padding: .6rem .7rem; font-size: .65rem; }
+  .robotics-enter-button svg:last-child { display: none; }
+  .robotics-intro-hero { padding-top: 2rem; }
+  .robotics-intro-logo { width: 6.5rem; height: 6.5rem; }
+  .robotics-intro h1 { font-size: clamp(3.8rem, 20vw, 6rem); }
+  .robotics-intro-ctas { align-items: stretch; flex-direction: column; }
+  .robotics-primary-cta { width: 100%; }
+  .robotics-video-caption { align-items: flex-start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .robotics-enter-button, .robotics-primary-cta, .robotics-intro-video { transition: none; }
+  .robotics-enter-button:hover, .robotics-primary-cta:hover, .robotics-intro-video:hover { transform: none; }
+}

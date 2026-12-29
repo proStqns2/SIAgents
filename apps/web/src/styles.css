@@ -137,6 +137,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
 }
 .theme-blueprint .top-actions .primary-action, .theme-blueprint .small-button.primary-action { color: var(--accent-contrast); background: var(--accent-strong); }
 .top-actions .icon-action { width: 30px; padding-inline: 0; font-size: 16px; }
+.top-actions .atelier-link { display: inline-flex; align-items: center; gap: 4px; color: var(--text); font-size: 10px; text-decoration: none; white-space: nowrap; }
+.top-actions .atelier-link:hover { color: var(--accent); }
+.top-actions .robotics-top-link { color: var(--accent); }
 .top-actions .soon-badge { margin-left: 3px; }
 .profile-dot { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--panel-soft); color: var(--muted); }
 .top-notice {
@@ -184,7 +187,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
   background: transparent;
   font-size: 18px;
 }
+.rail-button .site-icon { opacity: .78; }
 .rail-button:hover { color: var(--text); background: var(--panel-soft); }
+.rail-button:hover .site-icon, .rail-button.active .site-icon { opacity: 1; }
 .rail-button.active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
 .rail-soon { position: absolute; right: -2px; bottom: 1px; padding: 0 2px; font-size: 6px; }
 .rail-bottom { margin-bottom: 12px; color: var(--faint); font-size: 9px; font-weight: 800; letter-spacing: .08em; }
@@ -365,6 +370,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
 
 /* Coquille commune Obsidian — les couches sont nommées dans les tokens. */
 .platform-shell { display: flex; flex-direction: column; width: 100%; height: 100dvh; overflow: hidden; color: var(--text-primary); background: var(--surface-canvas); }
+.site-icon { display: block; flex: 0 0 auto; object-fit: contain; }
 .platform-header { position: relative; z-index: var(--z-overlay); display: flex; align-items: center; gap: 1.5rem; flex: 0 0 4.25rem; min-height: 4.25rem; padding: 0 clamp(1rem, 2.5vw, 2.5rem); border-bottom: 1px solid var(--border); background: var(--surface-panel); }
 .platform-brand { display: inline-flex; align-items: center; gap: .65rem; flex: 0 0 auto; color: var(--text-primary); text-decoration: none; }
 .platform-brand img { display: block; width: 2.125rem; height: 2.125rem; }
@@ -372,12 +378,17 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
 .platform-brand strong { font-size: .78rem; letter-spacing: .18em; }
 .platform-brand small { margin-top: .35rem; color: var(--text-muted); font: 500 .5rem var(--font-mono); letter-spacing: .12em; }
 .platform-nav { display: flex; align-items: center; align-self: stretch; gap: .25rem; min-width: 0; }
-.platform-nav a { position: relative; display: inline-flex; align-items: center; padding: 0 .7rem; color: var(--text-muted); font-size: .7rem; font-weight: 550; text-decoration: none; white-space: nowrap; }
+.platform-nav a { position: relative; display: inline-flex; align-items: center; gap: .4rem; padding: 0 .7rem; color: var(--text-muted); font-size: .7rem; font-weight: 550; text-decoration: none; white-space: nowrap; }
+.platform-nav a .site-icon { opacity: .82; }
+.platform-nav a.active .site-icon, .platform-nav a:hover .site-icon { opacity: 1; }
 .platform-nav a::after { content: ''; position: absolute; right: .7rem; bottom: -1px; left: .7rem; height: 1px; background: transparent; }
 .platform-nav a:hover { color: var(--text-primary); }
 .platform-nav a.active { color: var(--accent); }
 .platform-nav a.active::after { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
 .platform-actions { display: flex; align-items: center; gap: .45rem; margin-left: auto; }
+.robotics-entry-link { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.15rem; padding: .25rem .5rem; border: 1px solid var(--border-strong); border-radius: .4rem; color: var(--text-primary); background: var(--surface-soft); font-size: .65rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.robotics-entry-link:hover { border-color: var(--accent); color: var(--accent); }
+.robotics-entry-link img { border-radius: .25rem; }
 .platform-actions .nexus-button { min-height: 2.15rem; }
 .platform-actions .command-button kbd { margin-left: .25rem; color: var(--text-muted); font: 500 .58rem var(--font-mono); }
 .platform-actions .theme-button { width: 2.15rem; padding: 0; }

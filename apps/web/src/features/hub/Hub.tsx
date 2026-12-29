@@ -5,13 +5,12 @@ import {
   Box,
   CheckCircle2,
   CloudOff,
-  Code2,
   GitBranch,
   Layers,
   Play,
-  Workflow,
 } from '@nexus-cad/icons';
 import { PlatformShell } from '../../components/PlatformShell';
+import { SiteIcon } from '../../components/SiteIcon';
 import { SyncStatusBadge, useSyncStatus } from '../../components/SyncStatus';
 import { useDocumentStore } from '../../store/document-store';
 import './hub.css';
@@ -23,7 +22,7 @@ const WORKSPACES = [
     title: 'Atelier CAD 2D',
     description: 'Dessin paramétrique, OSNAP, calques et historique transactionnel.',
     image: '/assets/theme/cover-cad-2d.webp',
-    icon: Code2,
+    icon: 'cad-2d',
     status: 'Disponible',
   },
   {
@@ -32,7 +31,7 @@ const WORKSPACES = [
     title: 'Atelier 3D CAD',
     description: 'Compilez un blueprint JSCAD, inspectez le maillage et exportez.',
     image: '/assets/theme/cover-cad-3d.webp',
-    icon: Box,
+    icon: 'cad-3d',
     status: 'Moteur réel',
   },
   {
@@ -41,8 +40,17 @@ const WORKSPACES = [
     title: 'Workflow DAG',
     description: 'Composez, reliez et exécutez des étapes vérifiables sans IA implicite.',
     image: '/assets/theme/cover-agents.webp',
-    icon: Workflow,
+    icon: 'workflow',
     status: 'Éditeur réel',
+  },
+  {
+    to: '/robotics',
+    eyebrow: '04 · ROBOTICS LAB',
+    title: 'Robot Lab',
+    description: 'Design 3D, électronique, code Arduino et simulation physique.',
+    image: '/robotics/robot-grid.png',
+    icon: 'assembly',
+    status: 'Pipeline complet',
   },
 ] as const;
 
@@ -63,6 +71,8 @@ export function Hub() {
             <div className="hub-hero-actions">
               <Link to="/studio/cad-2d" className="hub-action hub-action-primary">Ouvrir l’atelier <ArrowRight size={16} aria-hidden="true" /></Link>
               <Link to="/workflow" className="hub-action">Construire un DAG <GitBranch size={16} aria-hidden="true" /></Link>
+              <Link to="/engines" className="hub-action">Ouvrir les moteurs <Box size={16} aria-hidden="true" /></Link>
+              <Link to="/robotics" className="hub-action"><SiteIcon name="robot-logo" size={17} /> Robot Lab</Link>
             </div>
             <div className="hub-hero-meta">
               <span><CheckCircle2 size={14} aria-hidden="true" /> Zod v4</span>
@@ -85,13 +95,12 @@ export function Hub() {
         </section>
 
         <section className="hub-section" aria-labelledby="workspaces-title">
-          <div className="section-heading"><div><p className="eyebrow">WORKSPACES / 03</p><h2 id="workspaces-title">Un geste. Trois environnements.</h2></div><span className="section-index">NEXUS / LAB</span></div>
+          <div className="section-heading"><div><p className="eyebrow">WORKSPACES / 04</p><h2 id="workspaces-title">Un geste. Quatre environnements.</h2></div><span className="section-index">NEXUS / LAB</span></div>
           <div className="workspace-grid">
             {WORKSPACES.map((workspace) => {
-              const Icon = workspace.icon;
               return (
                 <Link to={workspace.to} className="workspace-card" key={workspace.to}>
-                  <div className="workspace-card-image"><img src={workspace.image} width="1600" height="900" loading="lazy" alt="" /><span className="workspace-card-icon"><Icon size={20} aria-hidden="true" /></span></div>
+                  <div className="workspace-card-image"><img src={workspace.image} width="1600" height="900" loading="lazy" alt="" /><span className="workspace-card-icon"><SiteIcon name={workspace.icon} size={22} /></span></div>
                   <div className="workspace-card-body"><p className="eyebrow">{workspace.eyebrow}</p><h3>{workspace.title}</h3><p>{workspace.description}</p><div className="workspace-card-footer"><span className="status-badge status-success">{workspace.status}</span><ArrowRight size={17} aria-hidden="true" /></div></div>
                 </Link>
               );

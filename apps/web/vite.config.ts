@@ -7,8 +7,27 @@ import tailwindcss from '@tailwindcss/vite';
 // CSG, solveurs) sont isolés dans /src/engine/workers et montés en module
 // worker natif. Aucun appel localhost côté navigateur : tout passe par des
 // URL relatives que ce serveur proxy vers l'API.
+const pixelStreamingCommon = '@epicgames-ps/lib-pixelstreamingcommon-ue5.8';
+const pixelStreamingBrowserEntry = fileURLToPath(
+  new URL('./src/features/engines/pixelStreamingCommonBrowser.js', import.meta.url),
+);
+
 export default defineConfig({
-  plugins: [tailwindcss(), react()],
+  plugins: [
+    tailwindcss(),
+    react(),
+    {
+      name: 'pixel-streaming-browser-entry',
+      enforce: 'pre',
+      resolveId(source) {
+        // Le barrel upstream contient un export Node `ws` inutilisé par le navigateur.
+        if (source === pixelStreamingCommon) return pixelStreamingBrowserEntry;
+        return null;
+      },
+    },
+  ],
+  // Les URL d’ateliers sont explicitement publiques ; aucune variable secrète n’est exposée.
+  envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
   resolve: {
     dedupe: ['react', 'react-dom'],
     alias: {

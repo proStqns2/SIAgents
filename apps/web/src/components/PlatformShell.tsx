@@ -9,18 +9,20 @@ import {
 import { useUiStore } from '../store/ui-store';
 import { toggleTheme } from '../lib/theme';
 import { SyncStatusBadge } from './SyncStatus';
+import { SiteIcon } from './SiteIcon';
 
 const CommandPalette = lazy(() =>
   import('@nexus-cad/ui/command-palette').then((module) => ({ default: module.CommandPalette })),
 );
 
-export type PlatformSection = 'hub' | 'cad2d' | 'engineering' | 'workflow';
+export type PlatformSection = 'hub' | 'cad2d' | 'engineering' | 'workflow' | 'engines';
 
 const NAVIGATION = [
-  { to: '/', id: 'hub', label: 'Hub' },
-  { to: '/studio/cad-2d', id: 'cad2d', label: 'CAD 2D' },
-  { to: '/studio/engineering', id: 'engineering', label: 'Atelier 3D' },
-  { to: '/workflow', id: 'workflow', label: 'Workflow' },
+  { to: '/', id: 'hub', label: 'Hub', icon: 'agents' },
+  { to: '/studio/cad-2d', id: 'cad2d', label: 'CAD 2D', icon: 'cad-2d' },
+  { to: '/studio/engineering', id: 'engineering', label: 'Atelier 3D', icon: 'cad-3d' },
+  { to: '/workflow', id: 'workflow', label: 'Workflow', icon: 'workflow' },
+  { to: '/engines', id: 'engines', label: 'Engines', icon: 'simulation' },
 ] as const;
 
 export function PlatformShell({ children, active, className = '' }: {
@@ -51,6 +53,12 @@ export function PlatformShell({ children, active, className = '' }: {
       onSelect: () => { void navigate({ to: item.to }); },
     })),
     {
+      id: 'nav-robotics',
+      label: 'Ouvrir Robot Lab',
+      description: 'Introduction et atelier robotique',
+      onSelect: () => { void navigate({ to: '/robotics' }); },
+    },
+    {
       id: 'theme-toggle',
       label: 'Basculer le thème',
       description: theme === 'dark' ? 'Activer Blueprint clair' : 'Activer Obsidian sombre',
@@ -68,12 +76,13 @@ export function PlatformShell({ children, active, className = '' }: {
         <nav className="platform-nav" aria-label="Navigation principale">
           {NAVIGATION.map((item) => (
             <Link key={item.id} to={item.to} className={active === item.id ? 'active' : undefined} aria-current={active === item.id ? 'page' : undefined}>
-              {item.label}
+              <SiteIcon name={item.icon} size={16} /><span>{item.label}</span>
             </Link>
           ))}
         </nav>
         <div className="platform-actions">
           <SyncStatusBadge />
+          <Link to="/robotics" className="robotics-entry-link" aria-label="Ouvrir l’introduction Robot Lab"><SiteIcon name="robot-logo" size={23} /><span>Robot Lab</span></Link>
           <Button variant="ghost" className="theme-button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Activer le thème Blueprint' : 'Activer le thème Obsidian'} title={theme === 'dark' ? 'Blueprint clair' : 'Obsidian sombre'}>
             {theme === 'dark' ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
           </Button>

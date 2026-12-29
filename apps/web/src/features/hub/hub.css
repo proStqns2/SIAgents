@@ -24,13 +24,14 @@
 .section-heading { align-items: end; margin-bottom: 1.5rem; }
 .section-heading h2, .panel-heading h2 { margin: .35rem 0 0; color: var(--text-primary); font-size: clamp(1.25rem, 2vw, 1.75rem); font-weight: 520; letter-spacing: -.035em; }
 .section-index { color: var(--text-faint); font: 500 .65rem var(--font-mono); letter-spacing: .12em; }
-.workspace-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.workspace-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
 .workspace-card { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: .65rem; color: var(--text-primary); background: var(--surface-panel); text-decoration: none; transition: border-color var(--nexus-motion-fast) ease, transform var(--nexus-motion-fast) ease, box-shadow var(--nexus-motion-fast) ease; }
 .workspace-card:hover { border-color: var(--accent-strong); transform: translateY(-3px); box-shadow: var(--shadow); }
 .workspace-card-image { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--border); background: var(--surface-deep); }
 .workspace-card-image img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .82; transition: opacity var(--nexus-motion-fast) ease, transform 400ms ease; }
 .workspace-card:hover .workspace-card-image img { opacity: 1; transform: scale(1.025); }
 .workspace-card-icon { position: absolute; right: 1rem; bottom: 1rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1px solid var(--accent-strong); border-radius: .45rem; color: var(--accent); background: var(--surface-panel); box-shadow: 0 0 24px rgb(114 185 245 / 12%); }
+.workspace-card-icon .site-icon { width: 1.4rem; height: 1.4rem; }
 .workspace-card-body { padding: 1.25rem; }
 .workspace-card-body h3 { margin: .45rem 0 .6rem; font-size: 1.2rem; font-weight: 540; letter-spacing: -.025em; }
 .workspace-card-body > p:not(.eyebrow) { min-height: 3.2em; margin: 0; color: var(--text-muted); font-size: .8rem; line-height: 1.6; }
@@ -62,6 +63,7 @@
 @media (max-width: 1280px) {
   .hub-hero { min-height: 30rem; gap: 2.5rem; }
   .hub-hero h1 { font-size: clamp(3rem, 6vw, 5rem); }
+  .workspace-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hub-lower-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .domains-panel { grid-column: 1 / -1; }
   .domain-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }

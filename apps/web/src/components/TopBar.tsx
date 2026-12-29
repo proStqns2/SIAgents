@@ -6,6 +6,7 @@ import { useUiStore } from '../store/ui-store';
 import { downloadDocument, readDocumentFile, saveDocumentLocally } from '../lib/persistence';
 import { toggleTheme } from '../lib/theme';
 import { Moon, Sun } from '@nexus-cad/icons';
+import { SiteIcon } from './SiteIcon';
 
 const LABS = [
   { id: 'general', label: 'Général · 2D', available: true },
@@ -88,8 +89,8 @@ export function TopBar() {
           Share <span className="soon-badge">Bientôt</span>
         </button>
         <button type="button" className="primary-action" onClick={save}>Save</button>
-        <Link to="/studio/engineering" className="atelier-link">Atelier 3D</Link>
-        <Link to="/workflow" className="atelier-link">Workflow</Link>
+        <Link to="/studio/engineering" className="atelier-link"><SiteIcon name="cad-3d" size={15} /> Atelier 3D</Link>
+        <Link to="/workflow" className="atelier-link"><SiteIcon name="workflow" size={15} /> Workflow</Link>
         <button type="button" onClick={() => void checkAiHealth()}>Arena AI</button>
         <button
           type="button"
@@ -101,6 +102,7 @@ export function TopBar() {
         >
           ⌘K
         </button>
+        <Link to="/robotics" className="atelier-link robotics-top-link" title="Introduction Robot Lab"><SiteIcon name="robot-logo" size={18} /> Robot Lab</Link>
         <button
           type="button"
           className="icon-action"
@@ -111,7 +113,7 @@ export function TopBar() {
           {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
         </button>
         <button type="button" disabled title="Profil et authentification — Bientôt">
-          <span className="profile-dot">?</span> <span className="soon-badge">Bientôt</span>
+          <SiteIcon name="profile" size={18} /> <span className="soon-badge">Bientôt</span>
         </button>
       </div>
       {notice && <div className="top-notice" role="status">{notice}</div>}

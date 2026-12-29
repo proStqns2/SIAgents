@@ -1,23 +1,14 @@
-import {
-  Box,
-  Braces,
-  Command,
-  Layers,
-  Settings2,
-  Share2,
-  Sparkles,
-  type LucideIcon,
-} from '@nexus-cad/icons';
 import { useUiStore, type DrawerMode } from '../store/ui-store';
+import { SiteIcon, type SiteIconName } from './SiteIcon';
 
-const ITEMS: Array<{ id: DrawerMode; label: string; icon: LucideIcon; available: boolean }> = [
-  { id: 'properties', label: 'Properties', icon: Settings2, available: true },
-  { id: 'layers', label: 'Calques', icon: Layers, available: true },
-  { id: 'blocks', label: 'Blocs / Parts', icon: Box, available: false },
-  { id: 'xrefs', label: 'XREF / Assemblages', icon: Share2, available: false },
-  { id: 'annotations', label: 'Traces / Annotations', icon: Braces, available: false },
-  { id: 'script', label: 'Script / Console', icon: Command, available: false },
-  { id: 'agents', label: 'Agents IA', icon: Sparkles, available: false },
+const ITEMS: Array<{ id: DrawerMode; label: string; icon: SiteIconName; available: boolean }> = [
+  { id: 'properties', label: 'Properties', icon: 'settings', available: true },
+  { id: 'layers', label: 'Calques', icon: 'cad-2d', available: true },
+  { id: 'blocks', label: 'Blocs / Parts', icon: 'cad-3d', available: false },
+  { id: 'xrefs', label: 'XREF / Assemblages', icon: 'assembly', available: false },
+  { id: 'annotations', label: 'Traces / Annotations', icon: 'diagnostics', available: false },
+  { id: 'script', label: 'Script / Console', icon: 'workflow', available: false },
+  { id: 'agents', label: 'Agents IA', icon: 'agents', available: false },
 ];
 
 export function IconRail() {
@@ -28,7 +19,6 @@ export function IconRail() {
       <div className="rail-brand" title="NEXUS CAD LAB">N</div>
       <div className="rail-items">
         {ITEMS.map((item) => {
-          const Icon = item.icon;
           return (
             <button
               key={item.id}
@@ -38,7 +28,7 @@ export function IconRail() {
               title={item.available ? item.label : `${item.label} — Bientôt`}
               aria-label={item.available ? item.label : `${item.label} — Bientôt`}
             >
-              <Icon size={18} strokeWidth={1.6} aria-hidden="true" />
+              <SiteIcon name={item.icon} size={21} />
               {!item.available && <span className="rail-soon">Bientôt</span>}
             </button>
           );
