@@ -1,0 +1,31 @@
+@theme {
+  --color-nexus-canvas: #1B2028;
+  --color-nexus-panel: #171E27;
+  --color-nexus-text: #D9E3EE;
+  --color-nexus-muted: #8796A8;
+  --color-nexus-accent: #4EA1FF;
+  --color-nexus-danger: #FF7A59;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --spacing-rail: 56px;
+}
+
+:root {
+  --nexus-color-canvas: #1B2028;
+  --nexus-color-panel: #171E27;
+  --nexus-color-text: #D9E3EE;
+  --nexus-color-muted: #8796A8;
+  --nexus-color-accent: #4EA1FF;
+  --nexus-color-danger: #FF7A59;
+  --nexus-spacing-rail: 56px;
+  --nexus-spacing-drawer-min: 240px;
+  --nexus-spacing-drawer-max: 280px;
+  --nexus-motion-fast: 120ms;
+  --nexus-motion-atomic: 0ms;
+  font-family: "Inter Variable", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}

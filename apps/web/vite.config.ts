@@ -1,0 +1,71 @@
+import { fileURLToPath, URL } from 'node:url';
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+
+// Le monorepo est servi en dev par Vite. Les workers de calcul (maillage,
+// CSG, solveurs) sont isolés dans /src/engine/workers et montés en module
+// worker natif. Aucun appel localhost côté navigateur : tout passe par des
+// URL relatives que ce serveur proxy vers l'API.
+export default defineConfig({
+  plugins: [tailwindcss(), react()],
+  resolve: {
+    alias: {
+      // Une seule source vivante pour Vite ; Node consomme le dist compilé.
+      '@nexus-cad/unified-kernel': fileURLToPath(
+        new URL('../../packages/unified-kernel/src/index.ts', import.meta.url),
+      ),
+      '@nexus-cad/cad-kernel/client': fileURLToPath(
+        new URL('../../packages/cad-kernel/src/client.ts', import.meta.url),
+      ),
+      '@nexus-cad/domain-kinematics': fileURLToPath(
+        new URL('../../packages/domain-kinematics/src/index.ts', import.meta.url),
+      ),
+      '@nexus-cad/domain-electronics': fileURLToPath(
+        new URL('../../packages/domain-electronics/src/index.ts', import.meta.url),
+      ),
+    },
+  },
+  server: {
+    host: '0.0.0.0',
+    port: 5173,
+    strictPort: true,
+    // Arena expose le dev server sous un hôte e2b.app dynamique. Cette option
+    // est limitée au serveur de développement ; la production reste derrière
+    // Nginx avec une allowlist d’origines explicite.
+    allowedHosts: true,
+    proxy: {
+      '/api': {
+        target: process.env.VITE_API_URL ?? 'http://127.0.0.1:3001',
+        changeOrigin: true,
+      },
+    },
+  },
+  preview: {
+    host: '0.0.0.0',
+    port: 4173,
+    strictPort: true,
+    allowedHosts: true,
+    proxy: {
+      '/api': {
+        target: process.env.VITE_API_URL ?? 'http://127.0.0.1:3001',
+        changeOrigin: true,
+      },
+    },
+  },
+  build: {
+    target: 'es2022',
+    sourcemap: true,
+    chunkSizeWarningLimit: 1200,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ['react', 'react-dom'],
+        },
+      },
+    },
+  },
+  worker: {
+    format: 'es',
+  },
+});
