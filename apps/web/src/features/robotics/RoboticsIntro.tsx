@@ -3,12 +3,15 @@ import {
   ArrowRight,
   Box,
   PenTool,
+  Maximize2,
+  Minimize2,
   Play,
   SkipForward,
   Workflow as WorkflowIcon,
   Zap,
 } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
+import { createPortal } from 'react-dom';
 import { useReducedMotion } from '@nexus-cad/motion';
 import './robotics-intro.css';
 
@@ -32,10 +35,10 @@ const ATELIERS = [
     tag: 'PRÉCISION',
   },
   {
-    to: '/studio/engineering',
+    to: '/engines',
     number: '03',
-    title: 'Atelier 3D',
-    description: 'JSCAD, maillage et exports OBJ, STL ou GLB.',
+    title: 'Moteurs 3D',
+    description: 'Blender, Godot et Unreal : projet, scène, exécution et export.',
     icon: Box,
     tag: 'MOTEUR RÉEL',
   },
@@ -68,43 +71,102 @@ function markIntroSeen() {
 export function RoboticsIntro() {
   const reducedMotion = useReducedMotion();
   const introVideo = useRef<HTMLVideoElement>(null);
+  const introRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
   const [introOpen, setIntroOpen] = useState(() => {
     if (typeof window === 'undefined') return false;
     return !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !introWasSeen();
   });
   const [introBlocked, setIntroBlocked] = useState(false);
+  const [introNotice, setIntroNotice] = useState<string | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const closeIntro = useCallback(() => {
     introVideo.current?.pause();
+    if (introRef.current?.contains(document.fullscreenElement)) void document.exitFullscreen().catch(() => undefined);
     setIntroOpen(false);
+    setIntroNotice(null);
+    setIsFullscreen(false);
     markIntroSeen();
   }, []);
 
   const openIntro = useCallback(() => {
     setIntroBlocked(false);
+    setIntroNotice(null);
+    setIsFullscreen(false);
     setIntroOpen(true);
   }, []);
 
   const playIntro = useCallback(() => {
     setIntroBlocked(false);
+    setIntroNotice(null);
     const video = introVideo.current;
     if (!video) return;
     void video.play().catch(() => setIntroBlocked(true));
   }, []);
 
+  const toggleFullscreen = useCallback(async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (introRef.current?.requestFullscreen) await introRef.current.requestFullscreen();
+      else setIntroNotice('Le plein écran natif n’est pas disponible dans ce navigateur.');
+    } catch {
+      setIntroNotice('Le plein écran a été refusé. Vous pouvez utiliser les contrôles de la vidéo.');
+    }
+  }, []);
+
   useEffect(() => {
     if (!introOpen) return;
     const video = introVideo.current;
+    const previousOverflow = document.body.style.overflow;
+    previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    document.body.style.overflow = 'hidden';
     if (video) {
       video.currentTime = 0;
       if (!reducedMotion) void video.play().catch(() => setIntroBlocked(true));
     }
+    const focusTimer = window.setTimeout(() => closeButtonRef.current?.focus(), 0);
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeIntro();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeIntro();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const intro = introRef.current;
+      if (!intro) return;
+      const focusable = Array.from(intro.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], video[controls], [tabindex]:not([tabindex="-1"])'))
+        .filter((element) => element.getClientRects().length > 0);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) {
+        event.preventDefault();
+        return;
+      }
+      if (event.shiftKey && (document.activeElement === first || !intro.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      video?.pause();
+      previousFocus.current?.focus();
+    };
   }, [closeIntro, introOpen, reducedMotion]);
+
+  useEffect(() => {
+    const onFullscreenChange = () => setIsFullscreen(document.fullscreenElement === introRef.current);
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
 
   return <>
     <main className="robotics-intro doom-home">
@@ -163,14 +225,30 @@ export function RoboticsIntro() {
       <footer className="doom-footer"><span>RYAD INDUSTRIES / DR DOOM</span><Link to="/engines/unreal">Sources Unreal · Pixel Streaming MIT <ArrowRight size={12} aria-hidden="true" /></Link><span>Des ateliers fonctionnels. Pas de faux runtime.</span></footer>
     </main>
 
-    {introOpen && <div className="doom-intro" role="dialog" aria-modal="true" aria-label="Animation d’intro Dr Doom">
-      <video ref={introVideo} className="doom-intro-video" src="/robotics/sssss-intro.mp4" poster="/robotics/sssss-poster.webp" autoPlay={!reducedMotion} muted playsInline preload="auto" controls={reducedMotion || introBlocked} aria-label="Animation Dr Doom SSSSS" onEnded={closeIntro} onPlay={() => setIntroBlocked(false)} onError={() => setIntroBlocked(true)}>
-        Votre navigateur ne prend pas en charge la lecture MP4.
-      </video>
-      <div className="doom-intro-shade" aria-hidden="true" />
-      <div className="doom-intro-top"><img src="/home/ryad-industries.webp" width="1600" height="206" alt="RYAD INDUSTRIES" /><span>SSSSS / INTRO</span><button type="button" onClick={closeIntro}>Passer l’intro <SkipForward size={15} aria-hidden="true" /></button></div>
-      <div className="doom-intro-copy"><p>RYAD INDUSTRIES PRESENTS</p><h2>DR <span>DOOM</span></h2><p>Le laboratoire est ouvert.</p></div>
-      <div className="doom-intro-bottom"><span>Animation SSSSS · Dr Doom</span>{introBlocked || reducedMotion ? <button type="button" onClick={playIntro}><Play size={14} fill="currentColor" aria-hidden="true" /> {reducedMotion ? 'Lecture manuelle' : 'Relancer la lecture'}</button> : <button type="button" onClick={closeIntro}>Entrer dans le Lab <ArrowRight size={15} aria-hidden="true" /></button>}</div>
-    </div>}
+    {introOpen && typeof document !== 'undefined' ? createPortal(
+      <div ref={introRef} className="doom-intro" role="dialog" aria-modal="true" aria-labelledby="doom-intro-title" aria-describedby="doom-intro-description">
+        <div className="doom-intro-top">
+          <img src="/home/ryad-industries.webp" width="1600" height="206" alt="RYAD INDUSTRIES" />
+          <span>SSSSS / INTRO</span>
+          <div className="doom-intro-top-actions">
+            <button type="button" onClick={() => void toggleFullscreen()} aria-label={isFullscreen ? 'Quitter le plein écran' : 'Plein écran'}>{isFullscreen ? <Minimize2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />}<span>{isFullscreen ? 'Quitter' : 'Plein écran'}</span></button>
+            <button ref={closeButtonRef} type="button" onClick={closeIntro}>Passer l’intro <SkipForward size={15} aria-hidden="true" /></button>
+          </div>
+        </div>
+        <div className="doom-intro-stage">
+          <video ref={introVideo} className="doom-intro-video" src="/robotics/sssss-intro.mp4" poster="/robotics/sssss-poster.webp" autoPlay={!reducedMotion} muted playsInline preload="auto" controls aria-label="Animation Dr Doom SSSSS" onEnded={closeIntro} onPlay={() => setIntroBlocked(false)} onError={() => setIntroBlocked(true)}>
+            Votre navigateur ne prend pas en charge la lecture MP4.
+          </video>
+          <div className="doom-intro-shade" aria-hidden="true" />
+          <div className="doom-intro-copy"><p>RYAD INDUSTRIES PRESENTS</p><h2 id="doom-intro-title">DR <span>DOOM</span></h2><p id="doom-intro-description">Le laboratoire est ouvert.</p></div>
+        </div>
+        <div className="doom-intro-bottom">
+          <span>Animation SSSSS · Dr Doom {introBlocked ? '· lecture à relancer' : ''}</span>
+          {introNotice && <span className="doom-intro-notice" role="alert">{introNotice}</span>}
+          {introBlocked || reducedMotion ? <button type="button" onClick={playIntro}><Play size={14} fill="currentColor" aria-hidden="true" /> {reducedMotion ? 'Lecture manuelle' : 'Relancer la lecture'}</button> : <button type="button" onClick={closeIntro}>Entrer dans le Lab <ArrowRight size={15} aria-hidden="true" /></button>}
+        </div>
+      </div>,
+      document.body,
+    ) : null}
   </>;
 }

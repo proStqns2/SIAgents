@@ -16,6 +16,8 @@ import {
   engineById,
 } from './catalog';
 import { CommandBlock, EnginePageHeader, EngineStatus, EngineSourceMeta } from './EngineChrome';
+import { EngineReferenceGuide, EngineWorkspaceTabs } from './EngineWorkflow';
+import type { EngineWorkspaceView } from './engine-workflow';
 import { BlenderViewport, type BlenderMode, type BlenderTool, type BlenderTransform } from './BlenderViewport';
 import { ProjectWorkspace } from './ProjectWorkspace';
 import type { EngineProject, ProjectExecutionResult } from './project-model';
@@ -24,7 +26,7 @@ const engine = engineById('blender');
 const initialMaterial: CadBlueprint['material'] = { albedo: '#9bd3ff', metalness: 0.25, roughness: 0.38, density: 1000 };
 const identityTransform = (): BlenderTransform => ({ position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] });
 
-type WorkspaceTab = 'project' | 'atelier' | 'source-docker';
+type WorkspaceTab = EngineWorkspaceView | 'source-docker';
 type SourceTab = 'source' | 'docker';
 type PropertiesTab = 'transform' | 'modifiers' | 'materials' | 'physics';
 type BuildStatus = 'empty' | 'compiling' | 'ready' | 'error';
@@ -299,18 +301,20 @@ export function Blender() {
           <EngineStatus tone={statusTone}>{statusLabel}</EngineStatus>
         </EnginePageHeader>
         <EngineSourceMeta engine={engine} />
-        <div className="engine-workspace-tabs" role="tablist" aria-label="Vues de l’atelier Blender">
-          <button role="tab" aria-selected={workspaceTab === 'project'} onClick={() => setWorkspaceTab('project')}>Projet open source</button>
-          <button role="tab" aria-selected={workspaceTab === 'atelier'} onClick={() => setWorkspaceTab('atelier')}>Atelier 3D</button>
-          <button role="tab" aria-selected={workspaceTab === 'source-docker'} onClick={() => setWorkspaceTab('source-docker')}>Source / Docker</button>
-        </div>
+        <EngineWorkspaceTabs engine="blender" active={workspaceTab === 'source-docker' ? 'atelier' : workspaceTab} onChange={setWorkspaceTab} />
+        {workspaceTab === 'atelier' || workspaceTab === 'source-docker' ? <div className="engine-subtabs engine-atelier-subtabs" role="tablist" aria-label="Vues de l’atelier Blender">
+          <button role="tab" aria-selected={workspaceTab === 'atelier'} onClick={() => setWorkspaceTab('atelier')}>Maillage</button>
+          <button role="tab" aria-selected={workspaceTab === 'source-docker' && sourceTab === 'source'} onClick={() => { setWorkspaceTab('source-docker'); setSourceTab('source'); }}>Source JSCAD</button>
+          <button role="tab" aria-selected={workspaceTab === 'source-docker' && sourceTab === 'docker'} onClick={() => { setWorkspaceTab('source-docker'); setSourceTab('docker'); }}>Blender natif</button>
+        </div> : null}
         {error && <div className="engine-error-banner" role="alert"><span>{error}</span><button type="button" onClick={() => setError(null)} aria-label="Fermer l’erreur">×</button></div>}
 
         {workspaceTab === 'project' ? (
-          <ProjectWorkspace engine="blender" exampleUrl="/engines/blender/example.nexus-project.json" repositoryUrl={engine.repository} runtimeNote="Le worker JSCAD exécute uniquement un source .js/.jscad compatible avec main(params). Les scripts Python .py sont importés et exportés, mais nécessitent Blender natif pour être exécutés." executeLabel="Exécuter le projet" onExecute={runProject} />
+          <ProjectWorkspace engine="blender" exampleUrl="/engines/blender/example.nexus-project.json" repositoryUrl={engine.repository} runtimeNote="Le worker JSCAD exécute uniquement un source .js/.jscad compatible avec main(params). Les scripts Python .py sont importés et exportés, mais nécessitent Blender natif pour être exécutés." executeLabel="Exécuter le projet" onExecute={runProject} onOpenAtelier={() => setWorkspaceTab('atelier')} onOpenGuide={() => setWorkspaceTab('guide')} />
+        ) : workspaceTab === 'guide' ? (
+          <EngineReferenceGuide engine="blender" onOpenProject={() => setWorkspaceTab('project')} onOpenAtelier={() => setWorkspaceTab('atelier')} />
         ) : workspaceTab === 'source-docker' ? (
           <section className="engine-source-workspace">
-            <div className="engine-subtabs" role="tablist" aria-label="Source ou Docker"><button role="tab" aria-selected={sourceTab === 'source'} onClick={() => setSourceTab('source')}>Source</button><button role="tab" aria-selected={sourceTab === 'docker'} onClick={() => setSourceTab('docker')}>Docker</button></div>
             {sourceTab === 'source' ? <div className="engine-source-grid">
               <div className="engine-panel engine-source-editor"><div className="engine-panel-heading"><div><p className="eyebrow">JSCAD / SOURCE RÉEL</p><h2>Éditeur de géométrie</h2></div><span>main(params)</span></div><textarea aria-label="Source JSCAD" value={source} onChange={(event) => { setSource(event.target.value); setBuildStatus('empty'); setResult(null); setBuiltBlueprint(null); setKeyframes([]); setPlaying(false); }} placeholder={'function main(params) {\n  return cuboid({ size: [params.width, params.height, params.depth] });\n}'} spellCheck={false} /><p className="engine-help">Le worker isole le source dans un sous-ensemble JSCAD. Aucun code natif Blender n’est copié dans le bundle.</p></div>
                 <aside className="engine-panel engine-parameter-panel"><div className="engine-panel-heading"><div><p className="eyebrow">PARAMÈTRES</p><h2>Valeurs injectées</h2></div></div>{definitions.length ? definitions.map((parameter) => <label className="engine-field" key={parameter.name}><span>{parameter.label} <code>{parameter.name}</code></span><input type="number" step="any" value={parameterValues[parameter.name] ?? parameter.default} onChange={(event) => setParameterValues((current) => ({ ...current, [parameter.name]: Number.isFinite(event.target.valueAsNumber) ? event.target.valueAsNumber : parameter.default }))} /></label>) : <p className="engine-muted">Aucun paramètre détecté. Le source peut utiliser des constantes JSCAD.</p>}<div className="engine-parametric-create"><h3>Solide paramétrique</h3><div>{(['width', 'height', 'depth'] as const).map((key) => <label key={key}>{key}<input type="number" min="0.001" step="any" value={dimensions[key]} onChange={(event) => setDimensions((current) => ({ ...current, [key]: event.target.valueAsNumber || 0.001 }))} /></label>)}</div><button type="button" className="engine-button engine-button-secondary" onClick={createParametricSolid}><Save size={14} />Créer le source</button></div><button type="button" className="engine-button engine-button-primary" onClick={() => void compile()} disabled={buildStatus === 'compiling'}><Play size={14} />{buildStatus === 'compiling' ? 'Compilation…' : 'Compiler le source'}</button>{activeCad && <button type="button" className="engine-button engine-button-ghost" onClick={loadActiveBlueprint}><Upload size={14} />Recharger le blueprint actif</button>}</aside>
@@ -334,7 +338,7 @@ export function Blender() {
             {propertiesTab === 'physics' && <div className="engine-properties-content"><p className="engine-muted">Physique native Blender non disponible dans le worker Web. Aucun rigid body ou solveur n’est simulé.</p><button type="button" className="engine-button engine-button-ghost" disabled>Rigid Body · bientôt</button></div>}
           </aside>
         </div>}
-        {workspaceTab !== 'project' && <section className="engine-console"><div className="engine-console-heading"><span>CONSOLE ATELIER</span><span>{logs.length} événements locaux</span></div><div role="log" aria-live="polite">{logs.length ? logs.map((entry) => <p key={entry.id} className={`log-${entry.kind}`}>{entry.text}</p>) : <p className="engine-muted">Aucune opération. Les messages de compilation et d’export apparaîtront ici.</p>}</div></section>}
+        {workspaceTab === 'atelier' || workspaceTab === 'source-docker' ? <section className="engine-console"><div className="engine-console-heading"><span>CONSOLE ATELIER</span><span>{logs.length} événements locaux</span></div><div role="log" aria-live="polite">{logs.length ? logs.map((entry) => <p key={entry.id} className={`log-${entry.kind}`}>{entry.text}</p>) : <p className="engine-muted">Aucune opération. Les messages de compilation et d’export apparaîtront ici.</p>}</div></section> : null}
         <footer className="engine-workspace-footer"><Link to="/engines">← Catalogue des moteurs</Link><span>Blender GPLv3 · JSCAD/Three.js local · Docker externe non lancé</span></footer>
       </main>
     </PlatformShell>

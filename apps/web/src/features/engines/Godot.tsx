@@ -10,6 +10,8 @@ import {
   engineById,
 } from './catalog';
 import { CommandBlock, EnginePageHeader, EngineStatus, EngineSourceMeta } from './EngineChrome';
+import { EngineReferenceGuide, EngineWorkspaceTabs } from './EngineWorkflow';
+import type { EngineWorkspaceView } from './engine-workflow';
 import { ProjectWorkspace } from './ProjectWorkspace';
 import { validateEngineProject, type EngineProject, type ProjectExecutionResult } from './project-model';
 
@@ -59,7 +61,7 @@ function ScriptEditor({ value, onChange }: { value: string; onChange: (value: st
 }
 
 export function Godot() {
-  const [workspaceTab, setWorkspaceTab] = useState<'project' | 'atelier'>('project');
+  const [workspaceTab, setWorkspaceTab] = useState<EngineWorkspaceView>('project');
   const [nodes, setNodes] = useState<GodotSceneNode[]>(() => [rootNode()]);
   const [selectedId, setSelectedId] = useState('scene-root');
   const [script, setScript] = useState('');
@@ -230,13 +232,12 @@ export function Godot() {
       <main className="engines-page engine-workspace-page">
         <EnginePageHeader engine={engine}><EngineStatus tone={runtimeTone}>{runtimeStatus}</EngineStatus></EnginePageHeader>
         <EngineSourceMeta engine={engine} />
-        <div className="engine-workspace-tabs" role="tablist" aria-label="Vues de l’atelier Godot">
-          <button role="tab" aria-selected={workspaceTab === 'project'} onClick={() => setWorkspaceTab('project')}>Projet open source</button>
-          <button role="tab" aria-selected={workspaceTab === 'atelier'} onClick={() => setWorkspaceTab('atelier')}>Atelier 3D</button>
-        </div>
+        <EngineWorkspaceTabs engine="godot" active={workspaceTab} onChange={setWorkspaceTab} />
         {error && <div className="engine-error-banner" role="alert"><span>{error}</span><button type="button" onClick={() => setError(null)} aria-label="Fermer l’erreur">×</button></div>}
         {workspaceTab === 'project' ? (
-          <ProjectWorkspace engine="godot" exampleUrl="/engines/godot/example.nexus-project.json" repositoryUrl={engine.secondaryRepository ?? engine.repository} runtimeNote="Le projet .tscn/.gd est importé et vérifié localement. L’exécution Godot Web utilise uniquement un export HTML5/WASM réel configuré ; aucun runtime Godot n’est simulé." executeLabel="Vérifier / lancer l’export" onExecute={runProject} />
+          <ProjectWorkspace engine="godot" exampleUrl="/engines/godot/example.nexus-project.json" repositoryUrl={engine.secondaryRepository ?? engine.repository} runtimeNote="Le projet .tscn/.gd est importé et vérifié localement. L’exécution Godot Web utilise uniquement un export HTML5/WASM réel configuré ; aucun runtime Godot n’est simulé." executeLabel="Vérifier / lancer l’export" onExecute={runProject} onOpenAtelier={() => setWorkspaceTab('atelier')} onOpenGuide={() => setWorkspaceTab('guide')} />
+        ) : workspaceTab === 'guide' ? (
+          <EngineReferenceGuide engine="godot" onOpenProject={() => setWorkspaceTab('project')} onOpenAtelier={() => setWorkspaceTab('atelier')} />
         ) : (
           <>
         <div className="godot-config-bar"><label htmlFor="godot-runtime-url">Export HTML5/WASM Godot 4</label><div><input id="godot-runtime-url" type="text" value={runtimeInput} onChange={(event) => setRuntimeInput(event.target.value)} placeholder="https://…/index.html ou /engines/godot/index.html" /><button type="button" className="engine-button engine-button-primary" onClick={loadRuntime}><Monitor size={14} />Charger l’export</button><button type="button" className="engine-button engine-button-ghost" onClick={() => void fullscreen()}>Plein écran</button></div><p>{configuredEnvUrl ? 'NEXT_PUBLIC_GODOT_WEB_URL est configuré.' : 'Aucun export n’est inclus par défaut. Le manifest local est volontairement inactif.'}</p></div>

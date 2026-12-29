@@ -116,22 +116,26 @@
 .doom-footer a { display: inline-flex; align-items: center; gap: .35rem; color: var(--doom-muted); text-decoration: none; }
 .doom-footer a:hover { color: var(--doom-acid); }
 
-/* The intro is a real video sequence, not a simulated player. */
-.doom-intro { position: fixed; z-index: 1000; inset: 0; display: flex; flex-direction: column; overflow: hidden; color: #f1f4e9; background: #050604 url('/robotics/intro-stars.gif') center / cover; }
-.doom-intro-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: transparent; }
-.doom-intro-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgb(3 5 2 / 90%) 0%, transparent 42%), linear-gradient(90deg, rgb(3 5 2 / 45%), transparent 55%, rgb(3 5 2 / 45%)); }
-.doom-intro-top, .doom-intro-bottom { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem clamp(1.25rem, 4vw, 4rem); }
-.doom-intro-top { border-bottom: 1px solid rgb(196 255 99 / 22%); }
+/* The intro is a real, keyboard-accessible full-screen video sequence. */
+.doom-intro { position: fixed; z-index: 2000; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 100vw; height: 100dvh; min-height: 0; overflow: hidden; color: #f1f4e9; background: #050604; }
+.doom-intro-stage { position: relative; min-height: 0; overflow: hidden; background: #050604 url('/robotics/intro-stars.gif') center / cover; }
+.doom-intro-video { display: block; width: 100%; height: 100%; object-fit: contain; background: #050604; }
+.doom-intro-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(3 5 2 / 55%) 0%, transparent 38%, rgb(3 5 2 / 35%) 100%); }
+.doom-intro-top, .doom-intro-bottom { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem clamp(1.25rem, 4vw, 4rem); }
+.doom-intro-top { border-bottom: 1px solid rgb(196 255 99 / 22%); background: rgb(8 10 7 / 88%); backdrop-filter: blur(14px); }
 .doom-intro-top img { width: 12rem; height: auto; max-height: 2.7rem; object-fit: contain; object-position: left center; mix-blend-mode: screen; filter: grayscale(1) contrast(1.2); }
 .doom-intro-top > span { color: #c4ff63; font: 600 .6rem var(--font-mono); letter-spacing: .14em; }
-.doom-intro-top button, .doom-intro-bottom button { display: inline-flex; align-items: center; gap: .5rem; border: 1px solid rgb(196 255 99 / 45%); border-radius: .15rem; padding: .65rem .8rem; color: #e3ffb0; background: rgb(8 10 7 / 65%); font-size: .68rem; backdrop-filter: blur(10px); }
+.doom-intro-top-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; margin-left: auto; }
+.doom-intro-top button, .doom-intro-bottom button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border: 1px solid rgb(196 255 99 / 45%); border-radius: .15rem; padding: .65rem .8rem; color: #e3ffb0; background: rgb(8 10 7 / 65%); font-size: .68rem; backdrop-filter: blur(10px); }
 .doom-intro-top button:hover, .doom-intro-bottom button:hover { color: #11170b; background: #c4ff63; }
-.doom-intro-copy { position: relative; z-index: 2; margin: auto; padding: 2rem 1.25rem; text-align: center; text-shadow: 0 2px 24px #000; }
-.doom-intro-copy > p:first-child { margin: 0 0 1rem; color: #c4ff63; font: 600 .62rem var(--font-mono); letter-spacing: .22em; }
-.doom-intro-copy h2 { margin: 0; color: #f1f4e9; font-size: clamp(4rem, 12vw, 10rem); font-weight: 850; letter-spacing: -.1em; line-height: .8; }
+.doom-intro-top button:focus-visible, .doom-intro-bottom button:focus-visible, .doom-intro video:focus-visible { outline: 2px solid #c4ff63; outline-offset: 3px; }
+.doom-intro-copy { position: absolute; z-index: 2; top: 1.25rem; left: clamp(1.25rem, 4vw, 4rem); margin: 0; padding: 0; text-align: left; text-shadow: 0 2px 24px #000; pointer-events: none; }
+.doom-intro-copy > p:first-child { margin: 0 0 .75rem; color: #c4ff63; font: 600 .58rem var(--font-mono); letter-spacing: .18em; }
+.doom-intro-copy h2 { margin: 0; color: #f1f4e9; font-size: clamp(3rem, 8vw, 7rem); font-weight: 850; letter-spacing: -.1em; line-height: .8; }
 .doom-intro-copy h2 span { color: #c4ff63; }
-.doom-intro-copy > p:last-child { margin: 1.5rem 0 0; color: #d6dec9; font-size: .9rem; letter-spacing: .06em; }
-.doom-intro-bottom { border-top: 1px solid rgb(196 255 99 / 22%); color: #a2ac96; font: 500 .58rem var(--font-mono); letter-spacing: .08em; }
+.doom-intro-copy > p:last-child { margin: 1rem 0 0; color: #d6dec9; font-size: .82rem; letter-spacing: .06em; }
+.doom-intro-bottom { min-height: 4.5rem; border-top: 1px solid rgb(196 255 99 / 22%); color: #a2ac96; background: rgb(8 10 7 / 92%); font: 500 .58rem var(--font-mono); letter-spacing: .08em; }
+.doom-intro-notice { max-width: 32rem; color: #f2cd87; font-size: .62rem; line-height: 1.5; letter-spacing: 0; }
 
 @media (max-width: 1100px) {
   .doom-nav { gap: 1rem; }
@@ -176,12 +180,17 @@
   .doom-workshop-grid { grid-template-columns: 1fr; }
   .doom-workshop-card { min-height: 11.5rem; }
   .doom-footer { align-items: flex-start; flex-direction: column; padding-inline: 1rem; }
-  .doom-intro-top { flex-wrap: wrap; padding: 1rem; }
+  .doom-intro-top { align-items: flex-start; flex-wrap: wrap; padding: .75rem 1rem; }
   .doom-intro-top img { width: 8rem; }
   .doom-intro-top > span { display: none; }
-  .doom-intro-top button { margin-left: auto; }
-  .doom-intro-copy h2 { font-size: clamp(3.8rem, 22vw, 7rem); }
-  .doom-intro-bottom { align-items: flex-start; flex-direction: column; padding: 1rem; }
+  .doom-intro-top-actions { width: 100%; justify-content: space-between; margin-left: 0; }
+  .doom-intro-top-actions button { padding: .55rem .6rem; font-size: .6rem; }
+  .doom-intro-video { object-fit: cover; }
+  .doom-intro-copy { top: 1rem; left: 1rem; }
+  .doom-intro-copy h2 { font-size: clamp(2.8rem, 16vw, 5rem); }
+  .doom-intro-copy > p:last-child { font-size: .72rem; }
+  .doom-intro-bottom { align-items: stretch; flex-direction: column; gap: .65rem; min-height: 0; padding: .75rem 1rem; }
+  .doom-intro-bottom button { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .doom-header-cta, .doom-primary-cta, .doom-secondary-cta, .doom-nav a, .doom-film-intro-button, .doom-film-caption button, .doom-workshop-card { transition: none; }
