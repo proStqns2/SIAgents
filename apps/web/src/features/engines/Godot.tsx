@@ -10,6 +10,8 @@ import {
   engineById,
 } from './catalog';
 import { CommandBlock, EnginePageHeader, EngineStatus, EngineSourceMeta } from './EngineChrome';
+import { ProjectWorkspace } from './ProjectWorkspace';
+import { validateEngineProject, type EngineProject, type ProjectExecutionResult } from './project-model';
 
 const engine = engineById('godot');
 const NODE_TYPES = ['Node3D', 'MeshInstance3D', 'DirectionalLight3D', 'Camera3D', 'RigidBody3D'] as const;
@@ -57,6 +59,7 @@ function ScriptEditor({ value, onChange }: { value: string; onChange: (value: st
 }
 
 export function Godot() {
+  const [workspaceTab, setWorkspaceTab] = useState<'project' | 'atelier'>('project');
   const [nodes, setNodes] = useState<GodotSceneNode[]>(() => [rootNode()]);
   const [selectedId, setSelectedId] = useState('scene-root');
   const [script, setScript] = useState('');
@@ -189,6 +192,27 @@ export function Godot() {
     log(`Iframe Godot demandée : ${safeUrl}. Chargement du fichier, pas preuve d’exécution.`, 'info');
   };
 
+  const runProject = async (project: EngineProject): Promise<ProjectExecutionResult> => {
+    const check = validateEngineProject(project);
+    const diagnostics = check.diagnostics.map((item) => `${item.severity.toUpperCase()}${item.path ? ` ${item.path}` : ''}: ${item.message}`).join('\n');
+    if (!check.valid) return { kind: 'error', message: 'Le projet Godot contient des erreurs bloquantes.', output: diagnostics };
+    const safeUrl = browserWebUrl(runtimeInput);
+    if (safeUrl && (!safeUrl.startsWith('/engines/godot/') || localExportAvailable || configuredEnvUrl)) {
+      setRuntimeUrl(safeUrl);
+      setIframeLoaded(false);
+      return {
+        kind: 'warning',
+        message: `Export Godot configuré : ${safeUrl}. Ouvrez l’atelier pour demander l’iframe.`,
+        output: `${diagnostics || 'Structure du projet lisible.'}\nLe chargement d’une iframe ne prouve ni la compilation ni l’exécution Godot. Vérifiez la console du runtime dans l’atelier.`,
+      };
+    }
+    return {
+      kind: 'warning',
+      message: 'Projet Godot importé et vérifié. Aucun export HTML5/WASM n’est configuré.',
+      output: `${diagnostics || 'Structure du projet lisible.'}\nExécution native : godot --headless --path <projet>\nExport Web : godot --headless --path <projet> --export-release "Web" <export>/index.html`,
+    };
+  };
+
   const fullscreen = async () => {
     try {
       if (!viewportRef.current?.requestFullscreen) throw new Error('Plein écran non disponible dans ce navigateur.');
@@ -206,7 +230,15 @@ export function Godot() {
       <main className="engines-page engine-workspace-page">
         <EnginePageHeader engine={engine}><EngineStatus tone={runtimeTone}>{runtimeStatus}</EngineStatus></EnginePageHeader>
         <EngineSourceMeta engine={engine} />
+        <div className="engine-workspace-tabs" role="tablist" aria-label="Vues de l’atelier Godot">
+          <button role="tab" aria-selected={workspaceTab === 'project'} onClick={() => setWorkspaceTab('project')}>Projet open source</button>
+          <button role="tab" aria-selected={workspaceTab === 'atelier'} onClick={() => setWorkspaceTab('atelier')}>Atelier 3D</button>
+        </div>
         {error && <div className="engine-error-banner" role="alert"><span>{error}</span><button type="button" onClick={() => setError(null)} aria-label="Fermer l’erreur">×</button></div>}
+        {workspaceTab === 'project' ? (
+          <ProjectWorkspace engine="godot" exampleUrl="/engines/godot/example.nexus-project.json" repositoryUrl={engine.secondaryRepository ?? engine.repository} runtimeNote="Le projet .tscn/.gd est importé et vérifié localement. L’exécution Godot Web utilise uniquement un export HTML5/WASM réel configuré ; aucun runtime Godot n’est simulé." executeLabel="Vérifier / lancer l’export" onExecute={runProject} />
+        ) : (
+          <>
         <div className="godot-config-bar"><label htmlFor="godot-runtime-url">Export HTML5/WASM Godot 4</label><div><input id="godot-runtime-url" type="text" value={runtimeInput} onChange={(event) => setRuntimeInput(event.target.value)} placeholder="https://…/index.html ou /engines/godot/index.html" /><button type="button" className="engine-button engine-button-primary" onClick={loadRuntime}><Monitor size={14} />Charger l’export</button><button type="button" className="engine-button engine-button-ghost" onClick={() => void fullscreen()}>Plein écran</button></div><p>{configuredEnvUrl ? 'NEXT_PUBLIC_GODOT_WEB_URL est configuré.' : 'Aucun export n’est inclus par défaut. Le manifest local est volontairement inactif.'}</p></div>
 
         <div className="godot-workspace-grid">
@@ -224,6 +256,8 @@ export function Godot() {
         <section className="engine-panel godot-bottom-panel"><div className="godot-bottom-tabs" role="tablist"><button role="tab" aria-selected={bottomTab === 'script'} onClick={() => setBottomTab('script')}>Script</button><button role="tab" aria-selected={bottomTab === 'console'} onClick={() => setBottomTab('console')}>Console <span>{consoleEntries.length}</span></button></div>{bottomTab === 'script' ? <ScriptEditor value={script} onChange={setScript} /> : <div className="godot-console" role="log" aria-live="polite">{consoleEntries.length ? consoleEntries.map((entry) => <p key={entry.id} className={`log-${entry.kind}`}>{entry.text}</p>) : <p className="engine-muted">Console locale vide. Les actions de scène et de chargement apparaissent ici.</p>}</div>}</section>
 
         <details className="engine-setup-details"><summary><Download size={14} />Commandes Godot 4 / export HTML5</summary><div className="engine-setup-grid"><CommandBlock command={GODOT_CLONE_COMMAND} label="Moteur · clone shallow" /><CommandBlock command={GODOT_DEMOS_CLONE_COMMAND} label="Projets de démonstration · clone shallow" /><CommandBlock command={GODOT_BUILD_COMMAND} label="Compilation + export (à adapter au projet)" /></div><p className="engine-help">L’export Web doit être produit par Godot 4 avec ses templates d’export. Ce repository ne contient ni binaire Godot ni WASM compilé.</p></details>
+          </>
+        )}
         <footer className="engine-workspace-footer"><span>Godot MIT · SceneTree local · export HTML5/WASM externe</span><a href={engine.secondaryRepository} target="_blank" rel="noreferrer">Projets Godot <Download size={12} /></a></footer>
       </main>
     </PlatformShell>

@@ -1,97 +1,190 @@
 .robotics-intro {
+  --doom-bg: #080a07;
+  --doom-panel: #111510;
+  --doom-panel-raised: #171d15;
+  --doom-text: #f1f4e9;
+  --doom-muted: #a2ac96;
+  --doom-faint: #65705f;
+  --doom-line: rgb(195 255 112 / 18%);
+  --doom-line-strong: rgb(195 255 112 / 38%);
+  --doom-acid: #c4ff63;
+  --doom-acid-soft: #e3ffb0;
   position: relative;
   isolation: isolate;
   width: 100%;
   height: 100dvh;
   min-height: 38rem;
   overflow: auto;
-  color: #f4f1ff;
-  background: #080517;
+  color: var(--doom-text);
+  background: var(--doom-bg);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
-.robotics-intro::before {
+.doom-home::before {
+  content: '';
+  position: fixed;
+  z-index: -3;
+  inset: 0;
+  background-image: linear-gradient(90deg, rgb(8 10 7 / 97%) 0%, rgb(8 10 7 / 82%) 38%, rgb(8 10 7 / 36%) 72%, rgb(8 10 7 / 75%) 100%), linear-gradient(0deg, #080a07 0%, transparent 42%), url('/home/dr-doom.webp');
+  background-position: center;
+  background-size: cover;
+  filter: saturate(.72) contrast(1.08);
+}
+.doom-home::after {
   content: '';
   position: fixed;
   z-index: -2;
   inset: 0;
-  background-image: linear-gradient(90deg, rgb(5 4 18 / 88%), rgb(8 5 24 / 42%) 52%, rgb(5 4 18 / 76%)), url('/robotics/robot-grid.png');
-  background-position: center;
-  background-size: cover;
-  filter: saturate(1.2);
+  pointer-events: none;
+  opacity: .32;
+  background-image: linear-gradient(rgb(196 255 99 / 5%) 1px, transparent 1px), linear-gradient(90deg, rgb(196 255 99 / 5%) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
 }
-.robotics-intro::after {
-  content: '';
+.doom-atmosphere {
   position: fixed;
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(circle at 22% 42%, rgb(139 92 246 / 18%), transparent 32%), linear-gradient(0deg, rgb(5 4 18 / 88%), transparent 35%);
+  background: radial-gradient(ellipse at 78% 20%, rgb(159 255 74 / 13%), transparent 38%), radial-gradient(ellipse at 12% 75%, rgb(103 148 44 / 8%), transparent 38%);
 }
 .robotics-intro-header {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  min-height: 5rem;
+  gap: 1.5rem;
+  min-height: 5.25rem;
   padding: 1rem clamp(1.25rem, 4vw, 4.5rem);
-  border-bottom: 1px solid rgb(196 181 253 / 22%);
-  background: rgb(8 5 24 / 66%);
-  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--doom-line);
+  background: rgb(8 10 7 / 72%);
+  backdrop-filter: blur(20px);
 }
-.robotics-intro-brand { display: inline-flex; align-items: center; gap: .75rem; color: inherit; text-decoration: none; }
-.robotics-intro-brand img { width: 2.75rem; height: 2.75rem; object-fit: cover; border: 1px solid rgb(196 181 253 / 45%); border-radius: .65rem; box-shadow: 0 0 28px rgb(139 92 246 / 25%); }
-.robotics-intro-brand > span { display: flex; flex-direction: column; gap: .3rem; }
-.robotics-intro-brand strong { font-size: .82rem; letter-spacing: .2em; }
-.robotics-intro-brand small { color: #b8add8; font: 500 .58rem var(--font-mono); letter-spacing: .14em; }
-.robotics-intro-actions { display: flex; align-items: center; gap: .65rem; }
-.robotics-settings-button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1px solid rgb(196 181 253 / 28%); border-radius: .55rem; color: #d8cef5; background: rgb(24 16 48 / 72%); transition: border-color 160ms ease, color 160ms ease, background 160ms ease; }
-.robotics-settings-button:hover { border-color: #a78bfa; color: white; background: rgb(76 29 149 / 55%); }
-.robotics-enter-button, .robotics-primary-cta { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 2.65rem; border: 1px solid #8b5cf6; border-radius: .55rem; padding: .7rem 1rem; color: #fff; background: linear-gradient(135deg, #6d28d9, #4c1d95); box-shadow: 0 8px 28px rgb(109 40 217 / 25%); font-size: .74rem; font-weight: 650; text-decoration: none; transition: transform 160ms ease, box-shadow 160ms ease; }
-.robotics-enter-button:hover, .robotics-primary-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 34px rgb(139 92 246 / 38%); }
-.robotics-intro-hero { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, .82fr); align-items: center; gap: clamp(2rem, 6vw, 7rem); width: min(100%, 1440px); min-height: calc(100dvh - 10rem); margin: 0 auto; padding: clamp(2rem, 5vw, 5rem) clamp(1.25rem, 5vw, 5rem); }
-.robotics-intro-copy { max-width: 38rem; }
-.robotics-intro-logo { width: 8.5rem; height: 8.5rem; margin-bottom: 1.5rem; overflow: hidden; border: 1px solid rgb(196 181 253 / 42%); border-radius: 1.25rem; box-shadow: 0 0 60px rgb(139 92 246 / 28%); transform: rotate(-3deg); }
-.robotics-intro-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.robotics-intro .eyebrow { color: #c4b5fd; font-size: .62rem; letter-spacing: .14em; }
-.robotics-intro h1 { margin: 1rem 0 1.25rem; color: #fff; font-size: clamp(4rem, 9vw, 8rem); font-weight: 750; letter-spacing: -.09em; line-height: .82; }
-.robotics-intro h1 span { color: #a78bfa; font-weight: 350; }
-.robotics-intro-lead { max-width: 34rem; margin: 0; color: #c9c1dd; font-size: clamp(.9rem, 1.3vw, 1.05rem); line-height: 1.8; }
-.robotics-intro-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 2rem; }
-.robotics-canva-link { display: inline-flex; align-items: center; gap: .4rem; color: #d8cef5; font-size: .76rem; text-decoration: none; }
-.robotics-canva-link:hover { color: white; text-decoration: underline; }
-.robotics-intro-video { display: block; width: 100%; overflow: hidden; border: 1px solid rgb(196 181 253 / 38%); border-radius: 1rem; color: inherit; background: rgb(13 8 32 / 82%); box-shadow: 0 24px 80px rgb(0 0 0 / 38%), 0 0 50px rgb(139 92 246 / 12%); text-decoration: none; transition: transform 180ms ease, border-color 180ms ease; }
-.robotics-intro-video:hover { transform: translateY(-4px); border-color: #a78bfa; }
-.robotics-video-poster { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #0b0620; }
-.robotics-video-background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .72; }
-.robotics-video-poster::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(8 5 24 / 72%), transparent 65%); }
-.robotics-video-logo { position: absolute; z-index: 1; top: 50%; left: 50%; width: 7rem; height: 7rem; object-fit: cover; border: 1px solid rgb(196 181 253 / 52%); border-radius: 1rem; box-shadow: 0 0 45px rgb(139 92 246 / 45%); transform: translate(-50%, -50%) rotate(-4deg); }
-.robotics-video-play { position: absolute; z-index: 2; right: 1.25rem; bottom: 1.25rem; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border: 1px solid rgb(255 255 255 / 55%); border-radius: 50%; color: white; background: rgb(109 40 217 / 82%); box-shadow: 0 0 28px rgb(139 92 246 / 45%); }
-.robotics-video-badge { position: absolute; z-index: 2; top: 1rem; left: 1rem; padding: .35rem .55rem; border: 1px solid rgb(196 181 253 / 35%); border-radius: .3rem; color: #ddd6fe; background: rgb(8 5 24 / 65%); font: 500 .55rem var(--font-mono); letter-spacing: .12em; }
-.robotics-video-caption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.25rem; }
-.robotics-video-caption strong { display: block; margin-top: .35rem; font-size: 1.15rem; font-weight: 550; }
-.robotics-video-caption > span { display: inline-flex; align-items: center; gap: .35rem; color: #c4b5fd; font-size: .7rem; white-space: nowrap; }
-.robotics-intro-footer { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 1rem; width: min(100%, 1440px); margin: 0 auto; padding: 1.25rem clamp(1.25rem, 5vw, 5rem) 2rem; color: #9287b0; font: 500 .58rem var(--font-mono); letter-spacing: .08em; }
-@media (max-width: 900px) {
+.doom-brand { display: inline-flex; align-items: center; gap: .9rem; min-width: 0; color: inherit; text-decoration: none; }
+.doom-brand-logo { width: 11rem; height: auto; max-height: 2.8rem; object-fit: contain; object-position: left center; mix-blend-mode: screen; filter: grayscale(1) contrast(1.15); }
+.doom-brand > span { display: flex; flex-direction: column; gap: .35rem; padding-left: .9rem; border-left: 1px solid var(--doom-line-strong); }
+.doom-brand strong { font-size: .65rem; letter-spacing: .16em; white-space: nowrap; }
+.doom-brand small { color: var(--doom-faint); font: 500 .52rem var(--font-mono); letter-spacing: .08em; white-space: nowrap; }
+.doom-nav { display: flex; align-items: center; gap: 1.5rem; margin-left: auto; }
+.doom-nav a { color: var(--doom-muted); font-size: .7rem; font-weight: 600; text-decoration: none; transition: color 160ms ease; }
+.doom-nav a:hover { color: var(--doom-acid); }
+.doom-header-cta, .doom-primary-cta { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 2.75rem; border: 1px solid var(--doom-acid); border-radius: .2rem; padding: .75rem 1.05rem; color: #11170b; background: var(--doom-acid); box-shadow: 0 0 28px rgb(196 255 99 / 12%); font-size: .7rem; font-weight: 750; text-decoration: none; transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease; }
+.doom-header-cta:hover, .doom-primary-cta:hover { transform: translateY(-2px); background: var(--doom-acid-soft); box-shadow: 0 0 34px rgb(196 255 99 / 25%); }
+.doom-hero { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(22rem, .88fr); align-items: center; gap: clamp(2rem, 6vw, 7rem); width: min(100%, 1440px); min-height: calc(100dvh - 10rem); margin: 0 auto; padding: clamp(2rem, 4vw, 4.5rem) clamp(1.25rem, 5vw, 5rem); }
+.doom-hero-copy { max-width: 39rem; }
+.doom-eyebrow { display: flex; align-items: center; gap: .55rem; margin: 0; color: var(--doom-acid); font: 650 .61rem var(--font-mono); letter-spacing: .14em; line-height: 1.5; }
+.doom-live-dot { display: inline-block; width: .42rem; height: .42rem; flex: 0 0 auto; border-radius: 50%; background: var(--doom-acid); box-shadow: 0 0 12px var(--doom-acid); }
+.doom-hero h1 { display: flex; flex-direction: column; align-items: flex-start; margin: 1.25rem 0 1.5rem; color: var(--doom-text); font-size: clamp(5rem, 10vw, 9.5rem); font-weight: 850; letter-spacing: -.1em; line-height: .78; }
+.doom-hero h1 span { margin-left: .08em; color: var(--doom-text); font-size: .43em; font-weight: 350; letter-spacing: .12em; line-height: 1; }
+.doom-hero h1 strong { color: var(--doom-acid); font-weight: 850; text-shadow: 0 0 42px rgb(196 255 99 / 12%); }
+.doom-lead { max-width: 34rem; margin: 0; color: var(--doom-muted); font-size: clamp(.9rem, 1.25vw, 1.08rem); line-height: 1.8; }
+.doom-hero-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 2rem; }
+.doom-secondary-cta { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.65rem; border: 0; padding: .65rem .2rem; color: var(--doom-muted); background: transparent; font-size: .72rem; text-align: left; transition: color 160ms ease; }
+.doom-secondary-cta:hover { color: var(--doom-acid); }
+.doom-hero-meta { display: flex; flex-wrap: wrap; gap: .7rem 1.25rem; margin-top: 2.6rem; color: var(--doom-faint); font: 550 .56rem var(--font-mono); letter-spacing: .1em; }
+.doom-hero-meta span { display: inline-flex; align-items: center; gap: .5rem; }
+.doom-hero-meta span::before { content: ''; width: .2rem; height: .2rem; border-radius: 50%; background: var(--doom-acid); opacity: .7; }
+.doom-film { width: 100%; overflow: hidden; border: 1px solid var(--doom-line-strong); border-radius: .25rem; background: rgb(14 18 12 / 88%); box-shadow: 0 25px 90px rgb(0 0 0 / 48%), 0 0 60px rgb(196 255 99 / 7%); }
+.doom-film-heading, .doom-film-caption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 1rem; }
+.doom-film-heading { border-bottom: 1px solid var(--doom-line); color: var(--doom-muted); font: 550 .56rem var(--font-mono); letter-spacing: .1em; }
+.doom-film-heading > span:first-child { display: inline-flex; align-items: center; gap: .45rem; color: var(--doom-acid); }
+.doom-film-heading i { width: .35rem; height: .35rem; border-radius: 50%; background: var(--doom-acid); box-shadow: 0 0 10px var(--doom-acid); }
+.doom-film-frame { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #050604; }
+.doom-film-frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.doom-film-scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, transparent 0, transparent 3px, rgb(196 255 99 / 3%) 4px); mix-blend-mode: screen; }
+.doom-film-intro-button { position: absolute; right: .8rem; bottom: .8rem; display: inline-flex; align-items: center; gap: .4rem; border: 1px solid rgb(196 255 99 / 55%); border-radius: .15rem; padding: .5rem .65rem; color: var(--doom-acid-soft); background: rgb(8 10 7 / 82%); font: 600 .58rem var(--font-mono); letter-spacing: .05em; backdrop-filter: blur(8px); transition: color 160ms ease, background 160ms ease; }
+.doom-film-intro-button:hover { color: #11170b; background: var(--doom-acid); }
+.doom-film-caption { border-top: 1px solid var(--doom-line); }
+.doom-film-caption strong { display: block; color: var(--doom-text); font-size: .85rem; font-weight: 550; }
+.doom-film-caption span { display: block; margin-top: .3rem; color: var(--doom-faint); font: 500 .56rem var(--font-mono); letter-spacing: .06em; }
+.doom-film-caption button { display: inline-flex; align-items: center; gap: .35rem; border: 0; padding: .25rem 0; color: var(--doom-acid); background: transparent; font: 600 .62rem var(--font-mono); white-space: nowrap; }
+.doom-film-caption button:hover { color: var(--doom-acid-soft); }
+.doom-workshops { position: relative; z-index: 1; width: min(100%, 1440px); margin: 0 auto; padding: 1rem clamp(1.25rem, 5vw, 5rem) 3rem; }
+.doom-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.doom-section-heading h2 { margin: .4rem 0 0; color: var(--doom-text); font-size: clamp(1.3rem, 2.2vw, 1.85rem); font-weight: 520; letter-spacing: -.04em; }
+.doom-section-heading > span { display: inline-flex; align-items: center; gap: .4rem; color: var(--doom-faint); font: 550 .56rem var(--font-mono); letter-spacing: .1em; white-space: nowrap; }
+.doom-workshop-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.doom-workshop-card { display: flex; flex-direction: column; min-width: 0; min-height: 14.5rem; padding: 1.1rem; border: 1px solid var(--doom-line); border-radius: .2rem; color: var(--doom-text); background: rgb(17 21 16 / 78%); text-decoration: none; transition: border-color 180ms ease, transform 180ms ease, background 180ms ease; }
+.doom-workshop-card:hover { transform: translateY(-4px); border-color: var(--doom-acid); background: rgb(28 35 22 / 90%); }
+.doom-workshop-card-top { display: flex; align-items: center; justify-content: space-between; color: var(--doom-acid); }
+.doom-workshop-card-top > span { color: var(--doom-faint); font: 500 .62rem var(--font-mono); }
+.doom-workshop-tag { margin: 1.6rem 0 .45rem; color: var(--doom-faint); font: 550 .53rem var(--font-mono); letter-spacing: .1em; }
+.doom-workshop-card h3 { margin: 0 0 .55rem; font-size: 1.15rem; font-weight: 550; letter-spacing: -.025em; }
+.doom-workshop-card > p:not(.doom-workshop-tag) { margin: 0; color: var(--doom-muted); font-size: .75rem; line-height: 1.6; }
+.doom-workshop-link { display: inline-flex; align-items: center; gap: .35rem; margin-top: auto; padding-top: 1.2rem; color: var(--doom-acid); font-size: .66rem; }
+.doom-footer { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: min(100%, 1440px); margin: 0 auto; padding: 1.25rem clamp(1.25rem, 5vw, 5rem) 2rem; border-top: 1px solid var(--doom-line); color: var(--doom-faint); font: 500 .55rem var(--font-mono); letter-spacing: .06em; }
+.doom-footer a { display: inline-flex; align-items: center; gap: .35rem; color: var(--doom-muted); text-decoration: none; }
+.doom-footer a:hover { color: var(--doom-acid); }
+
+/* The intro is a real video sequence, not a simulated player. */
+.doom-intro { position: fixed; z-index: 1000; inset: 0; display: flex; flex-direction: column; overflow: hidden; color: #f1f4e9; background: #050604 url('/robotics/intro-stars.gif') center / cover; }
+.doom-intro-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: transparent; }
+.doom-intro-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgb(3 5 2 / 90%) 0%, transparent 42%), linear-gradient(90deg, rgb(3 5 2 / 45%), transparent 55%, rgb(3 5 2 / 45%)); }
+.doom-intro-top, .doom-intro-bottom { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem clamp(1.25rem, 4vw, 4rem); }
+.doom-intro-top { border-bottom: 1px solid rgb(196 255 99 / 22%); }
+.doom-intro-top img { width: 12rem; height: auto; max-height: 2.7rem; object-fit: contain; object-position: left center; mix-blend-mode: screen; filter: grayscale(1) contrast(1.2); }
+.doom-intro-top > span { color: #c4ff63; font: 600 .6rem var(--font-mono); letter-spacing: .14em; }
+.doom-intro-top button, .doom-intro-bottom button { display: inline-flex; align-items: center; gap: .5rem; border: 1px solid rgb(196 255 99 / 45%); border-radius: .15rem; padding: .65rem .8rem; color: #e3ffb0; background: rgb(8 10 7 / 65%); font-size: .68rem; backdrop-filter: blur(10px); }
+.doom-intro-top button:hover, .doom-intro-bottom button:hover { color: #11170b; background: #c4ff63; }
+.doom-intro-copy { position: relative; z-index: 2; margin: auto; padding: 2rem 1.25rem; text-align: center; text-shadow: 0 2px 24px #000; }
+.doom-intro-copy > p:first-child { margin: 0 0 1rem; color: #c4ff63; font: 600 .62rem var(--font-mono); letter-spacing: .22em; }
+.doom-intro-copy h2 { margin: 0; color: #f1f4e9; font-size: clamp(4rem, 12vw, 10rem); font-weight: 850; letter-spacing: -.1em; line-height: .8; }
+.doom-intro-copy h2 span { color: #c4ff63; }
+.doom-intro-copy > p:last-child { margin: 1.5rem 0 0; color: #d6dec9; font-size: .9rem; letter-spacing: .06em; }
+.doom-intro-bottom { border-top: 1px solid rgb(196 255 99 / 22%); color: #a2ac96; font: 500 .58rem var(--font-mono); letter-spacing: .08em; }
+
+@media (max-width: 1100px) {
+  .doom-nav { gap: 1rem; }
+  .doom-brand-logo { width: 9rem; }
+  .doom-brand small { display: none; }
+  .doom-hero { grid-template-columns: minmax(0, 1fr) minmax(20rem, .9fr); gap: 2.5rem; }
+  .doom-workshop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .doom-workshop-card { min-height: 12.5rem; }
+}
+@media (max-width: 820px) {
   .robotics-intro { height: auto; min-height: 100dvh; }
-  .robotics-intro-hero { grid-template-columns: 1fr; min-height: 0; gap: 2.5rem; }
-  .robotics-intro-copy { max-width: 42rem; }
-  .robotics-intro-video { max-width: 38rem; }
-  .robotics-intro-footer { flex-direction: column; }
+  .robotics-intro-header { flex-wrap: wrap; gap: .8rem; }
+  .doom-nav { order: 3; width: 100%; justify-content: center; padding-top: .5rem; border-top: 1px solid var(--doom-line); }
+  .doom-header-cta { margin-left: auto; }
+  .doom-hero { grid-template-columns: 1fr; min-height: 0; gap: 2.5rem; padding-top: 2.5rem; }
+  .doom-hero-copy { max-width: 42rem; }
+  .doom-film { max-width: 42rem; }
+  .doom-workshops { padding-top: 0; }
+  .doom-footer { flex-wrap: wrap; }
 }
 @media (max-width: 560px) {
   .robotics-intro-header { align-items: flex-start; padding-inline: 1rem; }
-  .robotics-intro-brand small { display: none; }
-  .robotics-enter-button { min-height: 2.4rem; padding: .6rem .7rem; font-size: .65rem; }
-  .robotics-enter-button svg:last-child { display: none; }
-  .robotics-intro-hero { padding-top: 2rem; }
-  .robotics-intro-logo { width: 6.5rem; height: 6.5rem; }
-  .robotics-intro h1 { font-size: clamp(3.8rem, 20vw, 6rem); }
-  .robotics-intro-ctas { align-items: stretch; flex-direction: column; }
-  .robotics-primary-cta { width: 100%; }
-  .robotics-video-caption { align-items: flex-start; flex-direction: column; }
+  .doom-brand { gap: .55rem; }
+  .doom-brand-logo { width: 8rem; }
+  .doom-brand > span { padding-left: .55rem; }
+  .doom-brand strong { font-size: .55rem; }
+  .doom-header-cta { min-height: 2.35rem; padding: .6rem .65rem; font-size: .6rem; }
+  .doom-header-cta svg { display: none; }
+  .doom-nav { gap: 1.5rem; }
+  .doom-hero { padding: 2rem 1rem 2.5rem; }
+  .doom-hero h1 { font-size: clamp(4.5rem, 24vw, 7rem); }
+  .doom-hero-meta { gap: .65rem .9rem; margin-top: 2rem; }
+  .doom-hero-ctas { align-items: stretch; flex-direction: column; }
+  .doom-primary-cta { width: 100%; }
+  .doom-secondary-cta { justify-content: center; }
+  .doom-film-heading { font-size: .5rem; }
+  .doom-film-heading > span:last-child { display: none; }
+  .doom-film-caption { align-items: flex-start; }
+  .doom-film-caption strong { font-size: .78rem; }
+  .doom-workshops { padding-inline: 1rem; }
+  .doom-section-heading { align-items: flex-start; flex-direction: column; }
+  .doom-workshop-grid { grid-template-columns: 1fr; }
+  .doom-workshop-card { min-height: 11.5rem; }
+  .doom-footer { align-items: flex-start; flex-direction: column; padding-inline: 1rem; }
+  .doom-intro-top { flex-wrap: wrap; padding: 1rem; }
+  .doom-intro-top img { width: 8rem; }
+  .doom-intro-top > span { display: none; }
+  .doom-intro-top button { margin-left: auto; }
+  .doom-intro-copy h2 { font-size: clamp(3.8rem, 22vw, 7rem); }
+  .doom-intro-bottom { align-items: flex-start; flex-direction: column; padding: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .robotics-enter-button, .robotics-primary-cta, .robotics-intro-video { transition: none; }
-  .robotics-enter-button:hover, .robotics-primary-cta:hover, .robotics-intro-video:hover { transform: none; }
+  .doom-header-cta, .doom-primary-cta, .doom-secondary-cta, .doom-nav a, .doom-film-intro-button, .doom-film-caption button, .doom-workshop-card { transition: none; }
+  .doom-header-cta:hover, .doom-primary-cta:hover, .doom-workshop-card:hover { transform: none; }
+  .doom-live-dot, .doom-film-heading i { box-shadow: none; }
 }

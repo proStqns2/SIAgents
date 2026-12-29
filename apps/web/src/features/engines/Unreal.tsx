@@ -6,6 +6,8 @@ import { CommandBlock, EnginePageHeader, EngineStatus, EngineSourceMeta } from '
 import { PbrViewport } from './PbrViewport';
 import { PixelStream } from './PixelStream';
 import { BlueprintGraph } from './BlueprintGraph';
+import { ProjectWorkspace } from './ProjectWorkspace';
+import { validateEngineProject, type EngineProject, type ProjectExecutionResult } from './project-model';
 
 const engine = engineById('unreal');
 type UnrealItemKind = 'World' | 'Actor' | 'Mesh' | 'Light' | 'Camera';
@@ -16,6 +18,7 @@ interface UnrealLog { id: number; text: string; kind: 'info' | 'error' | 'succes
 const worldItem = (): UnrealItem => ({ id: 'world', name: 'World', kind: 'World', parentId: null });
 
 export function Unreal() {
+  const [workspaceTab, setWorkspaceTab] = useState<'project' | 'atelier'>('project');
   const [items, setItems] = useState<UnrealItem[]>(() => [worldItem()]);
   const [selectedId, setSelectedId] = useState('world');
   const [viewportTab, setViewportTab] = useState<'pbr' | 'stream'>('pbr');
@@ -46,12 +49,31 @@ export function Unreal() {
     log(`${next.length} fichier(s) local(aux) ajouté(s) au Content Browser. Aucun import Unreal effectué.`, 'success');
   };
 
+  const runProject = async (project: EngineProject): Promise<ProjectExecutionResult> => {
+    const check = validateEngineProject(project);
+    const diagnostics = check.diagnostics.map((item) => `${item.severity.toUpperCase()}${item.path ? ` ${item.path}` : ''}: ${item.message}`).join('\n');
+    if (!check.valid) return { kind: 'error', message: 'Le projet Unreal contient des erreurs bloquantes.', output: diagnostics };
+    return {
+      kind: 'warning',
+      message: 'Sources open source importées et vérifiées. Unreal Editor natif n’est pas inclus dans ce bundle.',
+      output: `${diagnostics || 'Structure des sources lisible.'}\nUn .uproject et Unreal Editor licencié sont requis pour compiler ou lancer un projet Unreal.\nPixel Streaming reste disponible dans l’onglet Atelier avec une URL WebRTC publique configurée.`,
+    };
+  };
+
   return <PlatformShell active="engines" className="engines-shell unreal-shell">
     <main className="engines-page engine-workspace-page">
       <EnginePageHeader engine={engine}><EngineStatus tone={UNREAL_SIGNALING_URL ? 'warning' : 'neutral'}>{UNREAL_SIGNALING_URL ? 'WebRTC à connecter' : 'Déconnecté'}</EngineStatus></EnginePageHeader>
       <EngineSourceMeta engine={engine} />
       <div className="unreal-eula-note" role="note"><AlertCircle size={17} /><div><strong>Accès UnrealEngine bloqué par auth/EULA</strong><p>Le dépôt officiel n’a pas pu être cloné sans accès licencié. Les specs publiques PixelStreamingInfrastructure (MIT) sont utilisées ; aucun contournement de licence n’est effectué.</p><a href={engine.secondaryRepository} target="_blank" rel="noreferrer">PixelStreamingInfrastructure sur GitHub</a></div></div>
 
+      <div className="engine-workspace-tabs" role="tablist" aria-label="Vues de l’atelier Unreal">
+        <button role="tab" aria-selected={workspaceTab === 'project'} onClick={() => setWorkspaceTab('project')}>Projet open source</button>
+        <button role="tab" aria-selected={workspaceTab === 'atelier'} onClick={() => setWorkspaceTab('atelier')}>Atelier 3D</button>
+      </div>
+      {workspaceTab === 'project' ? (
+        <ProjectWorkspace engine="unreal" exampleUrl="/engines/unreal/example.nexus-project.json" repositoryUrl={engine.secondaryRepository ?? engine.repository} runtimeNote="Les sources Pixel Streaming MIT sont importables et vérifiables. Unreal Engine reste sous EULA : aucun compile ou lancement natif n’est simulé. Le stream WebRTC nécessite un serveur et un build Unreal externes." executeLabel="Vérifier les sources" onExecute={runProject} />
+      ) : (
+        <>
       <div className="unreal-workspace-grid">
         <aside className="engine-panel unreal-outliner"><div className="engine-panel-heading"><div><p className="eyebrow">OUTLINER / LOCAL</p><h2>Acteurs de la scène</h2></div><Layers size={16} /></div><ul className="engine-tree">{items.filter((item) => !item.parentId).map((item) => <li key={item.id} className={selectedId === item.id ? 'tree-selected' : ''}><button type="button" className="tree-node-button" onClick={() => setSelectedId(item.id)}>▾ {item.name} · {item.kind}</button><ul>{items.filter((child) => child.parentId === item.id).map((child) => <li key={child.id} className={selectedId === child.id ? 'tree-selected' : ''}><button type="button" className="tree-node-button" onClick={() => setSelectedId(child.id)}>◇ {child.name} · {child.kind}</button></li>)}</ul></li>)}</ul><div className="unreal-add-actors"><span>Ajouter local</span>{(['Actor', 'Mesh', 'Light', 'Camera'] as const).map((kind) => <button type="button" key={kind} onClick={() => addItem(kind)}><Plus size={12} />{kind}</button>)}</div><p className="engine-help">Outliner éditable localement · non synchronisé avec Unreal Editor.</p></aside>
 
@@ -64,9 +86,10 @@ export function Unreal() {
 
       <section className="engine-panel unreal-blueprint-section"><div className="engine-panel-heading"><div><p className="eyebrow">NODE / BLUEPRINT GRAPH</p><h2>Graphe connecté · @xyflow/react</h2></div><span>Local · non compilé</span></div><BlueprintGraph /></section>
 
-      <section className="unreal-console engine-console"><div className="engine-console-heading"><span>CONSOLE UNREAL / LOCAL</span><span>{logs.length} événements</span></div><div role="log" aria-live="polite">{logs.length ? logs.map((entry) => <p key={entry.id} className={`log-${entry.kind}`}>{entry.text}</p>) : <p className="engine-muted">Aucune connexion ni compilation Unreal effectuée.</p>}</div></section>
-
       <details className="engine-setup-details"><summary>Commandes Pixel Streaming / Unreal externe</summary><div className="engine-setup-grid"><CommandBlock command={PIXEL_STREAMING_CLONE_COMMAND} label="Infrastructure publique · clone shallow" /><CommandBlock command={PIXEL_STREAMING_START_COMMAND} label="Serveur de signalisation (non lancé ici)" /><CommandBlock command={'<chemin-vers-executable-du-jeu> -PixelStreamingSignallingURL="ws://<hote-signaling>:8888"'} label="Streamer Unreal 5.8 · port streamer 8888" /></div><p className="engine-help">Un build Unreal Engine licencié, un projet avec Pixel Streaming et un serveur compatible avec la version UE sont requis. Le serveur et le stream ne sont pas démarrés par ce site.</p></details>
+        </>
+      )}
+      {workspaceTab !== 'project' && <section className="unreal-console engine-console"><div className="engine-console-heading"><span>CONSOLE UNREAL / LOCAL</span><span>{logs.length} événements</span></div><div role="log" aria-live="polite">{logs.length ? logs.map((entry) => <p key={entry.id} className={`log-${entry.kind}`}>{entry.text}</p>) : <p className="engine-muted">Aucune connexion ni compilation Unreal effectuée.</p>}</div></section>}
       <footer className="engine-workspace-footer"><span>Unreal EULA Epic Games · PixelStreamingInfrastructure MIT</span><span>{UNREAL_SIGNALING_URL ? 'URL WebRTC configurée · connexion manuelle' : 'NEXT_PUBLIC_UNREAL_SIGNALING_URL non renseigné'}</span></footer>
     </main>
   </PlatformShell>;

@@ -17,12 +17,14 @@ import {
 } from './catalog';
 import { CommandBlock, EnginePageHeader, EngineStatus, EngineSourceMeta } from './EngineChrome';
 import { BlenderViewport, type BlenderMode, type BlenderTool, type BlenderTransform } from './BlenderViewport';
+import { ProjectWorkspace } from './ProjectWorkspace';
+import type { EngineProject, ProjectExecutionResult } from './project-model';
 
 const engine = engineById('blender');
 const initialMaterial: CadBlueprint['material'] = { albedo: '#9bd3ff', metalness: 0.25, roughness: 0.38, density: 1000 };
 const identityTransform = (): BlenderTransform => ({ position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] });
 
-type WorkspaceTab = 'atelier' | 'source-docker';
+type WorkspaceTab = 'project' | 'atelier' | 'source-docker';
 type SourceTab = 'source' | 'docker';
 type PropertiesTab = 'transform' | 'modifiers' | 'materials' | 'physics';
 type BuildStatus = 'empty' | 'compiling' | 'ready' | 'error';
@@ -91,7 +93,7 @@ export function Blender() {
   const [mode, setMode] = useState<BlenderMode>('object');
   const [tool, setTool] = useState<BlenderTool>('move');
   const [propertiesTab, setPropertiesTab] = useState<PropertiesTab>('transform');
-  const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>('atelier');
+  const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>('project');
   const [sourceTab, setSourceTab] = useState<SourceTab>('source');
   const [transform, setTransform] = useState<BlenderTransform>(identityTransform);
   const [visible, setVisible] = useState(true);
@@ -145,12 +147,14 @@ export function Blender() {
     setMeshReady(Boolean(mesh));
   }, []);
 
-  const compile = async () => {
-    if (!source.trim()) {
+  const compile = async (sourceOverride?: string): Promise<boolean> => {
+    const code = sourceOverride ?? source;
+    if (!code.trim()) {
       setError('Le source JSCAD est vide. Écrivez une fonction main(params) avant de compiler.');
       setBuildStatus('error');
-      return;
+      return false;
     }
+    const compileDefinitions = parameterNames(code).map((name) => activeCad?.parameters.find((parameter) => parameter.name === name) ?? { name, label: name, default: 1 });
     setBuildStatus('compiling');
     setError(null);
     setResult(null);
@@ -160,11 +164,11 @@ export function Blender() {
     setPlaying(false);
     setStreamActive(false);
     try {
-      const values = Object.fromEntries(definitions.map((parameter) => [parameter.name, parameterValues[parameter.name] ?? parameter.default]));
+      const values = Object.fromEntries(compileDefinitions.map((parameter) => [parameter.name, parameterValues[parameter.name] ?? parameter.default]));
       const blueprint = CadBlueprintSchema.parse({
         codeLang: 'jscad',
-        sourceCode: source,
-        parameters: definitions,
+        sourceCode: code,
+        parameters: compileDefinitions,
         material,
       }) satisfies CadBlueprint;
       const client = new CadWorkerClient();
@@ -176,19 +180,47 @@ export function Blender() {
       setVisible(true);
       setBuildStatus('ready');
       log(`Compilation JSCAD réussie : ${build.triangleCount} triangles. Maillage Three.js prêt.`, 'success');
+      return true;
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : 'Erreur inconnue du worker CAD.';
       setError(message);
       setBuildStatus('error');
       log(message, 'error');
+      return false;
     } finally {
       workerRef.current?.dispose();
       workerRef.current = null;
     }
   };
 
+  const runProject = async (project: EngineProject): Promise<ProjectExecutionResult> => {
+    const javascriptFiles = project.files.filter((file) => file.encoding === 'utf8' && /\.(js|jscad)$/i.test(file.path));
+    // Only a source with the JSCAD main(params) contract is sent to the
+    // worker. Other JavaScript files remain editable/importable, but are not
+    // silently treated as Blender geometry.
+    const javascript = javascriptFiles.find((file) => /function\s+main\s*\(/.test(file.content)) ?? javascriptFiles[0];
+    const pythonFiles = project.files.filter((file) => file.path.endsWith('.py'));
+    if (!javascript) {
+      return {
+        kind: 'warning',
+        message: 'Aucun source JSCAD exécutable ; les scripts Python nécessitent Blender natif.',
+        output: `Exécution native : blender --background --python <script.py>\n${pythonFiles.length} script(s) Python importé(s), non exécutés par le worker JSCAD.`,
+      };
+    }
+    setSource(javascript.content);
+    const succeeded = await compile(javascript.content);
+    const pythonNote = pythonFiles.length ? `${pythonFiles.length} script(s) Python importé(s), non exécutés nativement. \n` : '';
+    return {
+      kind: succeeded ? 'success' : 'error',
+      message: succeeded ? `Source ${javascript.path} exécuté dans le worker JSCAD.` : `Exécution de ${javascript.path} refusée.`,
+      output: succeeded
+        ? `${pythonNote}Le maillage JSCAD est disponible dans l’onglet Atelier 3D.`
+        : `${pythonNote}Aucune géométrie n’a été produite. Vérifiez la console de compilation.`,
+    };
+  };
+
   const createParametricSolid = () => {
-    const nextSource = 'function main(params) {\n  return cube({ size: [params.width, params.height, params.depth] });\n}';
+    const nextSource = 'function main(params) {\n  return cuboid({ size: [params.width, params.height, params.depth] });\n}';
     setSource(nextSource);
     setParameterValues({ width: dimensions.width, height: dimensions.height, depth: dimensions.depth });
     setWorkspaceTab('source-docker');
@@ -268,16 +300,19 @@ export function Blender() {
         </EnginePageHeader>
         <EngineSourceMeta engine={engine} />
         <div className="engine-workspace-tabs" role="tablist" aria-label="Vues de l’atelier Blender">
-          <button role="tab" aria-selected={workspaceTab === 'atelier'} onClick={() => setWorkspaceTab('atelier')}>Atelier</button>
+          <button role="tab" aria-selected={workspaceTab === 'project'} onClick={() => setWorkspaceTab('project')}>Projet open source</button>
+          <button role="tab" aria-selected={workspaceTab === 'atelier'} onClick={() => setWorkspaceTab('atelier')}>Atelier 3D</button>
           <button role="tab" aria-selected={workspaceTab === 'source-docker'} onClick={() => setWorkspaceTab('source-docker')}>Source / Docker</button>
         </div>
         {error && <div className="engine-error-banner" role="alert"><span>{error}</span><button type="button" onClick={() => setError(null)} aria-label="Fermer l’erreur">×</button></div>}
 
-        {workspaceTab === 'source-docker' ? (
+        {workspaceTab === 'project' ? (
+          <ProjectWorkspace engine="blender" exampleUrl="/engines/blender/example.nexus-project.json" repositoryUrl={engine.repository} runtimeNote="Le worker JSCAD exécute uniquement un source .js/.jscad compatible avec main(params). Les scripts Python .py sont importés et exportés, mais nécessitent Blender natif pour être exécutés." executeLabel="Exécuter le projet" onExecute={runProject} />
+        ) : workspaceTab === 'source-docker' ? (
           <section className="engine-source-workspace">
             <div className="engine-subtabs" role="tablist" aria-label="Source ou Docker"><button role="tab" aria-selected={sourceTab === 'source'} onClick={() => setSourceTab('source')}>Source</button><button role="tab" aria-selected={sourceTab === 'docker'} onClick={() => setSourceTab('docker')}>Docker</button></div>
             {sourceTab === 'source' ? <div className="engine-source-grid">
-              <div className="engine-panel engine-source-editor"><div className="engine-panel-heading"><div><p className="eyebrow">JSCAD / SOURCE RÉEL</p><h2>Éditeur de géométrie</h2></div><span>main(params)</span></div><textarea aria-label="Source JSCAD" value={source} onChange={(event) => { setSource(event.target.value); setBuildStatus('empty'); setResult(null); setBuiltBlueprint(null); setKeyframes([]); setPlaying(false); }} placeholder={'function main(params) {\n  return cube({ size: [params.width, params.height, params.depth] });\n}'} spellCheck={false} /><p className="engine-help">Le worker isole le source dans un sous-ensemble JSCAD. Aucun code natif Blender n’est copié dans le bundle.</p></div>
+              <div className="engine-panel engine-source-editor"><div className="engine-panel-heading"><div><p className="eyebrow">JSCAD / SOURCE RÉEL</p><h2>Éditeur de géométrie</h2></div><span>main(params)</span></div><textarea aria-label="Source JSCAD" value={source} onChange={(event) => { setSource(event.target.value); setBuildStatus('empty'); setResult(null); setBuiltBlueprint(null); setKeyframes([]); setPlaying(false); }} placeholder={'function main(params) {\n  return cuboid({ size: [params.width, params.height, params.depth] });\n}'} spellCheck={false} /><p className="engine-help">Le worker isole le source dans un sous-ensemble JSCAD. Aucun code natif Blender n’est copié dans le bundle.</p></div>
                 <aside className="engine-panel engine-parameter-panel"><div className="engine-panel-heading"><div><p className="eyebrow">PARAMÈTRES</p><h2>Valeurs injectées</h2></div></div>{definitions.length ? definitions.map((parameter) => <label className="engine-field" key={parameter.name}><span>{parameter.label} <code>{parameter.name}</code></span><input type="number" step="any" value={parameterValues[parameter.name] ?? parameter.default} onChange={(event) => setParameterValues((current) => ({ ...current, [parameter.name]: Number.isFinite(event.target.valueAsNumber) ? event.target.valueAsNumber : parameter.default }))} /></label>) : <p className="engine-muted">Aucun paramètre détecté. Le source peut utiliser des constantes JSCAD.</p>}<div className="engine-parametric-create"><h3>Solide paramétrique</h3><div>{(['width', 'height', 'depth'] as const).map((key) => <label key={key}>{key}<input type="number" min="0.001" step="any" value={dimensions[key]} onChange={(event) => setDimensions((current) => ({ ...current, [key]: event.target.valueAsNumber || 0.001 }))} /></label>)}</div><button type="button" className="engine-button engine-button-secondary" onClick={createParametricSolid}><Save size={14} />Créer le source</button></div><button type="button" className="engine-button engine-button-primary" onClick={() => void compile()} disabled={buildStatus === 'compiling'}><Play size={14} />{buildStatus === 'compiling' ? 'Compilation…' : 'Compiler le source'}</button>{activeCad && <button type="button" className="engine-button engine-button-ghost" onClick={loadActiveBlueprint}><Upload size={14} />Recharger le blueprint actif</button>}</aside>
             </div> : <div className="engine-docker-grid"><div className="engine-panel"><div className="engine-panel-heading"><div><p className="eyebrow">DOCKER / EXTERNE</p><h2>Blender LinuxServer</h2></div><EngineStatus tone="warning">Non lancé</EngineStatus></div><p className="engine-muted">Image externe : <code>lscr.io/linuxserver/blender:latest</code>. Le stream n’est pas lancé par cette page.</p><CommandBlock command={BLENDER_DOCKER_COMMAND} label="Pull + run minimal (HTTPS :3001)" /><p className="engine-help">Documentation : https://docs.linuxserver.io/images/docker-blender/. Le conteneur fournit un desktop streamé, pas une compilation WebAssembly.</p></div><div className="engine-panel"><div className="engine-panel-heading"><div><p className="eyebrow">SOURCE / NATIF</p><h2>Compilation Blender</h2></div><EngineStatus tone="neutral">Non compilé</EngineStatus></div><CommandBlock command={BLENDER_CLONE_COMMAND} label="Clone shallow officiel" /><CommandBlock command={BLENDER_SOURCE_BUILD_COMMAND} label="Commandes CMake (non exécutées ici)" /></div></div>}
             <div className="engine-stream-config"><div><p className="eyebrow">STREAM LIVE / NEXT_PUBLIC_BLENDER_URL</p><h2>{safeStreamUrl ? 'Stream externe configuré' : 'Stream non configuré'}</h2><p className="engine-muted">{safeStreamUrl ? 'Le bouton bascule le viewport vers l’iframe du stream. Le chargement ne prouve pas une connexion Blender.' : 'Renseignez une URL HTTP(S) publique pour activer la bascule. Aucune URL localhost n’est utilisée côté navigateur.'}</p></div>{safeStreamUrl ? <div className="engine-button-row"><button type="button" className="engine-button engine-button-primary" onClick={() => { setStreamActive((current) => !current); setStreamLoaded(false); }}>{streamActive ? 'Retour à l’atelier Web' : 'Ouvrir le stream live'}</button><a className="engine-button engine-button-ghost" href={safeStreamUrl} target="_blank" rel="noreferrer">Nouvel onglet</a></div> : <button type="button" className="engine-button engine-button-primary" disabled>Stream indisponible</button>}</div>
@@ -299,7 +334,7 @@ export function Blender() {
             {propertiesTab === 'physics' && <div className="engine-properties-content"><p className="engine-muted">Physique native Blender non disponible dans le worker Web. Aucun rigid body ou solveur n’est simulé.</p><button type="button" className="engine-button engine-button-ghost" disabled>Rigid Body · bientôt</button></div>}
           </aside>
         </div>}
-        <section className="engine-console"><div className="engine-console-heading"><span>CONSOLE ATELIER</span><span>{logs.length} événements locaux</span></div><div role="log" aria-live="polite">{logs.length ? logs.map((entry) => <p key={entry.id} className={`log-${entry.kind}`}>{entry.text}</p>) : <p className="engine-muted">Aucune opération. Les messages de compilation et d’export apparaîtront ici.</p>}</div></section>
+        {workspaceTab !== 'project' && <section className="engine-console"><div className="engine-console-heading"><span>CONSOLE ATELIER</span><span>{logs.length} événements locaux</span></div><div role="log" aria-live="polite">{logs.length ? logs.map((entry) => <p key={entry.id} className={`log-${entry.kind}`}>{entry.text}</p>) : <p className="engine-muted">Aucune opération. Les messages de compilation et d’export apparaîtront ici.</p>}</div></section>}
         <footer className="engine-workspace-footer"><Link to="/engines">← Catalogue des moteurs</Link><span>Blender GPLv3 · JSCAD/Three.js local · Docker externe non lancé</span></footer>
       </main>
     </PlatformShell>
