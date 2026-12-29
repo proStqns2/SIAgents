@@ -1,0 +1,64 @@
+{
+  "name": "nexus-cad-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "NEXUS-CAD LAB — plateforme industrielle d'ingénierie 2D/3D, CAO & agents IA",
+  "packageManager": "pnpm@10.15.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "turbo run dev --filter=@nexus-cad/web",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck && pnpm typecheck:serverless",
+    "typecheck:serverless": "tsc -p api/tsconfig.json",
+    "test": "turbo run test",
+    "test:contrast": "node scripts/check-contrast.mjs",
+    "lint": "turbo run lint && eslint api playwright.config.ts e2e",
+    "audit:dependencies": "depcruise --config .depcruiserrc.cjs --exclude node_modules apps/web/src packages/unified-kernel/src services/api/src",
+    "audit:bundle": "pnpm build && size-limit",
+    "test:e2e": "playwright test",
+    "ci": "pnpm typecheck && pnpm test && pnpm test:contrast && pnpm lint && pnpm audit:dependencies && pnpm audit:bundle && pnpm test:e2e"
+  },
+  "size-limit": [
+    {
+      "name": "initial-javascript",
+      "path": [
+        "apps/web/dist/assets/index-*.js",
+        "apps/web/dist/assets/react-*.js"
+      ],
+      "limit": "170 kB",
+      "gzip": true
+    },
+    {
+      "name": "lazy-javascript",
+      "path": [
+        "apps/web/dist/assets/Viewport-*.js",
+        "apps/web/dist/assets/CommandPalette-*.js",
+        "apps/web/dist/assets/ui-*.js"
+      ],
+      "limit": "80 kB",
+      "gzip": true
+    },
+    {
+      "name": "initial-css",
+      "path": "apps/web/dist/assets/*.css",
+      "limit": "40 kB",
+      "gzip": true
+    }
+  ],
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.1",
+    "@size-limit/file": "^14.3.0",
+    "@types/node": "^22.20.8",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^9.39.5",
+    "sharp": "^0.35.6",
+    "size-limit": "^14.3.0",
+    "turbo": "^2.5.0",
+    "typescript-eslint": "^8.79.0"
+  }
+}

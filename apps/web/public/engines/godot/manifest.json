@@ -1,0 +1,5 @@
+{
+  "available": false,
+  "entry": "/engines/godot/index.html",
+  "reason": "Aucun export HTML5/WASM Godot 4 n’est inclus dans ce bundle. Produisez un export Godot 4 puis activez ce manifest."
+}

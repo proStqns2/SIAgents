@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# Turbo
+.turbo/
+
+# Outils locaux temporaires (navigateur, assets, Python)
+.cache/
+
+# Vite
+.vite/
+
+# Env / secrets — jamais commités
+.env
+.env.*
+!.env.example
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Tests / coverage / audits
+coverage/
+.vitest/
+test-results/
+playwright-report/
+.size-limit/
+
+# Python (services/python-science)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

@@ -1,0 +1,29 @@
+[project]
+name = "nexus-cad-compute-gpu"
+version = "0.1.0"
+description = "Service scientifique FastAPI — NEXUS-CAD LAB"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.34",
+  "pydantic>=2.10",
+  "numpy>=2.1",
+  "scipy>=1.15",
+]
+
+[project.optional-dependencies]
+ai3d = [
+  "torch>=2.5",
+  "trimesh>=4.5",
+]
+dev = [
+  "pytest>=8.3",
+  "ruff>=0.8",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

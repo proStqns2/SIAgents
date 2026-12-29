@@ -1,0 +1,47 @@
+{
+  "name": "@nexus-cad/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./dist/index.js"
+    },
+    "./command-palette": {
+      "types": "./src/CommandPalette.tsx",
+      "import": "./dist/CommandPalette.js"
+    },
+    "./button": {
+      "types": "./src/Button.tsx",
+      "import": "./dist/Button.js"
+    },
+    "./badge": {
+      "types": "./src/Badge.tsx",
+      "import": "./dist/Badge.js"
+    },
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@radix-ui/react-dialog": "^1.1.15",
+    "@radix-ui/react-tooltip": "^1.2.8",
+    "cmdk": "^1.1.1",
+    "react-resizable-panels": "^3.0.6"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "~5.8.3"
+  }
+}
