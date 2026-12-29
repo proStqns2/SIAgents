@@ -6,6 +6,7 @@ import {
   ExternalLink,
   FileJson,
   FolderOpen,
+  Monitor,
   Play,
   Plus,
   RotateCcw,
@@ -36,6 +37,8 @@ interface ProjectWorkspaceProps {
   runtimeNote: string;
   executeLabel?: string;
   onExecute?: (project: EngineProject) => Promise<ProjectExecutionResult>;
+  onOpenAtelier: () => void;
+  onOpenGuide: () => void;
 }
 
 interface LogEntry { id: number; text: string; kind: 'info' | 'error' | 'success' | 'warning' }
@@ -90,7 +93,7 @@ function TreeContents({ tree, files, selectedPath, onSelect }: { tree: TreeFolde
   return <><RootFiles files={files} selectedPath={selectedPath} onSelect={onSelect} /><FileTree folders={tree} selectedPath={selectedPath} onSelect={onSelect} /></>;
 }
 
-export function ProjectWorkspace({ engine, exampleUrl, repositoryUrl, runtimeNote, executeLabel = 'Exécuter le projet', onExecute }: ProjectWorkspaceProps) {
+export function ProjectWorkspace({ engine, exampleUrl, repositoryUrl, runtimeNote, executeLabel = 'Exécuter le projet', onExecute, onOpenAtelier, onOpenGuide }: ProjectWorkspaceProps) {
   const storageKey = `nexus.engine-project.${engine}.v1`;
   const [project, setProject] = useState<EngineProject>(() => emptyProject(engine, repositoryUrl));
   const [selectedPath, setSelectedPath] = useState<string | null>(null);
@@ -273,6 +276,7 @@ export function ProjectWorkspace({ engine, exampleUrl, repositoryUrl, runtimeNot
         <button type="button" className="engine-button engine-button-ghost" onClick={() => folderInput.current?.click()}><FolderOpen size={14} />Importer un dossier</button>
         <button type="button" className="engine-button engine-button-ghost" onClick={() => filesInput.current?.click()}><Upload size={14} />Fichiers</button>
         <button type="button" className="engine-button engine-button-ghost" onClick={exportProject} disabled={!project.files.length}><Download size={14} />Exporter</button>
+        <button type="button" className="engine-button engine-button-secondary" onClick={onOpenAtelier}><Monitor size={14} />Ouvrir l’atelier</button>
         <button type="button" className="engine-button engine-button-secondary" onClick={saveCurrent} disabled={!dirty}><Save size={14} />{dirty ? 'Sauver' : 'Sauvegardé'}</button>
         <button type="button" className="engine-button engine-button-primary" onClick={() => void run()} disabled={running || !project.files.length}><Play size={14} />{running ? 'Vérification…' : executeLabel}</button>
       </div>
@@ -296,7 +300,7 @@ export function ProjectWorkspace({ engine, exampleUrl, repositoryUrl, runtimeNot
         <div className="project-panel-heading"><div><p className="eyebrow">EXECUTION / CHECKS</p><h3>Sortie du projet</h3></div>{validation.valid ? <CheckCircle2 size={16} /> : <X size={16} />}</div>
         <div className={`project-validation ${validation.valid ? 'valid' : 'invalid'}`}><strong>{validation.valid ? 'Structure lisible' : 'Erreurs à corriger'}</strong><p>{validation.diagnostics.length ? `${validation.diagnostics.length} contrôle(s) signalé(s)` : 'Aucun problème structurel détecté.'}</p></div>
         {validation.diagnostics.length > 0 && <div className="project-diagnostics">{validation.diagnostics.slice(0, 8).map((item, index) => <p key={`${item.path}-${index}`} className={`diagnostic-${item.severity}`}><strong>{item.severity}</strong>{item.path ? ` ${item.path}` : ''}: {item.message}</p>)}</div>}
-        <div className="project-runtime-note"><p className="eyebrow">RUNTIME</p><p>{runtimeNote}</p><a href={repositoryUrl} target="_blank" rel="noreferrer">Source et licence <ExternalLink size={12} /></a></div>
+        <div className="project-runtime-note"><p className="eyebrow">RUNTIME</p><p>{runtimeNote}</p><div className="engine-button-row"><a href={repositoryUrl} target="_blank" rel="noreferrer">Source et licence <ExternalLink size={12} /></a><button type="button" className="engine-button engine-button-ghost" onClick={onOpenGuide}>Guide vidéo</button></div></div>
         <div className="project-log" role="log" aria-live="polite"><p className="eyebrow">CONSOLE</p>{logs.length ? logs.map((entry) => <p key={entry.id} className={`log-${entry.kind}`}>{entry.text}</p>) : <p>Aucune exécution pour le moment. Importer puis lancer le contrôle ou le runtime disponible.</p>}</div>
       </aside>
     </div>

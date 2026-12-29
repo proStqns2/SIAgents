@@ -3,6 +3,8 @@ import { AlertCircle, FolderOpen, Layers, Monitor, Plus, Upload } from '@nexus-c
 import { PlatformShell } from '../../components/PlatformShell';
 import { PIXEL_STREAMING_CLONE_COMMAND, PIXEL_STREAMING_START_COMMAND, UNREAL_SIGNALING_URL, engineById } from './catalog';
 import { CommandBlock, EnginePageHeader, EngineStatus, EngineSourceMeta } from './EngineChrome';
+import { EngineReferenceGuide, EngineWorkspaceTabs } from './EngineWorkflow';
+import type { EngineWorkspaceView } from './engine-workflow';
 import { PbrViewport } from './PbrViewport';
 import { PixelStream } from './PixelStream';
 import { BlueprintGraph } from './BlueprintGraph';
@@ -18,7 +20,7 @@ interface UnrealLog { id: number; text: string; kind: 'info' | 'error' | 'succes
 const worldItem = (): UnrealItem => ({ id: 'world', name: 'World', kind: 'World', parentId: null });
 
 export function Unreal() {
-  const [workspaceTab, setWorkspaceTab] = useState<'project' | 'atelier'>('project');
+  const [workspaceTab, setWorkspaceTab] = useState<EngineWorkspaceView>('project');
   const [items, setItems] = useState<UnrealItem[]>(() => [worldItem()]);
   const [selectedId, setSelectedId] = useState('world');
   const [viewportTab, setViewportTab] = useState<'pbr' | 'stream'>('pbr');
@@ -66,12 +68,11 @@ export function Unreal() {
       <EngineSourceMeta engine={engine} />
       <div className="unreal-eula-note" role="note"><AlertCircle size={17} /><div><strong>Accès UnrealEngine bloqué par auth/EULA</strong><p>Le dépôt officiel n’a pas pu être cloné sans accès licencié. Les specs publiques PixelStreamingInfrastructure (MIT) sont utilisées ; aucun contournement de licence n’est effectué.</p><a href={engine.secondaryRepository} target="_blank" rel="noreferrer">PixelStreamingInfrastructure sur GitHub</a></div></div>
 
-      <div className="engine-workspace-tabs" role="tablist" aria-label="Vues de l’atelier Unreal">
-        <button role="tab" aria-selected={workspaceTab === 'project'} onClick={() => setWorkspaceTab('project')}>Projet open source</button>
-        <button role="tab" aria-selected={workspaceTab === 'atelier'} onClick={() => setWorkspaceTab('atelier')}>Atelier 3D</button>
-      </div>
+      <EngineWorkspaceTabs engine="unreal" active={workspaceTab} onChange={setWorkspaceTab} />
       {workspaceTab === 'project' ? (
-        <ProjectWorkspace engine="unreal" exampleUrl="/engines/unreal/example.nexus-project.json" repositoryUrl={engine.secondaryRepository ?? engine.repository} runtimeNote="Les sources Pixel Streaming MIT sont importables et vérifiables. Unreal Engine reste sous EULA : aucun compile ou lancement natif n’est simulé. Le stream WebRTC nécessite un serveur et un build Unreal externes." executeLabel="Vérifier les sources" onExecute={runProject} />
+        <ProjectWorkspace engine="unreal" exampleUrl="/engines/unreal/example.nexus-project.json" repositoryUrl={engine.secondaryRepository ?? engine.repository} runtimeNote="Les sources Pixel Streaming MIT sont importables et vérifiables. Unreal Engine reste sous EULA : aucun compile ou lancement natif n’est simulé. Le stream WebRTC nécessite un serveur et un build Unreal externes." executeLabel="Vérifier les sources" onExecute={runProject} onOpenAtelier={() => setWorkspaceTab('atelier')} onOpenGuide={() => setWorkspaceTab('guide')} />
+      ) : workspaceTab === 'guide' ? (
+        <EngineReferenceGuide engine="unreal" onOpenProject={() => setWorkspaceTab('project')} onOpenAtelier={() => setWorkspaceTab('atelier')} />
       ) : (
         <>
       <div className="unreal-workspace-grid">
