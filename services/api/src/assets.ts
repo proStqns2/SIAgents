@@ -19,7 +19,15 @@ export async function signPrivateAsset(input: unknown, authorization: string | u
     auth: { persistSession: false, autoRefreshToken: false },
     global: { headers: { Authorization: authorization } },
   });
-  const { data: userData, error: userError } = await userClient.auth.getUser(token);
+  // Vercel's serverless type resolver may not expose inherited GoTrue methods
+  // on SupabaseAuthClient. Keep the SDK call, with its public structural type.
+  const auth = userClient.auth as unknown as {
+    getUser(jwt: string): Promise<{
+      data: { user: unknown | null };
+      error: unknown;
+    }>;
+  };
+  const { data: userData, error: userError } = await auth.getUser(token);
   if (userError || !userData.user) {
     throw new SyncHttpError(401, 'INVALID_USER_TOKEN', 'Jeton utilisateur Supabase invalide.');
   }
