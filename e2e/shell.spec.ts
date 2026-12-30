@@ -15,6 +15,24 @@ test('shell vierge, CLI réelle et canari sans erreur console', async ({ page })
   await expect(page.getByRole('heading', { name: 'Concevoir avec précision.' })).toBeVisible();
   await expect(page.locator('.hub-hero-signature')).toHaveAttribute('src', '/assets/theme/brand-signature.webp');
   await expect(page.locator('.hub-hero-signature')).toBeVisible();
+  const signatureLayout = await page.locator('.hub-hero-signature').evaluate((image) => {
+    const hero = image.closest('.hub-hero');
+    if (!hero) throw new Error('Hero introuvable');
+    const imageRect = image.getBoundingClientRect();
+    const heroRect = hero.getBoundingClientRect();
+    return {
+      imageWidth: imageRect.width,
+      heroWidth: heroRect.width,
+      imageHeight: imageRect.height,
+      heroHeight: heroRect.height,
+      viewportWidth: window.innerWidth,
+      borderWidth: getComputedStyle(image).borderTopWidth,
+    };
+  });
+  expect(signatureLayout.heroWidth).toBe(signatureLayout.viewportWidth);
+  expect(Math.abs(signatureLayout.imageWidth - signatureLayout.heroWidth)).toBeLessThan(1);
+  expect(Math.abs(signatureLayout.imageHeight - signatureLayout.heroHeight)).toBeLessThan(1);
+  expect(signatureLayout.borderWidth).toBe('0px');
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/assets/theme/brand-signature.webp');
   await page.goto('/studio/cad-2d');
   await expect(page.locator('.app-shell')).toBeVisible();

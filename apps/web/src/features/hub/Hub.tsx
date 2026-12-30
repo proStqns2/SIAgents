@@ -72,6 +72,7 @@ export function Hub() {
     <PlatformShell active="hub" className="hub-shell">
       <div className="hub-page">
         <section className="hub-hero" aria-labelledby="hub-title">
+          <img className="hub-hero-signature" src="/assets/theme/brand-signature.webp" width="1024" height="1024" alt="" aria-hidden="true" fetchPriority="high" />
           <div className="hub-hero-copy">
             <p className="eyebrow"><span className="live-dot" /> SI AGENTS · CINEMATICS INDUSTRIES</p>
             <h1 id="hub-title">Concevoir avec<br /><span>précision.</span></h1>
@@ -89,11 +90,11 @@ export function Hub() {
             </div>
           </div>
           <div className="hub-hero-visual">
-            <img className="hub-hero-signature" src="/assets/theme/brand-signature.webp" width="1024" height="1024" alt="" aria-hidden="true" />
             <HomeFilm />
           </div>
         </section>
 
+        <div className="hub-content">
         <section className="hub-domain-strip" aria-label="Domaines d’ingénierie">
           <div className="hub-domain-intro"><p className="eyebrow">EXPERTISE / 04</p><h2>Un studio, quatre langages.</h2></div>
           <div className="hub-domain-links">
@@ -141,6 +142,7 @@ export function Hub() {
         </div>
 
         <footer className="hub-footer"><span>SI AGENTS / CINEMATICS INDUSTRIES</span><span>Design cinematic · ingénierie déterministe · aucune géométrie fictive</span></footer>
+        </div>
       </div>
     </PlatformShell>
   );
