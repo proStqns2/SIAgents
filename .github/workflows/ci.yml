@@ -32,10 +32,10 @@ jobs:
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
             python3 - <<'PY'
-            from pathlib import Path
-            text = Path('/tmp/siagents-e2e.log').read_text(errors='replace')[-12000:]
-            text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
-            print(f'::error title=E2E tests failed::{text}')
-            PY
+          from pathlib import Path
+          text = Path('/tmp/siagents-e2e.log').read_text(errors='replace')[-12000:]
+          text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          print(f'::error title=E2E tests failed::{text}')
+          PY
           fi
           exit "$status"
