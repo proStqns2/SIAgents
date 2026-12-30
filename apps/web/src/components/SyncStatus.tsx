@@ -1,40 +1,22 @@
 import { useEffect, useState } from 'react';
 import type { SyncStatus as SyncStatusValue } from '@nexus-cad/sync';
-import { SUPABASE_SYNC_ENABLED, syncEngine } from '../lib/sync';
+import { syncEngine } from '../lib/sync';
+import { SUPABASE_CONFIGURED } from '../lib/auth';
 
 export function useSyncStatus(): SyncStatusValue {
   const [status, setStatus] = useState<SyncStatusValue>(() => syncEngine.getStatus());
   useEffect(() => syncEngine.subscribe(setStatus), []);
   useEffect(() => {
     void syncEngine.start();
-    if (!SUPABASE_SYNC_ENABLED) return;
-    const update = () => syncEngine.setOnline(navigator.onLine);
-    const pointerUp = () => { void syncEngine.flush(); };
-    window.addEventListener('online', update);
-    window.addEventListener('offline', update);
-    window.addEventListener('pointerup', pointerUp);
-    return () => {
-      window.removeEventListener('online', update);
-      window.removeEventListener('offline', update);
-      window.removeEventListener('pointerup', pointerUp);
-    };
   }, []);
   return status;
 }
 
-export function SyncStatusBadge() {
+export function SyncStatusBadge({ compact = false }: { compact?: boolean }) {
   const status = useSyncStatus();
-  const localLabel = 'Local · Supabase non configuré';
-  const remoteLabels: Record<SyncStatusValue['state'], string> = {
-    idle: 'Prêt à synchroniser',
-    offline: 'Hors-ligne · file locale',
-    pending: `${status.pendingCount} operation(s) en attente`,
-    syncing: 'Synchronisation…',
-    synced: 'Synchronisé',
-    error: 'Synchronisation en erreur',
-  };
-  const label = SUPABASE_SYNC_ENABLED ? remoteLabels[status.state] : localLabel;
-  const detail = status.error ?? (SUPABASE_SYNC_ENABLED ? `${status.pendingCount} en file · ${status.storage}` : `${status.pendingCount} snapshot(s) local(s)`);
+  const localLabel = SUPABASE_CONFIGURED ? 'Local · synchronisation distante désactivée' : 'Local · Supabase non configuré';
+  const label = compact ? 'Local' : localLabel;
+  const detail = status.error ?? `${localLabel} · ${status.pendingCount} snapshot(s) local(s)`;
   return (
     <span className="sync-status" data-state={status.state} role="status" title={detail}>
       <span className="sync-status-dot" aria-hidden="true" />

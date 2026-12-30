@@ -270,13 +270,6 @@ function pinName(value: ArduinoValue): string {
   if (/^A\d+$/.test(name)) return String(14 + Number(name.slice(1)));
   return name;
 }
-function pinNumber(value: ArduinoValue): number {
-  const name = pinName(value);
-  if (/^D\d+$/.test(name)) return Number(name.slice(1));
-  if (/^A\d+$/.test(name)) return 14 + Number(name.slice(1));
-  return Number(name) || 0;
-}
-
 export class ArduinoRuntime {
   private readonly setup: Statement[];
   private readonly loop: Statement[];

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { BlueprintDomain } from '@nexus-cad/unified-kernel';
 import type { OsnapMode } from '../engine/snap';
 
 export type DrawerMode =
@@ -41,6 +42,7 @@ interface UiState {
   cursor: { x: number; y: number };
   zoomRequest: number;
   renderRequest: number;
+  engineeringNavigation: { domain: BlueprintDomain; nonce: number } | null;
   setDrawerMode: (mode: DrawerMode) => void;
   setDrawerOpen: (open: boolean) => void;
   setCommandPaletteOpen: (open: boolean) => void;
@@ -53,6 +55,8 @@ interface UiState {
   setCursor: (cursor: { x: number; y: number }) => void;
   requestZoomExtents: () => void;
   requestRender: () => void;
+  requestEngineering: (domain: BlueprintDomain) => void;
+  clearEngineeringNavigation: () => void;
 }
 
 const DEFAULT_OSNAPS: OsnapMode[] = [
@@ -79,6 +83,7 @@ export const useUiStore = create<UiState>((set) => ({
   cursor: { x: 0, y: 0 },
   zoomRequest: 0,
   renderRequest: 0,
+  engineeringNavigation: null,
   setDrawerMode: (drawerMode) => set({ drawerMode, drawerOpen: true }),
   setDrawerOpen: (drawerOpen) => set({ drawerOpen }),
   setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen }),
@@ -109,4 +114,8 @@ export const useUiStore = create<UiState>((set) => ({
   setCursor: (cursor) => set({ cursor }),
   requestZoomExtents: () => set((state) => ({ zoomRequest: state.zoomRequest + 1 })),
   requestRender: () => set((state) => ({ renderRequest: state.renderRequest + 1 })),
+  requestEngineering: (domain) => set((state) => ({
+    engineeringNavigation: { domain, nonce: (state.engineeringNavigation?.nonce ?? 0) + 1 },
+  })),
+  clearEngineeringNavigation: () => set({ engineeringNavigation: null }),
 }));

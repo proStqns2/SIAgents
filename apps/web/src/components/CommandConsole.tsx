@@ -1,5 +1,7 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useNavigate } from '@tanstack/react-router';
 import type { CommandResult } from '@nexus-cad/unified-kernel';
+import { useUiStore } from '../store/ui-store';
 import { commandSuggestions } from '../lib/command-registry';
 import { executeCommand } from '../lib/command-handler';
 
@@ -11,15 +13,17 @@ interface Entry {
   status?: CommandResult['status'];
 }
 
-const TABS: Array<{ id: TabName; label: string; available: boolean }> = [
-  { id: 'draw', label: 'Draw', available: true },
-  { id: 'annotate', label: 'Annotate', available: true },
-  { id: 'modify', label: 'Modify', available: true },
-  { id: 'simulate', label: 'Simulate', available: false },
-  { id: 'ai', label: 'AI Assist', available: false },
+const TABS: Array<{ id: TabName; label: string }> = [
+  { id: 'draw', label: 'Draw' },
+  { id: 'annotate', label: 'Annotate' },
+  { id: 'modify', label: 'Modify' },
+  { id: 'simulate', label: 'Simulate' },
+  { id: 'ai', label: 'AI Assist' },
 ];
 
 export function CommandConsole() {
+  const navigate = useNavigate();
+  const setDrawerMode = useUiStore((state) => state.setDrawerMode);
   const [input, setInput] = useState('');
   const [tab, setTab] = useState<TabName>('draw');
   const [entries, setEntries] = useState<Entry[]>([
@@ -116,14 +120,18 @@ export function CommandConsole() {
       <div className="console-tabs">
         <div className="workspace-tabs">
           {TABS.map((item) => (
-            <button key={item.id} type="button" className={tab === item.id ? 'active' : ''} onClick={() => setTab(item.id)}>
-              {item.label}{!item.available && <span className="soon-badge">Bientôt</span>}
+            <button key={item.id} type="button" className={tab === item.id ? 'active' : ''} onClick={() => {
+              if (item.id === 'simulate' || item.id === 'ai') {
+                void navigate({ to: '/studio/engineering', search: { domain: item.id === 'ai' ? 'cad3d' : 'multi' } });
+              } else setTab(item.id);
+            }}>
+              {item.label}
             </button>
           ))}
         </div>
         <div className="model-tabs">
-          <button type="button" className="active">Model</button>
-          <button type="button" disabled>Layout <span className="soon-badge">Bientôt</span></button>
+          <button type="button" className="active" onClick={() => setDrawerMode('agents')}>Model</button>
+          <button type="button" onClick={() => setDrawerMode('layers')}>Layout</button>
         </div>
       </div>
       <div className="console-body">
@@ -143,7 +151,7 @@ export function CommandConsole() {
             value={input}
             onChange={(event) => { setInput(event.target.value); setActiveSuggestion(0); }}
             onKeyDown={onKeyDown}
-            placeholder={tab === 'simulate' || tab === 'ai' ? 'Bientôt — simulation et agents IA non connectés' : 'Type a command — L pour LINE, LA pour LAYER'}
+            placeholder="Type a command — L pour LINE, LA pour LAYER"
             aria-label="Type a command"
             autoComplete="off"
           />
@@ -161,7 +169,6 @@ export function CommandConsole() {
                 onClick={() => complete(`${command.name} `)}
               >
                 <strong>{command.name}</strong><span>{command.summary}</span>
-                {!command.available && <span className="soon-badge">Bientôt</span>}
               </button>
             ))}
           </div>

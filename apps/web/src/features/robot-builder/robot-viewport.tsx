@@ -127,7 +127,7 @@ function CameraRig({ project, viewRequest, frameRequest }: { project: RobotProje
   const camera = useThree((state) => state.camera);
   const controls = useThree((state) => state.controls) as { target: Vector3; update: () => void } | null;
   useEffect(() => {
-    let target = new Vector3(0, 0.5, 0);
+    const target = new Vector3(0, 0.5, 0);
     if (project.parts.length) {
       const box = new Box3();
       project.parts.forEach((part) => box.expandByPoint(new Vector3(...part.position)));

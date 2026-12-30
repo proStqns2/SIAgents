@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { Link } from '@tanstack/react-router';
+import { Link, useSearch } from '@tanstack/react-router';
 import {
   BlueprintDomainSchema,
   EngineeringBlueprintSchema,
@@ -24,9 +24,13 @@ type InspectorTab = 'summary' | 'json' | 'diff';
 export function Atelier() {
   const { active, accept, undo, redo, lastError, clearError } = useEngineeringStore();
   const documentRevision = useDocumentStore((state) => state.document.revision);
+  const search = useSearch({ from: '/studio/engineering' });
   const [prompt, setPrompt] = useState('');
   const [importJson, setImportJson] = useState('');
-  const [domain, setDomain] = useState<BlueprintDomain>('cad3d');
+  const [domain, setDomain] = useState<BlueprintDomain>(() => {
+    const parsed = BlueprintDomainSchema.safeParse(search.domain);
+    return parsed.success ? parsed.data : 'cad3d';
+  });
   const [image, setImage] = useState<EngineeringImage | null>(null);
   const [pending, setPending] = useState(false);
   const [proposal, setProposal] = useState<EngineeringBlueprint | null>(null);
@@ -34,6 +38,12 @@ export function Atelier() {
   const [changes, setChanges] = useState<BlueprintDiffEntry[]>([]);
   const [messages, setMessages] = useState<ConsoleMessage[]>([]);
   const [tab, setTab] = useState<InspectorTab>('summary');
+
+  useEffect(() => {
+    const parsed = BlueprintDomainSchema.safeParse(search.domain);
+    if (parsed.success) setDomain(parsed.data);
+  }, [search.domain]);
+
   const log = (text: string, level: ConsoleMessage['level'] = 'info') =>
     setMessages((current) => [...current, { level, text }]);
 
@@ -105,7 +115,7 @@ export function Atelier() {
 
   return <PlatformShell active="engineering" className="atelier-shell"><div className="atelier-page">
     <header className="atelier-header">
-      <div><p className="eyebrow">Conception assistée · HITL obligatoire</p><h1>Atelier ingénierie</h1></div>
+      <div><p className="eyebrow">IA serveur · JSCAD / Three.js · HITL obligatoire</p><h1>Atelier 3D générationnel</h1></div>
       <Link to="/studio/cad-2d" className="button button-secondary">Retour au CAD 2D</Link>
     </header>
     <div className="atelier-grid">
@@ -118,14 +128,15 @@ export function Atelier() {
           if (parsed.success) setDomain(parsed.data);
         }}>{BlueprintDomainSchema.options.map((option) => <option key={option} value={option}>{option}</option>)}</select>
         <label htmlFor="engineering-prompt">Problème à résoudre</label>
-        <textarea id="engineering-prompt" rows={8} value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="Décrivez les dimensions, la charge, les matériaux et la contrainte…" />
+        <textarea id="engineering-prompt" rows={8} value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="Ex. Créez un support aluminium de 80 × 40 × 20 mm avec quatre trous de fixation et un chanfrein…" />
+        <button className="button button-primary engineering-generate" onClick={generate} disabled={pending}>{pending ? 'Le serveur prépare le blueprint…' : 'Générer la 3D avec IA'}</button>
+        {pending && <p className="muted" role="status">Le prompt est envoyé au fournisseur IA configuré côté serveur. Le blueprint est validé par Zod avant toute modification active ; le rendu JSCAD/Three.js reste local.</p>}
+        {lastError && <p role="alert" className="inline-error">{lastError}</p>}
         <label htmlFor="engineering-image">Image de référence (facultatif)</label>
         <input id="engineering-image" type="file" accept="image/png,image/jpeg,image/webp" onChange={imageChanged} />
         <label htmlFor="engineering-import">Blueprint JSON (import manuel, facultatif)</label>
         <textarea id="engineering-import" rows={5} value={importJson} onChange={(event) => setImportJson(event.target.value)} placeholder="Collez ici un blueprint JSON valide…" />
         <button className="button button-secondary" onClick={importBlueprint} disabled={!importJson.trim()}>Importer le JSON</button>
-        <button className="button button-primary" onClick={generate} disabled={pending}>{pending ? 'Génération et validation…' : 'Proposer un blueprint'}</button>
-        {lastError && <p role="alert" className="inline-error">{lastError}</p>}
         <div className="unavailable"><h3>Limites de validation</h3><p>Le worker JSCAD/Three.js et les solveurs DC/AC, transitoire, QR et SVD sont implémentés. La conformité ISO 3952 complète, les boucles cinématiques et les composants nonlinear restent à valider ou à développer.</p></div>
       </aside>
       <main className="panel workspace-panel">
@@ -142,13 +153,16 @@ export function Atelier() {
           <h3>{proposal.title}</h3>
           <p className="muted">{proposal.assumptions.length} hypothèse(s) déclarée(s).</p>
           <div className="tabs"><button className={tab === 'summary' ? 'active' : ''} onClick={() => setTab('summary')}>Résumé</button><button className={tab === 'json' ? 'active' : ''} onClick={() => setTab('json')}>JSON proposé</button><button className={tab === 'diff' ? 'active' : ''} onClick={() => setTab('diff')}>Diff {changes.length}</button></div>
-          {tab === 'summary' && <EngineeringView blueprint={proposal} />}
+          {tab === 'summary' && <>
+            {proposal.cad3d && <><p className="muted">Aperçu 3D de la proposition — l’atelier actif n’a pas encore été modifié.</p><CadViewport blueprint={proposal.cad3d} onError={(message) => log(message, 'error')} /></>}
+            <EngineeringView blueprint={proposal} />
+          </>}
           {tab === 'json' && <pre className="json-view">{proposalJson}</pre>}
           {tab === 'diff' && <DiffTable entries={changes} />}
           <div className="toolbar"><button className="button button-primary" onClick={acceptProposal}>Accepter</button><button className="button button-secondary" onClick={rejectProposal}>Rejeter</button><button className="button button-secondary" onClick={() => setTab('json')}>Inspecter JSON</button></div>
         </section>}
       </main>
-      <aside className="panel"><h2>Console atelier</h2><div className="console" role="log" aria-live="polite">{messages.length === 0 ? <p className="muted">Aucune opération AI.</p> : messages.map((message, index) => <p key={index} className={message.level}>{message.text}</p>)}</div></aside>
+      <aside className="panel"><h2>Console atelier</h2><div className="console" role="log" aria-live="polite">{messages.length === 0 ? <p className="muted">Aucune opération IA.</p> : messages.map((message, index) => <p key={index} className={message.level}>{message.text}</p>)}</div></aside>
     </div>
   </div></PlatformShell>;
 }

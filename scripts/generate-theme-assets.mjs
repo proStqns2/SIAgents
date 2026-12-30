@@ -103,7 +103,8 @@ const logoMark = (glow = false) => `<svg xmlns="http://www.w3.org/2000/svg" widt
 await writeFile(path.join(output, 'logo.svg'), logoMark(false));
 await writeFile(path.join(output, 'logo-glow.svg'), logoMark(true));
 await writeFile(path.join(output, 'logo-mark.svg'), logoMark(true));
-await writeFile(path.join(output, 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${C.black}"/><path d="M16 46V18L48 46V18" fill="none" stroke="${C.accent}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="25" fill="none" stroke="${C.blue}" stroke-width="1" opacity=".45"/></svg>`);
+// La signature fournie par l'utilisateur reste dans brand-signature.webp.
+// Ne pas recréer l'ancien favicon.svg : index.html utilise cet unique asset.
 
 for (const [width, height] of [[1920, 1080], [1280, 720]]) {
   const suffix = width === 1920 ? '1920' : '1280';

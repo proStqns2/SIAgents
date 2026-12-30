@@ -6,18 +6,29 @@ import {
 } from '@nexus-cad/unified-kernel';
 import { getArenaConfig, type ArenaRuntimeOptions } from './config.js';
 import { requestArenaChat, resolveArenaModel } from './arena-client.js';
+import { getHuggingFaceConfig, requestHuggingFaceChat } from './huggingface.js';
 import { formatBlueprintError, parseEngineeringBlueprintContent } from './blueprint-parser.js';
 import { AiHttpError, zodIssues } from './errors.js';
 import { buildEngineeringMessages } from './prompt.js';
 
-const TOTAL_TIMEOUT_MS = 5_000;
+const TOTAL_TIMEOUT_MS = 25_000;
 const MAX_REPAIR_ATTEMPTS = 3;
 const MAX_ATTEMPTS = MAX_REPAIR_ATTEMPTS + 1;
 
 export type GenerateEngineeringOptions = ArenaRuntimeOptions;
 
-function timeoutError(): AiHttpError {
-  return new AiHttpError(504, 'ARENA_TIMEOUT', 'Le délai global de génération de 5 secondes est dépassé.');
+type EngineeringProvider = 'arena' | 'huggingface';
+
+function getProvider(env: NodeJS.ProcessEnv): EngineeringProvider {
+  const value = env.NEXUS_AI_DEFAULT_PROVIDER?.trim().toLowerCase() || 'arena';
+  if (value === 'arena' || value === 'huggingface') return value;
+  throw new AiHttpError(500, 'AI_PROVIDER_INVALID', 'NEXUS_AI_DEFAULT_PROVIDER doit valoir arena ou huggingface.');
+}
+
+function timeoutError(provider: EngineeringProvider): AiHttpError {
+  return provider === 'huggingface'
+    ? new AiHttpError(504, 'HF_TIMEOUT', 'Le délai global de génération Hugging Face de 25 secondes est dépassé.')
+    : new AiHttpError(504, 'ARENA_TIMEOUT', 'Le délai global de génération de 25 secondes est dépassé.');
 }
 
 function parseRequest(input: unknown): EngineeringRequest {
@@ -36,32 +47,43 @@ export async function generateEngineering(
 ): Promise<EngineeringGenerationResult> {
   const request = parseRequest(input);
   const env = options.env ?? process.env;
-  const config = getArenaConfig(env);
+  const provider = getProvider(env);
+  const arenaConfig = provider === 'arena' ? getArenaConfig(env) : null;
+  const huggingFaceConfig = provider === 'huggingface' ? getHuggingFaceConfig(env) : null;
   const now = options.now ?? Date.now;
   const started = now();
   const deadline = started + TOTAL_TIMEOUT_MS;
   const fetchImpl = options.fetchImpl ?? fetch;
   const remainingAtStart = Math.max(1, deadline - now());
-  const model = await resolveArenaModel(config, {
-    ...options,
-    env,
-    fetchImpl,
-    timeoutMs: Math.min(5_000, remainingAtStart),
-  });
+  const model = provider === 'huggingface'
+    ? huggingFaceConfig!.model
+    : await resolveArenaModel(arenaConfig!, {
+      ...options,
+      env,
+      fetchImpl,
+      timeoutMs: Math.min(25_000, remainingAtStart),
+    });
 
   let repair: { previousJson: string; error: string } | undefined;
   let lastParseError: AiHttpError | undefined;
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
     const remaining = deadline - now();
-    if (remaining <= 0) throw timeoutError();
+    if (remaining <= 0) throw timeoutError(provider);
     const messages = buildEngineeringMessages(request, repair);
-    const chat = await requestArenaChat(config, messages, model, {
-      ...options,
-      env,
-      fetchImpl,
-      timeoutMs: Math.min(5_000, remaining),
-    });
+    const chat = provider === 'huggingface'
+      ? await requestHuggingFaceChat(huggingFaceConfig!, messages, {
+        ...options,
+        env,
+        fetchImpl,
+        timeoutMs: Math.min(25_000, remaining),
+      })
+      : await requestArenaChat(arenaConfig!, messages, model, {
+        ...options,
+        env,
+        fetchImpl,
+        timeoutMs: Math.min(25_000, remaining),
+      });
     const parsedBlueprint = parseEngineeringBlueprintContent(chat.content);
     let parseError: AiHttpError | undefined;
     if (parsedBlueprint.success) {

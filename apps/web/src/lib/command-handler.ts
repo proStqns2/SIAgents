@@ -8,6 +8,7 @@ import {
 } from '@nexus-cad/unified-kernel';
 import { useDocumentStore } from '../store/document-store';
 import { useUiStore } from '../store/ui-store';
+import { downloadDocument } from './persistence';
 import { commandSuggestions, resolveCommand } from './command-registry';
 import {
   createArc,
@@ -68,12 +69,31 @@ function addCreated(entity: Entity, started: number): CommandResult {
 }
 
 function unavailable(commandName: string, started: number): CommandResult {
-  return result('rejected', `Bientôt — ${commandName} n’est pas encore connecté.`, [], started);
+  return result('rejected', `Non connecté — ${commandName} nécessite une implémentation géométrique spécifique.`, [], started);
+}
+
+function openEngineering(
+  ui: ReturnType<typeof useUiStore.getState>,
+  domain: 'cad3d' | 'mechanical' | 'electronics' | 'multi',
+  message: string,
+  started: number,
+): CommandResult {
+  ui.requestEngineering(domain);
+  return result('ok', message, [], started);
 }
 
 /** Exécute une commande CLI sans jamais simuler une opération indisponible. */
 export function executeCommand(input: string): CommandResult {
   const started = now();
+  try {
+    return executeCommandInternal(input, started);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : 'erreur inconnue';
+    return result('error', `Commande « ${input.trim()} » impossible : ${detail}`, [], started);
+  }
+}
+
+function executeCommandInternal(input: string, started: number): CommandResult {
   const resolved = resolveCommand(input);
   if (!resolved) {
     const token = input.trim().split(/\s+/)[0]?.toUpperCase() ?? '';
@@ -90,11 +110,11 @@ export function executeCommand(input: string): CommandResult {
 
   const store = useDocumentStore.getState();
   const ui = useUiStore.getState();
-  const layer = activeLayer();
 
   switch (command.name) {
     case 'LINE': {
       if (args.length === 0) {
+        activeLayer();
         store.setTool('line');
         return result('ok', 'LINE : cliquez le point de départ, puis le point d’arrivée.', [], started);
       }
@@ -102,10 +122,11 @@ export function executeCommand(input: string): CommandResult {
       const start = point(args[0]);
       const end = point(args[1]);
       if (!start || !end) return result('error', 'Coordonnées attendues au format x,y.', [], started);
-      return addCreated(createLine(layer, start, end), started);
+      return addCreated(createLine(activeLayer(), start, end), started);
     }
     case 'POLYLINE': {
       if (args.length === 0) {
+        activeLayer();
         store.setTool('polyline');
         return result('ok', 'POLYLINE : cliquez les sommets ; Entrée ou clic droit pour terminer.', [], started);
       }
@@ -114,12 +135,13 @@ export function executeCommand(input: string): CommandResult {
         return result('error', 'POLYLINE attend au moins deux points x,y.', [], started);
       }
       return addCreated(
-        createPolyline(layer, points as Vec2[]),
+        createPolyline(activeLayer(), points as Vec2[]),
         started,
       );
     }
     case 'CIRCLE': {
       if (args.length === 0) {
+        activeLayer();
         store.setTool('circle');
         return result('ok', 'CIRCLE : cliquez le centre, puis un point du rayon.', [], started);
       }
@@ -129,10 +151,11 @@ export function executeCommand(input: string): CommandResult {
       if (!center || radius === null || radius <= 0) {
         return result('error', 'CIRCLE attend un centre x,y et un rayon positif.', [], started);
       }
-      return addCreated(createCircle(layer, center, radius), started);
+      return addCreated(createCircle(activeLayer(), center, radius), started);
     }
     case 'RECT': {
       if (args.length === 0) {
+        activeLayer();
         store.setTool('rect');
         return result('ok', 'RECT : cliquez deux coins opposés.', [], started);
       }
@@ -140,10 +163,11 @@ export function executeCommand(input: string): CommandResult {
       const start = point(args[0]);
       const end = point(args[1]);
       if (!start || !end) return result('error', 'RECT attend deux coins x,y.', [], started);
-      return addCreated(createRectangle(layer, start, end), started);
+      return addCreated(createRectangle(activeLayer(), start, end), started);
     }
     case 'ARC': {
       if (args.length === 0) {
+        activeLayer();
         store.setTool('arc');
         return result('ok', 'ARC : centre, point de départ, puis point de fin.', [], started);
       }
@@ -156,28 +180,30 @@ export function executeCommand(input: string): CommandResult {
         return result('error', 'ARC attend centre x,y, rayon et deux angles en degrés.', [], started);
       }
       return addCreated(
-        createArc(layer, center, radius, (startAngle * Math.PI) / 180, (endAngle * Math.PI) / 180),
+        createArc(activeLayer(), center, radius, (startAngle * Math.PI) / 180, (endAngle * Math.PI) / 180),
         started,
       );
     }
     case 'POINT': {
       if (args.length === 0) {
+        activeLayer();
         store.setTool('point');
         return result('ok', 'POINT : cliquez pour placer un point.', [], started);
       }
       const position = point(args[0]);
       if (!position || args.length !== 1) return result('error', command.usage, [], started);
-      return addCreated(createPoint(layer, position), started);
+      return addCreated(createPoint(activeLayer(), position), started);
     }
     case 'TEXT': {
       if (args.length === 0) {
+        activeLayer();
         store.setTool('text');
         return result('ok', 'TEXT : saisissez le contenu dans le viewport, puis cliquez.', [], started);
       }
       const position = point(args[0]);
       const content = args.slice(1).join(' ');
       if (!position || !content) return result('error', command.usage, [], started);
-      return addCreated(createText(layer, position, content), started);
+      return addCreated(createText(activeLayer(), position, content), started);
     }
     case 'MOVE': {
       if (args.length === 0) {
@@ -196,6 +222,76 @@ export function executeCommand(input: string): CommandResult {
         ? result('ok', `Déplacement de ${ids.length} entité(s).`, ids, started)
         : result('error', store.lastError ?? 'Déplacement refusé', [], started);
     }
+    case 'COPY': {
+      if (args.length > 2) return result('error', command.usage, [], started);
+      const dx = args[0] === undefined ? 10 : number(args[0]);
+      const dy = args[1] === undefined ? 0 : number(args[1]);
+      if (dx === null || dy === null) {
+        return result('error', 'COPY attend des décalages numériques, par exemple COPY 10 0.', [], started);
+      }
+      if (dx === 0 && dy === 0) return result('error', 'COPY attend un décalage non nul.', [], started);
+      const ok = store.copySelected(dx, dy);
+      const next = useDocumentStore.getState();
+      return ok
+        ? result('ok', `Copie de ${next.selectedEntityIds.length} entité(s).`, next.selectedEntityIds, started)
+        : result('error', next.lastError ?? 'Copie refusée', [], started);
+    }
+    case 'ROTATE': {
+      if (args.length > 1) return result('error', command.usage, [], started);
+      const angle = args[0] === undefined ? 15 : number(args[0]);
+      if (angle === null) return result('error', 'ROTATE attend un angle numérique en degrés.', [], started);
+      const ok = store.rotateSelected((angle * Math.PI) / 180);
+      return ok
+        ? result('ok', `Rotation de ${angle}° appliquée à la sélection.`, store.selectedEntityIds, started)
+        : result('error', store.lastError ?? 'Rotation refusée', [], started);
+    }
+    case 'SCALE': {
+      if (args.length > 1) return result('error', command.usage, [], started);
+      const factor = args[0] === undefined ? 2 : number(args[0]);
+      if (factor === null || factor <= 0) {
+        return result('error', 'SCALE attend un facteur numérique strictement positif.', [], started);
+      }
+      const ok = store.scaleSelected(factor);
+      return ok
+        ? result('ok', `Mise à l’échelle ×${factor} appliquée.`, store.selectedEntityIds, started)
+        : result('error', store.lastError ?? 'Mise à l’échelle refusée', [], started);
+    }
+    case 'MIRROR': {
+      if (args.length > 1) return result('error', command.usage, [], started);
+      const axis = (args[0] ?? 'x').toLowerCase();
+      if (axis !== 'x' && axis !== 'y') return result('error', 'MIRROR attend x ou y.', [], started);
+      const ok = store.mirrorSelected(axis);
+      return ok
+        ? result('ok', `Symétrie ${axis.toUpperCase()} appliquée.`, store.selectedEntityIds, started)
+        : result('error', store.lastError ?? 'Symétrie refusée', [], started);
+    }
+    case 'BLOCK': {
+      const name = args.join(' ').trim() || `BLOC_${store.document.blocks.length + 1}`;
+      const ok = store.createBlockFromSelection(name);
+      return ok
+        ? result('ok', `Bloc « ${name} » créé depuis la sélection.`, store.selectedEntityIds, started)
+        : result('error', store.lastError ?? 'Création de bloc refusée', [], started);
+    }
+    case 'INSERT': {
+      const query = args.join(' ').trim().toLowerCase();
+      const block = query
+        ? store.document.blocks.find((item) => item.id.toLowerCase() === query || item.name.toLowerCase() === query)
+        : undefined;
+      if (!block) {
+        ui.setDrawerMode('blocks');
+        return result(
+          query ? 'error' : 'ok',
+          query ? `Bloc « ${args.join(' ')} » introuvable. Bibliothèque ouverte.` : 'Bibliothèque de blocs ouverte.',
+          [],
+          started,
+        );
+      }
+      const ok = store.insertBlock(block.id, { x: block.basePoint.x + 10, y: block.basePoint.y });
+      const next = useDocumentStore.getState();
+      return ok
+        ? result('ok', `Instance de « ${block.name} » insérée.`, next.selectedEntityIds, started)
+        : result('error', next.lastError ?? 'Insertion refusée', [], started);
+    }
     case 'ERASE': {
       const ids = store.selectedEntityIds;
       const ok = store.deleteSelected();
@@ -213,6 +309,27 @@ export function executeCommand(input: string): CommandResult {
       store.redo();
       return result('ok', 'Transaction rétablie.', [], started);
     }
+    case 'SOLVE':
+      return openEngineering(ui, 'multi', 'Atelier ouvert : analyses mécaniques et multi-domaines disponibles.', started);
+    case 'SIMULATE':
+      return openEngineering(ui, 'multi', 'Atelier ouvert : simulations et analyses multi-domaines.', started);
+    case 'EXTRUDE':
+    case 'REVOLVE':
+    case 'SWEEP':
+    case 'LOFT':
+      return openEngineering(ui, 'cad3d', `${command.name} : ouvrez l’Atelier CAD 3D pour définir le blueprint et valider le résultat.`, started);
+    case 'GEN3D':
+    case 'AI':
+      return openEngineering(ui, 'cad3d', `${command.name} : Atelier IA ouvert avec inspection HITL obligatoire.`, started);
+    case 'EXPORT': {
+      const outcome = downloadDocument(store.document);
+      return outcome.ok
+        ? result('ok', outcome.message, [], started)
+        : result('error', outcome.message, [], started);
+    }
+    case 'IMPORT':
+      ui.setDrawerMode('xrefs');
+      return result('ok', 'Importeur JSON local ouvert.', [], started);
     case 'LAYER':
       ui.setDrawerMode('layers');
       return result('ok', 'Gestionnaire de calques ouvert.', [], started);

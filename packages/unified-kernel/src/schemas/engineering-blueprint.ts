@@ -323,6 +323,16 @@ export const ArenaHealthSchema = z.object({
   error: z.string().min(1).optional(),
 }).strict();
 
+export const HuggingFaceHealthSchema = z.object({
+  configured: z.boolean(),
+  reachable: z.boolean(),
+  latencyMs: z.number().nonnegative().finite().nullable(),
+  model: z.string().min(1).nullable(),
+  /** Capacités réellement exposées par l’adaptateur serveur. */
+  capabilities: z.array(z.literal('blueprint-chat')),
+  error: z.string().min(1).optional(),
+}).strict();
+
 export type EngineeringBlueprint = z.infer<typeof EngineeringBlueprintSchema>;
 export type CadBlueprint = z.infer<typeof CadBlueprintSchema>;
 export type MechanicalBlueprint = z.infer<typeof MechanicalBlueprintSchema>;
@@ -334,3 +344,4 @@ export type ElectronicsProbe = z.infer<typeof ElectronicsProbeSchema>;
 export type EngineeringRequest = z.infer<typeof EngineeringRequestSchema>;
 export type EngineeringGenerationResult = z.infer<typeof EngineeringGenerationResultSchema>;
 export type ArenaHealth = z.infer<typeof ArenaHealthSchema>;
+export type HuggingFaceHealth = z.infer<typeof HuggingFaceHealthSchema>;

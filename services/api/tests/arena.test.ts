@@ -108,6 +108,16 @@ describe('routeur Arena AI', () => {
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
+  it('accepte l’ancien nom de variable Vercel sans l’exposer', async () => {
+    const fetchMock = vi.fn(async () => chatResponse(JSON.stringify(blueprint)));
+    const result = await generateEngineering(
+      { prompt: 'Fixture de test', domain: 'cad3d' },
+      { env: { ...env, ARENA_API_KEY: '', Arena_API: 'legacy-test-key' }, fetchImpl: fetchMock as typeof fetch },
+    );
+    expect(result.blueprint.title).toBe('Fixture serveur');
+    expect(JSON.stringify(result)).not.toContain('legacy-test-key');
+  });
+
   it('teste la connectivité sans exposer la clé', async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ data: [{ id: 'test-model' }] }), {
       status: 200,

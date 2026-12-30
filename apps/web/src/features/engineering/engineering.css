@@ -3,7 +3,8 @@
 .atelier-header { margin-bottom: 24px; }
 .atelier-header h1 { margin: 4px 0; }
 .atelier-grid { display: grid; grid-template-columns: minmax(220px, 0.75fr) minmax(420px, 2fr) minmax(210px, 0.7fr); gap: 20px; align-items: start; }
-.atelier-grid .panel { padding: 20px; background: var(--panel); border: 1px solid var(--border-color); border-radius: 12px; }
+.atelier-grid .panel { min-width: 0; padding: 20px; background: var(--panel); border: 1px solid var(--border-color); border-radius: 12px; }
+.engineering-generate { width: 100%; margin-top: 12px; }
 .atelier-grid textarea, .atelier-grid select, .atelier-grid input { color: var(--text-primary); background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 7px; padding: 9px; }
 .atelier-grid .button, .hitl-panel .button { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-color); border-radius: 7px; padding: 9px 13px; color: var(--text-primary); background: var(--panel-soft); text-decoration: none; }
 .atelier-grid .button-primary, .hitl-panel .button-primary { background: var(--primary-color); color: var(--accent-contrast); border-color: var(--primary-color); }

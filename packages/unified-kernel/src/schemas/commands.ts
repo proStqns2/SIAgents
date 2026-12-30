@@ -78,7 +78,7 @@ export const CommandMetaSchema = z.object({
   summary: z.string(),
   usage: z.string(),
   category: z.enum(['draw', 'modify', 'annotate', 'layers', 'view', 'labs', 'ai', 'io']),
-  /** `false` = fonctionnalité non connectée, badge « Bientôt » obligatoire. */
+  /** `false` = fonctionnalité non connectée et exclue des suggestions. */
   available: z.boolean(),
 });
 export type CommandMeta = z.infer<typeof CommandMetaSchema>;

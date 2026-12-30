@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { AtelierRoute } from './features/engineering/AtelierRoute';
 import { useUiStore } from './store/ui-store';
+import { AuthProvider } from './lib/auth';
 import './lib/sync';
 import './styles.css';
 
@@ -16,43 +17,42 @@ const Godot = lazy(() => import('./features/engines/Godot').then((module) => ({ 
 const Unreal = lazy(() => import('./features/engines/Unreal').then((module) => ({ default: module.Unreal })));
 const RobotBuilder = lazy(() => import('./features/robot-builder/RobotBuilder').then((module) => ({ default: module.RobotBuilder })));
 const RoboticsIntro = lazy(() => import('./features/robotics/RoboticsIntro').then((module) => ({ default: module.RoboticsIntro })));
+const AuthPage = lazy(() => import('./features/account/AuthPage').then((module) => ({ default: module.AuthPage })));
+const SettingsPage = lazy(() => import('./features/account/SettingsPage').then((module) => ({ default: module.SettingsPage })));
 
 function HubRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement du Hub…</div>}><Hub /></Suspense>;
 }
-
 function WorkflowRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement du Workflow…</div>}><Workflow /></Suspense>;
 }
-
 function EnginesRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement des moteurs…</div>}><Engines /></Suspense>;
 }
-
 function BlenderRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement de l’atelier Blender…</div>}><Blender /></Suspense>;
 }
-
 function GodotRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement de l’atelier Godot…</div>}><Godot /></Suspense>;
 }
-
 function UnrealRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement de l’atelier Unreal…</div>}><Unreal /></Suspense>;
 }
-
 function RobotBuilderRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement de l’atelier Robot…</div>}><RobotBuilder /></Suspense>;
 }
-
 function RoboticsIntroRoute() {
-  return <Suspense fallback={<div className="viewport-loading">Chargement de Robot Lab…</div>}><RoboticsIntro /></Suspense>;
+  return <Suspense fallback={<div className="viewport-loading">Chargement de Doom Solutions…</div>}><RoboticsIntro /></Suspense>;
+}
+function AuthRoute() {
+  return <Suspense fallback={<div className="viewport-loading">Chargement de la connexion…</div>}><AuthPage /></Suspense>;
+}
+function SettingsRoute() {
+  return <Suspense fallback={<div className="viewport-loading">Chargement des Paramètres…</div>}><SettingsPage /></Suspense>;
 }
 
 const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: { retry: false, refetchOnWindowFocus: false },
-  },
+  defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
 });
 
 function RootLayout() {
@@ -62,25 +62,31 @@ function RootLayout() {
     document.documentElement.classList.remove('theme-dark', 'theme-blueprint');
     document.documentElement.classList.add(`theme-${theme}`);
   }, [theme]);
-  return (
-    <QueryClientProvider client={queryClient}>
-      <Outlet />
-    </QueryClientProvider>
-  );
+  return <QueryClientProvider client={queryClient}><AuthProvider><Outlet /></AuthProvider></QueryClientProvider>;
 }
 
 const rootRoute = createRootRoute({ component: RootLayout });
 const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: HubRoute });
 const cad2dRoute = createRoute({ getParentRoute: () => rootRoute, path: '/studio/cad-2d', component: App });
-const atelierRoute = createRoute({ getParentRoute: () => rootRoute, path: '/studio/engineering', component: AtelierRoute });
+const atelierRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/studio/engineering',
+  component: AtelierRoute,
+  validateSearch: (search: Record<string, unknown>): { domain?: string } => ({
+    domain: typeof search.domain === 'string' ? search.domain : undefined,
+  }),
+});
 const robotBuilderRoute = createRoute({ getParentRoute: () => rootRoute, path: '/studio/robot-builder', component: RobotBuilderRoute });
 const roboticsIntroRoute = createRoute({ getParentRoute: () => rootRoute, path: '/robotics', component: RoboticsIntroRoute });
+const doomSolutionsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/doom-solutions', component: RoboticsIntroRoute });
+const authRoute = createRoute({ getParentRoute: () => rootRoute, path: '/auth', component: AuthRoute });
+const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/settings', component: SettingsRoute });
 const workflowRoute = createRoute({ getParentRoute: () => rootRoute, path: '/workflow', component: WorkflowRoute });
 const enginesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines', component: EnginesRoute });
 const blenderRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/blender', component: BlenderRoute });
 const godotRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/godot', component: GodotRoute });
 const unrealRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/unreal', component: UnrealRoute });
-const routeTree = rootRoute.addChildren([indexRoute, cad2dRoute, atelierRoute, robotBuilderRoute, roboticsIntroRoute, workflowRoute, enginesRoute, blenderRoute, godotRoute, unrealRoute]);
+const routeTree = rootRoute.addChildren([indexRoute, cad2dRoute, atelierRoute, robotBuilderRoute, roboticsIntroRoute, doomSolutionsRoute, authRoute, settingsRoute, workflowRoute, enginesRoute, blenderRoute, godotRoute, unrealRoute]);
 const router = createRouter({ routeTree });
 
 declare module '@tanstack/react-router' {
@@ -90,8 +96,4 @@ declare module '@tanstack/react-router' {
 const root = document.getElementById('root');
 if (!root) throw new Error('Racine HTML introuvable');
 
-createRoot(root).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
-);
+createRoot(root).render(<StrictMode><RouterProvider router={router} /></StrictMode>);
