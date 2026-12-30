@@ -36,11 +36,13 @@ test('atelier vierge, import HITL, CAD réel et export', async ({ page }) => {
   await expect(page.locator('.hitl-panel .json-view')).toContainText('Blueprint importé pour le test');
   await page.getByRole('button', { name: 'Accepter', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Blueprint importé pour le test', exact: true })).toBeVisible();
-  const cadStatus = await page.locator('.cad-status').allTextContents();
-  await expect(
-    page.locator('.cad-canvas canvas'),
-    `Erreurs navigateur : ${errors.join(' | ') || 'aucune'} · Statut CAD : ${cadStatus.join(' | ') || 'aucun'}`,
-  ).toBeVisible({ timeout: 15_000 });
+  try {
+    await expect(page.locator('.cad-canvas canvas')).toBeVisible({ timeout: 15_000 });
+  } catch (error) {
+    const cadStatus = await page.locator('.cad-status').allTextContents();
+    const details = error instanceof Error ? error.message : String(error);
+    throw new Error(`État au moment de l’échec : ${cadStatus.join(' | ') || 'aucun'} · Erreurs navigateur : ${errors.join(' | ') || 'aucune'}\n${details}`);
+  }
   await expect(page.locator('.cad-status').filter({ hasText: 'exports prêts' })).toBeVisible({ timeout: 15_000 });
 
   for (const format of ['STL', 'OBJ', 'GLB', 'JSCAD']) {

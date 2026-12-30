@@ -33,7 +33,10 @@ jobs:
           if [ "$status" -ne 0 ]; then
             python3 - <<'PY'
           from pathlib import Path
-          text = Path('/tmp/siagents-e2e.log').read_text(errors='replace')[-3500:]
+          log = Path('/tmp/siagents-e2e.log').read_text(errors='replace')
+          contexts = [path.read_text(errors='replace') for path in Path('test-results').glob('**/error-context.md')]
+          details = '\n'.join(contexts) if contexts else log
+          text = details[-3500:]
           text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
           print(f'::error title=E2E tests failed::{text}')
           PY
