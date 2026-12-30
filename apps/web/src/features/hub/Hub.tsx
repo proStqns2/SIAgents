@@ -88,7 +88,10 @@ export function Hub() {
               <span><CheckCircle2 size={14} aria-hidden="true" /> Zod v4</span>
             </div>
           </div>
-          <div className="hub-hero-visual"><HomeFilm /></div>
+          <div className="hub-hero-visual">
+            <img className="hub-hero-signature" src="/assets/theme/brand-signature.webp" width="1024" height="1024" alt="" aria-hidden="true" />
+            <HomeFilm />
+          </div>
         </section>
 
         <section className="hub-domain-strip" aria-label="Domaines d’ingénierie">

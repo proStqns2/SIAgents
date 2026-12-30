@@ -115,7 +115,7 @@ export function Atelier() {
 
   return <PlatformShell active="engineering" className="atelier-shell"><div className="atelier-page">
     <header className="atelier-header">
-      <div><p className="eyebrow">IA Arena · JSCAD / Three.js · HITL obligatoire</p><h1>Atelier 3D générationnel</h1></div>
+      <div><p className="eyebrow">IA serveur · JSCAD / Three.js · HITL obligatoire</p><h1>Atelier 3D générationnel</h1></div>
       <Link to="/studio/cad-2d" className="button button-secondary">Retour au CAD 2D</Link>
     </header>
     <div className="atelier-grid">
@@ -129,8 +129,8 @@ export function Atelier() {
         }}>{BlueprintDomainSchema.options.map((option) => <option key={option} value={option}>{option}</option>)}</select>
         <label htmlFor="engineering-prompt">Problème à résoudre</label>
         <textarea id="engineering-prompt" rows={8} value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="Ex. Créez un support aluminium de 80 × 40 × 20 mm avec quatre trous de fixation et un chanfrein…" />
-        <button className="button button-primary engineering-generate" onClick={generate} disabled={pending}>{pending ? 'Arena génère la 3D…' : 'Générer la 3D avec IA'}</button>
-        {pending && <p className="muted" role="status">Le prompt est envoyé au serveur Arena. Le maillage sera compilé localement après validation du blueprint.</p>}
+        <button className="button button-primary engineering-generate" onClick={generate} disabled={pending}>{pending ? 'Le serveur prépare le blueprint…' : 'Générer la 3D avec IA'}</button>
+        {pending && <p className="muted" role="status">Le prompt est envoyé au fournisseur IA configuré côté serveur. Le blueprint est validé par Zod avant toute modification active ; le rendu JSCAD/Three.js reste local.</p>}
         {lastError && <p role="alert" className="inline-error">{lastError}</p>}
         <label htmlFor="engineering-image">Image de référence (facultatif)</label>
         <input id="engineering-image" type="file" accept="image/png,image/jpeg,image/webp" onChange={imageChanged} />

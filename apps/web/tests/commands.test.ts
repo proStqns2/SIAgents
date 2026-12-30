@@ -42,4 +42,59 @@ describe('registre de commandes CLI', () => {
     expect(outcome.status).toBe('error');
     expect(outcome.message).toContain('LINE');
   });
+
+  it('renvoie une erreur explicite au lieu de lever une exception sans calque actif', () => {
+    const document = resetDocument();
+    useDocumentStore.setState({
+      document: { ...document, activeLayerId: 'calque-introuvable' },
+    });
+    const outcome = executeCommand('L 0,0 10,0');
+    expect(outcome.status).toBe('error');
+    expect(outcome.message).toContain('Aucun calque actif');
+    const interactiveOutcome = executeCommand('L');
+    expect(interactiveOutcome.status).toBe('error');
+    expect(interactiveOutcome.message).toContain('Aucun calque actif');
+    expect(useDocumentStore.getState().document.entities).toHaveLength(0);
+  });
+
+  it('permet les commandes de vue même si aucun calque actif n’est résolu', () => {
+    const document = resetDocument();
+    const renderRequest = useUiStore.getState().renderRequest;
+    useDocumentStore.setState({
+      document: { ...document, activeLayerId: 'calque-introuvable' },
+    });
+    const outcome = executeCommand('REGEN');
+    expect(outcome.status).toBe('ok');
+    expect(useUiStore.getState().renderRequest).toBe(renderRequest + 1);
+  });
+
+  it('refuse explicitement un bloc introuvable sans annoncer une insertion', () => {
+    resetDocument();
+    const outcome = executeCommand('INSERT BLOC_ABSENT');
+    expect(outcome.status).toBe('error');
+    expect(outcome.message).toContain('introuvable');
+    expect(useUiStore.getState().drawerMode).toBe('blocks');
+  });
+
+  it('refuse les arguments numériques invalides au lieu d’appliquer une valeur par défaut', () => {
+    resetDocument();
+    executeCommand('L 0,0 10,0');
+    const entity = useDocumentStore.getState().document.entities[0];
+    useDocumentStore.getState().select([entity!.id]);
+    const outcome = executeCommand('COPY invalide 0');
+    expect(outcome.status).toBe('error');
+    expect(outcome.message).toContain('numériques');
+    expect(useDocumentStore.getState().document.entities).toHaveLength(1);
+  });
+
+  it('refuse un facteur d’échelle nul ou négatif avant de modifier la géométrie', () => {
+    resetDocument();
+    executeCommand('L 0,0 10,0');
+    const entity = useDocumentStore.getState().document.entities[0];
+    useDocumentStore.getState().select([entity!.id]);
+    const outcome = executeCommand('SCALE 0');
+    expect(outcome.status).toBe('error');
+    expect(outcome.message).toContain('strictement positif');
+    expect(useDocumentStore.getState().document.entities[0]).toEqual(entity);
+  });
 });
