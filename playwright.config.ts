@@ -34,7 +34,11 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: 'pnpm --filter @nexus-cad/web dev',
+      // En CI, le build est déjà disponible : le preview évite qu’une optimisation
+      // Vite dev recharge la page pendant le premier worker JSCAD et perde l’état HITL.
+      command: process.env.CI
+        ? 'pnpm --filter @nexus-cad/web exec vite preview --host 0.0.0.0 --port 5173'
+        : 'pnpm --filter @nexus-cad/web dev',
       url: 'http://127.0.0.1:5173',
       reuseExistingServer: local,
       timeout: 120_000,
