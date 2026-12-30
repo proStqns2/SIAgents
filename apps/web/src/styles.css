@@ -246,6 +246,26 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
 .property-card { padding: 9px; border: 1px solid var(--border); border-radius: 4px; background: var(--panel-raised); }
 .property-card code { display: block; overflow: hidden; margin: 5px 0; color: var(--accent); font-size: 9px; text-overflow: ellipsis; }
 .property-card p { margin: 5px 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.property-editor { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; padding: 10px; border: 1px solid var(--accent); border-radius: 5px; background: var(--panel-raised); }
+.property-editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.property-editor-heading code { overflow: hidden; color: var(--accent); font-size: 9px; text-overflow: ellipsis; }
+.property-common-fields, .property-geometry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.property-editor label, .property-point-fields label, .property-polyline-fields label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 9px; }
+.property-editor input, .property-editor select, .property-editor textarea { width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 3px; padding: 5px 6px; color: var(--text); background: var(--panel-soft); font-size: 10px; }
+.property-editor input[type='color'] { width: 36px; height: 27px; padding: 1px; }
+.property-editor textarea { resize: vertical; font-family: ui-monospace, monospace; }
+.property-point-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; min-width: 0; margin: 0; padding: 6px; border: 1px solid var(--border); border-radius: 3px; }
+.property-point-fields legend { padding: 0 4px; color: var(--accent); font-size: 9px; }
+.property-checkbox { flex-direction: row !important; align-items: center; }
+.property-checkbox input { width: auto; }
+.property-editor-error { margin: 0; color: var(--danger); font-size: 10px; line-height: 1.45; }
+.property-editor .small-button { align-self: flex-start; }
+.cad-operations { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.cad-operations .muted { margin: 0; font-size: 10px; line-height: 1.45; }
+.cad-operation-row { display: flex; align-items: end; flex-wrap: wrap; gap: 5px; }
+.cad-operation-row label { display: flex; flex: 1 1 110px; flex-direction: column; gap: 4px; min-width: 0; color: var(--muted); font-size: 9px; }
+.cad-operation-row input { width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 3px; padding: 5px 6px; color: var(--text); background: var(--panel-soft); font-size: 10px; }
+.cad-operation-notice { margin: 0; color: var(--accent); font-size: 10px; line-height: 1.45; }
 .danger-button { color: var(--danger); border-color: var(--danger); }
 .material-section { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); }
 .section-title { display: flex; align-items: center; justify-content: space-between; color: var(--text); font-size: 11px; font-weight: 650; }
@@ -262,6 +282,39 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
 .viewport { position: relative; flex: 1; min-height: 220px; overflow: hidden; border-bottom: 1px solid var(--border-strong); background: var(--surface-deep); }
 .theme-blueprint .viewport { background: var(--surface-canvas); }
 .cad-canvas { position: absolute; inset: 0; display: block; cursor: crosshair; outline: none; touch-action: none; }
+.cad-toolbar {
+  position: absolute;
+  z-index: var(--z-raised);
+  top: 52px;
+  right: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--surface-panel);
+  scrollbar-width: thin;
+}
+.cad-toolbar-group { display: flex; flex: 0 0 auto; gap: 3px; padding-right: 5px; border-right: 1px solid var(--border); }
+.cad-toolbar-group:last-child { padding-right: 0; border-right: 0; }
+.cad-tool-button {
+  min-height: 28px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 4px 7px;
+  color: var(--text-muted);
+  background: transparent;
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cad-tool-button:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text-primary); background: var(--surface-soft); }
+.cad-tool-button.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.cad-tool-button.danger { color: var(--danger); }
+.cad-tool-button:disabled { opacity: .4; cursor: not-allowed; }
 .viewport-toolbar { position: absolute; z-index: var(--z-raised); top: 10px; left: 12px; right: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
 .viewport-toolbar > * { pointer-events: auto; }
 .mode-switch { display: flex; overflow: hidden; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--surface-panel); }
@@ -285,7 +338,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
 .viewport-empty span { font-size: 11px; line-height: 1.6; }
 .viewport-hint { position: absolute; right: 12px; bottom: 9px; color: var(--text-faint); font-size: 9px; pointer-events: none; }
 .theme-blueprint .viewport-hint { color: var(--text-faint); }
-.view-cube { position: absolute; top: 58px; right: 13px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; color: var(--text-muted); font-size: 9px; }
+.view-cube { position: absolute; top: 108px; right: 13px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; color: var(--text-muted); font-size: 9px; }
 .view-cube > span { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font-weight: 800; }
 .view-cube > div { display: flex; gap: 2px; }
 .view-cube button { border: 1px solid var(--border-strong); padding: 3px 4px; color: var(--text-muted); background: var(--surface-panel); font-size: 8px; }

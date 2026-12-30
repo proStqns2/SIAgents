@@ -33,6 +33,19 @@ test('shell vierge, CLI réelle et canari sans erreur console', async ({ page })
   expect(Math.abs(signatureLayout.imageWidth - signatureLayout.heroWidth)).toBeLessThan(1);
   expect(Math.abs(signatureLayout.imageHeight - signatureLayout.heroHeight)).toBeLessThan(1);
   expect(signatureLayout.borderWidth).toBe('0px');
+  const filmLayout = await page.locator('.hub-film-frame').evaluate((frame) => {
+    const rect = frame.getBoundingClientRect();
+    const video = frame.querySelector('video');
+    return {
+      ratio: rect.height / rect.width,
+      nativeControls: video?.controls ?? null,
+      actionButtons: [...frame.parentElement?.querySelectorAll('.hub-film-actions button') ?? []].map((button) => button.textContent?.trim()),
+    };
+  });
+  expect(filmLayout.ratio).toBeCloseTo(44 / 37, 2);
+  expect(filmLayout.nativeControls).toBe(false);
+  expect(filmLayout.actionButtons).toHaveLength(2);
+  expect(filmLayout.actionButtons.join(' ')).not.toContain('Rejouer');
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/assets/theme/brand-signature.webp');
   await page.goto('/studio/cad-2d');
   await expect(page.locator('.app-shell')).toBeVisible();
@@ -51,6 +64,13 @@ test('shell vierge, CLI réelle et canari sans erreur console', async ({ page })
   await page.getByRole('button', { name: 'Exécuter', exact: true }).click();
   await expect(page.locator('.console-entry.ok')).toContainText('LINE');
   await expect(page.locator('.status-message')).toContainText('1 entité(s)');
+  await page.getByRole('button', { name: 'Cercle', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Cercle', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Properties', exact: true }).click();
+  await expect(page.locator('.property-editor')).toBeVisible();
+  await page.getByLabel('Début X', { exact: true }).fill('1');
+  await page.getByRole('button', { name: 'Appliquer les modifications' }).click();
+  await expect(page.locator('.property-card')).toContainText('Début (1.00');
 
   await page.getByLabel('Type a command').fill('INSERT BLOC_ABSENT');
   await page.getByRole('button', { name: 'Exécuter', exact: true }).click();

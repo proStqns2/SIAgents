@@ -7,6 +7,12 @@ const JsonObjectSchema = z.record(z.string(), JsonScalarSchema);
 
 export const BlueprintDomainSchema = z.enum(['cad3d', 'mechanical', 'electronics', 'multi']);
 export type BlueprintDomain = z.infer<typeof BlueprintDomainSchema>;
+export const AiProviderSchema = z.enum(['arena', 'huggingface']);
+export type AiProvider = z.infer<typeof AiProviderSchema>;
+export const EngineeringChatMessageSchema = z.object({
+  role: z.enum(['user', 'assistant']),
+  content: z.string().trim().min(1).max(20_000),
+}).strict();
 
 export const BlueprintParameterSchema = z.object({
   name: z.string().regex(/^[a-z][a-z0-9_]{0,31}$/),
@@ -285,6 +291,8 @@ export const EngineeringBlueprintSchema = z.object({
 export const EngineeringRequestSchema = z.object({
   prompt: z.string().trim().min(1).max(20_000),
   domain: BlueprintDomainSchema,
+  provider: AiProviderSchema.optional(),
+  history: z.array(EngineeringChatMessageSchema).max(40).optional(),
   imageBase64: z.string().min(1).max(2_000_000)
     .regex(/^[A-Za-z0-9+/]+={0,2}$/, 'Base64 pur attendu')
     .optional(),
@@ -333,6 +341,7 @@ export const HuggingFaceHealthSchema = z.object({
   error: z.string().min(1).optional(),
 }).strict();
 
+export type EngineeringChatMessage = z.infer<typeof EngineeringChatMessageSchema>;
 export type EngineeringBlueprint = z.infer<typeof EngineeringBlueprintSchema>;
 export type CadBlueprint = z.infer<typeof CadBlueprintSchema>;
 export type MechanicalBlueprint = z.infer<typeof MechanicalBlueprintSchema>;

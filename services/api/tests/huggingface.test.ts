@@ -49,6 +49,29 @@ describe('adaptateur Hugging Face serveur', () => {
     expect(JSON.stringify(result)).not.toContain('hf-test-only-token');
   });
 
+  it('transmet le fournisseur explicite et l’historique du chat sans secret', async () => {
+    const fetchMock = vi.fn(async () => response(JSON.stringify(blueprint)));
+    const result = await generateEngineering({
+      prompt: 'Ajoute un chanfrein',
+      domain: 'cad3d',
+      provider: 'huggingface',
+      history: [
+        { role: 'user', content: 'Crée un support' },
+        { role: 'assistant', content: 'Proposition en attente' },
+      ],
+    }, {
+      env: { ...env, NEXUS_AI_DEFAULT_PROVIDER: 'arena', ARENA_API_KEY: 'arena-test-key' },
+      fetchImpl: fetchMock as typeof fetch,
+    });
+    expect(result.blueprint.title).toBe('Fixture Hugging Face');
+    const [, init] = fetchMock.mock.calls[0] ?? [];
+    expect(init?.headers).toMatchObject({ Authorization: 'Bearer hf-test-only-token' });
+    const body = JSON.parse(String(init?.body)) as { messages: Array<{ content: unknown }> };
+    expect(JSON.stringify(body.messages)).toContain('Crée un support');
+    expect(JSON.stringify(body.messages)).toContain('Proposition en attente');
+    expect(JSON.stringify(result)).not.toContain('arena-test-key');
+  });
+
   it('refuse une configuration HF incomplète sans appel réseau', async () => {
     const fetchMock = vi.fn();
     await expect(generateEngineering(

@@ -17,7 +17,7 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem);
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 23rem);
   gap: clamp(2rem, 5vw, 5.5rem);
   align-items: center;
   min-height: calc(100dvh - 4.25rem);
@@ -53,23 +53,21 @@
 .hub-hero-visual .hub-film { position: relative; z-index: 1; }
 
 /* Le film reste un objet éditorial compact, jamais un fond pleine largeur. */
-.hub-film { width: 100%; max-width: 19rem; margin-left: auto; }
+.hub-film { width: 100%; max-width: 23rem; margin-left: auto; }
 .hub-film-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: 0 0 .65rem; color: var(--text-muted); font: 500 .56rem var(--font-mono); letter-spacing: .08em; }
 .hub-film-heading > span:first-child { display: inline-flex; align-items: center; gap: .4rem; color: var(--accent); }
 .hub-film-heading i { width: .35rem; height: .35rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-.hub-film-frame { position: relative; width: 100%; aspect-ratio: 486 / 539; max-height: 30rem; overflow: hidden; border: 1px solid var(--border-strong); border-radius: .65rem; background: #050604; box-shadow: var(--shadow), 0 0 70px rgb(114 185 245 / 8%); }
+.hub-film-frame { position: relative; width: 100%; aspect-ratio: 37 / 44; max-height: 30rem; overflow: hidden; border: 1px solid var(--border-strong); border-radius: .65rem; background: #050604; box-shadow: var(--shadow), 0 0 70px rgb(114 185 245 / 8%); }
 .hub-film-frame .hub-film-video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; background: #050604; }
 .hub-film-topline { position: absolute; z-index: 2; top: .75rem; right: .75rem; left: .75rem; display: flex; justify-content: space-between; gap: .5rem; color: rgb(255 255 255 / 72%); font: 500 .54rem var(--font-mono); letter-spacing: .08em; pointer-events: none; text-shadow: 0 1px 8px #000; }
-.hub-film-play { position: absolute; z-index: 3; top: 50%; left: 50%; display: inline-flex; align-items: center; gap: .55rem; transform: translate(-50%, -50%); border: 1px solid rgb(255 255 255 / 55%); border-radius: 999px; padding: .7rem 1rem; color: #fff; background: rgb(5 6 4 / 68%); backdrop-filter: blur(10px); font-size: .72rem; font-weight: 650; white-space: nowrap; transition: background 160ms ease, transform 160ms ease; }
-.hub-film-play:hover { background: var(--accent); color: var(--accent-contrast); transform: translate(-50%, -50%) scale(1.03); }
-.hub-film-end-logo { position: absolute; z-index: 4; inset: 0 0 3.25rem; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: .75rem; padding: 1rem; background: rgb(3 4 3 / 62%); backdrop-filter: blur(3px); pointer-events: none; text-align: center; }
+.hub-film-end-logo { position: absolute; z-index: 4; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: .75rem; padding: 1rem; background: rgb(3 4 3 / 62%); backdrop-filter: blur(3px); pointer-events: none; text-align: center; }
 .hub-film-end-logo img { display: block; width: 88%; max-height: 5rem; object-fit: contain; mix-blend-mode: screen; filter: grayscale(1) contrast(1.2); }
 .hub-film-end-logo span { color: #e3ffb0; font: 600 .55rem var(--font-mono); letter-spacing: .1em; }
 .hub-film-toolbar { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; padding: .8rem .15rem 0; }
 .hub-film-toolbar > div:first-child { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
 .hub-film-toolbar strong { color: var(--text-primary); font-size: .78rem; font-weight: 600; }
 .hub-film-toolbar span { color: var(--text-muted); font: 500 .58rem var(--font-mono); line-height: 1.5; }
-.hub-film-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; }
+.hub-film-actions { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: .35rem; }
 .hub-film-actions button { display: inline-flex; align-items: center; gap: .35rem; min-height: 2rem; border: 1px solid var(--border-strong); border-radius: .35rem; padding: .35rem .5rem; color: var(--text-secondary); background: var(--surface-panel); font-size: .62rem; white-space: nowrap; }
 .hub-film-actions button:hover { border-color: var(--accent); color: var(--accent); }
 .hub-film-error { margin: .65rem 0 0; color: var(--danger); font-size: .72rem; line-height: 1.5; }
@@ -130,7 +128,7 @@
 .hub-action:focus-visible, .hub-domain-link:focus-visible, .workspace-card:focus-visible, .text-link:focus-visible, .hub-ai-link:focus-visible, .hub-film button:focus-visible, .hub-film video:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 @media (max-width: 1280px) {
-  .hub-hero { gap: 2.5rem; grid-template-columns: minmax(0, 1fr) minmax(14rem, 17rem); }
+  .hub-hero { gap: 2.5rem; grid-template-columns: minmax(0, 1fr) minmax(14rem, 21rem); }
   .hub-hero h1 { font-size: clamp(2.8rem, 5.4vw, 5rem); }
   .workspace-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hub-lower-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -149,7 +147,7 @@
   .hub-hero { grid-template-columns: minmax(0, 1fr); min-height: calc(100dvh - 7rem); padding-top: 2rem; }
   .hub-hero-copy { max-width: 42rem; }
   .hub-hero-visual { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .hub-film { max-width: 19rem; margin: 0 auto; }
+  .hub-film { max-width: 23rem; margin: 0 auto; }
   .workspace-grid { grid-template-columns: 1fr; }
   .workspace-card { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
   .workspace-card-image { height: 100%; aspect-ratio: auto; border-right: 1px solid var(--border); border-bottom: 0; }
@@ -180,15 +178,11 @@
   .hub-domain-links { grid-template-columns: 1fr; }
   .hub-film-toolbar { flex-direction: column; }
   .hub-film-actions { justify-content: flex-start; }
-  .hub-film-play span { display: none; }
-  .hub-film-play { padding: .8rem; }
   .hub-film-heading { font-size: .5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .workspace-card, .workspace-card-image img, .hub-action, .hub-domain-link { transition: none; }
   .workspace-card:hover, .hub-action:hover { transform: none; }
   .workspace-card:hover .workspace-card-image img { transform: none; }
-  .hub-film-play { transition: none; }
-  .hub-film-play:hover { transform: translate(-50%, -50%); }
   .hub-film-heading i { box-shadow: none; }
 }

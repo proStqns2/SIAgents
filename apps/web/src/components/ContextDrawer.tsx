@@ -6,6 +6,8 @@ import { useUiStore, type DrawerMode } from '../store/ui-store';
 import { createText } from '../lib/entity-factory';
 import { downloadDocument, readDocumentFile } from '../lib/persistence';
 import { executeCommand } from '../lib/command-handler';
+import { EntityPropertyEditor } from './EntityPropertyEditor';
+import { CadOperationsPanel } from './CadOperationsPanel';
 
 const TITLES: Record<DrawerMode, string> = {
   properties: 'Properties',
@@ -211,15 +213,18 @@ export function ContextDrawer() {
             {selected.length === 0 ? (
               <div className="empty-panel">Sélectionnez une entité dans le viewport pour inspecter et transformer sa géométrie.</div>
             ) : (
-              <div className="property-list">
-                {selected.map((entity) => (
-                  <div className="property-card" key={entity.id}>
-                    <span className="eyebrow">{entity.kind.toUpperCase()}</span>
-                    <code>{entity.id}</code>
-                    <p>{geometrySummary(entity)}</p>
-                    <p>Calque : {document.layers.find((layer) => layer.id === entity.layerId)?.code ?? 'inconnu'}</p>
-                  </div>
-                ))}
+              <>
+                {selected.length === 1 && <EntityPropertyEditor entity={selected[0]!} />}
+                <div className="property-list">
+                  {selected.map((entity) => (
+                    <div className="property-card" key={entity.id}>
+                      <span className="eyebrow">{entity.kind.toUpperCase()}</span>
+                      <code>{entity.id}</code>
+                      <p>{geometrySummary(entity)}</p>
+                      <p>Calque : {document.layers.find((layer) => layer.id === entity.layerId)?.code ?? 'inconnu'}</p>
+                    </div>
+                  ))}
+                </div>
                 <div className="transform-controls" aria-label="Transformations de la sélection">
                   <label>Décalage<input type="number" step="1" value={offset} onChange={(event) => setOffset(event.target.value)} /></label>
                   <button type="button" className="small-button" onClick={() => copySelected(numberValue(offset, 10), 0)}>Copier +X</button>
@@ -232,7 +237,8 @@ export function ContextDrawer() {
                   <button type="button" className="small-button" onClick={() => mirrorSelected('y')}>Miroir Y</button>
                   <button type="button" className="small-button danger-button" onClick={deleteSelected}>Effacer la sélection</button>
                 </div>
-              </div>
+                <CadOperationsPanel />
+              </>
             )}
             <div className="material-section">
               <div className="section-title"><span>Matériau du blueprint CAD 3D</span></div>

@@ -2,6 +2,7 @@ import { produce } from 'immer';
 import { create } from 'zustand';
 import {
   CadDocumentSchema,
+  EntitySchema,
   LayerPatchSchema,
   LayerSchema,
   createDefaultDocument,
@@ -21,6 +22,14 @@ import {
   scaleEntity,
   translateClone,
 } from '../lib/entity-transforms';
+import {
+  chamferEntities,
+  extendEntities,
+  filletEntities,
+  offsetEntities,
+  trimEntities,
+  type CadOperationResult,
+} from '../lib/cad-operations';
 
 export type ToolName =
   | 'select'
@@ -48,12 +57,18 @@ interface DocumentState {
   select: (ids: string[]) => void;
   commit: (label: string, recipe: (document: CadDocument) => void) => boolean;
   addEntity: (entity: Entity) => boolean;
+  updateEntity: (id: string, patch: Partial<Entity>) => boolean;
   deleteSelected: () => boolean;
   moveSelected: (dx: number, dy: number) => boolean;
   copySelected: (dx: number, dy: number) => boolean;
   rotateSelected: (angle: number, center?: Vec2) => boolean;
   scaleSelected: (factor: number, center?: Vec2) => boolean;
   mirrorSelected: (axis: 'x' | 'y') => boolean;
+  offsetSelected: (distance: number) => boolean;
+  trimSelected: (keep?: Vec2) => boolean;
+  extendSelected: () => boolean;
+  filletSelected: (radius: number) => boolean;
+  chamferSelected: (distance: number) => boolean;
   createBlockFromSelection: (name: string) => boolean;
   insertBlock: (blockId: string, position?: Vec2) => boolean;
   importAssembly: (source: CadDocument, offset?: Vec2) => boolean;
@@ -80,7 +95,34 @@ function validationMessage(error: { issues: Array<{ path: PropertyKey[]; message
  * empilé pour Undo/Redo. Les erreurs de validation sont exposées, jamais
  * avalées.
  */
-export const useDocumentStore = create<DocumentState>((set, get) => ({
+export const useDocumentStore = create<DocumentState>((set, get) => {
+  const applyOperation = (label: string, operation: (selected: Entity[]) => CadOperationResult): boolean => {
+    const state = get();
+    const selected = state.document.entities.filter((entity) => state.selectedEntityIds.includes(entity.id));
+    const locked = selected.find((entity) => state.document.layers.find((layer) => layer.id === entity.layerId)?.locked);
+    if (locked) {
+      const layer = state.document.layers.find((item) => item.id === locked.layerId);
+      set({ lastError: `Calque ${layer?.code ?? 'inconnu'} verrouillé` });
+      return false;
+    }
+    try {
+      const outcome = operation(selected);
+      const ok = get().commit(label, (document) => {
+        for (const entity of outcome.entities) {
+          const index = document.entities.findIndex((item) => item.id === entity.id);
+          if (index >= 0) document.entities[index] = entity;
+          else document.entities.push(entity);
+        }
+      });
+      if (ok) set({ selectedEntityIds: outcome.affectedIds });
+      return ok;
+    } catch (error) {
+      set({ lastError: error instanceof Error ? error.message : 'Opération géométrique refusée' });
+      return false;
+    }
+  };
+
+  return {
   document: initialDocument,
   past: [],
   future: [],
@@ -126,10 +168,49 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     if (ok) set({ selectedEntityIds: [entity.id] });
     return ok;
   },
+  updateEntity: (id, patch) => {
+    const state = get();
+    const entity = state.document.entities.find((item) => item.id === id);
+    if (!entity) {
+      set({ lastError: 'Entité introuvable' });
+      return false;
+    }
+    const sourceLayer = state.document.layers.find((item) => item.id === entity.layerId);
+    if (sourceLayer?.locked) {
+      set({ lastError: `Calque ${sourceLayer.code} verrouillé` });
+      return false;
+    }
+    const candidate = { ...entity, ...patch, id: entity.id, kind: entity.kind } as Entity;
+    const targetLayer = state.document.layers.find((item) => item.id === candidate.layerId);
+    if (!targetLayer) {
+      set({ lastError: 'Calque de destination introuvable' });
+      return false;
+    }
+    if (targetLayer.locked) {
+      set({ lastError: `Calque ${targetLayer.code} verrouillé` });
+      return false;
+    }
+    const parsed = EntitySchema.safeParse(candidate);
+    if (!parsed.success) {
+      set({ lastError: `Modification refusée : ${validationMessage(parsed.error)}` });
+      return false;
+    }
+    return get().commit('Modification d’entité', (document) => {
+      document.entities = document.entities.map((item) => item.id === id ? parsed.data : item);
+    });
+  },
   deleteSelected: () => {
-    const ids = new Set(get().selectedEntityIds);
+    const state = get();
+    const ids = new Set(state.selectedEntityIds);
     if (ids.size === 0) {
       set({ lastError: 'Sélectionnez au moins une entité à effacer' });
+      return false;
+    }
+    const selected = state.document.entities.filter((entity) => ids.has(entity.id));
+    const locked = selected.find((entity) => state.document.layers.find((layer) => layer.id === entity.layerId)?.locked);
+    if (locked) {
+      const layer = state.document.layers.find((item) => item.id === locked.layerId);
+      set({ lastError: `Calque ${layer?.code ?? 'inconnu'} verrouillé` });
       return false;
     }
     const ok = get().commit('Effacement', (document) => {
@@ -139,8 +220,16 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     return ok;
   },
   moveSelected: (dx, dy) => {
-    const ids = new Set(get().selectedEntityIds);
+    const state = get();
+    const ids = new Set(state.selectedEntityIds);
     if (ids.size === 0 || (dx === 0 && dy === 0)) return false;
+    const selected = state.document.entities.filter((entity) => ids.has(entity.id));
+    const locked = selected.find((entity) => state.document.layers.find((layer) => layer.id === entity.layerId)?.locked);
+    if (locked) {
+      const layer = state.document.layers.find((item) => item.id === locked.layerId);
+      set({ lastError: `Calque ${layer?.code ?? 'inconnu'} verrouillé` });
+      return false;
+    }
     return get().commit('Déplacement', (document) => {
       document.entities = document.entities.map((entity) =>
         ids.has(entity.id) ? translateEntity(entity, { x: dx, y: dy }) : entity,
@@ -216,6 +305,11 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       document.entities = document.entities.map((entity) => ids.has(entity.id) ? mirrorEntity(entity, axis, pivot) : entity);
     });
   },
+  offsetSelected: (distance) => applyOperation('Offset', (selected) => offsetEntities(selected, distance)),
+  trimSelected: (keep) => applyOperation('Trim', (selected) => trimEntities(selected, keep)),
+  extendSelected: () => applyOperation('Extend', extendEntities),
+  filletSelected: (radius) => applyOperation('Fillet', (selected) => filletEntities(selected, radius)),
+  chamferSelected: (distance) => applyOperation('Chamfer', (selected) => chamferEntities(selected, distance)),
   createBlockFromSelection: (name) => {
     const state = get();
     const ids = [...state.selectedEntityIds];
@@ -396,4 +490,5 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     });
   },
   clearError: () => set({ lastError: null }),
-}));
+  };
+});

@@ -1,0 +1,69 @@
+/* Styles scoped to the engineering viewport; the 2D CAD toolbar uses a different class. */
+.cad-viewport {
+  --bg-secondary: var(--surface-input);
+  --border-color: var(--border);
+  margin: 0 0 20px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+}
+.cad-viewport .cad3d-toolbar {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  overflow: visible;
+  padding: 10px;
+  border: 0;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 0;
+  background: transparent;
+}
+.cad-viewport .cad3d-toolbar .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-primary);
+  background: var(--surface-soft);
+  font-size: .75rem;
+}
+.cad-viewport .cad3d-toolbar .button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.cad-viewport .cad3d-toolbar .button:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+.cad-viewport .cad-canvas {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  height: 360px;
+  min-height: 240px;
+  cursor: default;
+  outline: none;
+  touch-action: auto;
+}
+.cad-viewport .cad-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cad-viewport .cad-status {
+  margin: 0;
+  padding: 9px 12px;
+  color: var(--text-muted);
+  font-size: .8rem;
+}
+.cad-viewport .cad-status.inline-error {
+  color: var(--danger);
+}

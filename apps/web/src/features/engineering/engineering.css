@@ -5,6 +5,14 @@
 .atelier-grid { display: grid; grid-template-columns: minmax(220px, 0.75fr) minmax(420px, 2fr) minmax(210px, 0.7fr); gap: 20px; align-items: start; }
 .atelier-grid .panel { min-width: 0; padding: 20px; background: var(--panel); border: 1px solid var(--border-color); border-radius: 12px; }
 .engineering-generate { width: 100%; margin-top: 12px; }
+.atelier-grid select { width: 100%; }
+.atelier-chat { max-height: 220px; overflow: auto; margin-top: 14px; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-secondary); }
+.atelier-chat p { margin: 0 0 9px; font-size: .78rem; line-height: 1.5; overflow-wrap: anywhere; }
+.atelier-chat p:last-child { margin-bottom: 0; }
+.atelier-chat .chat-user { color: var(--text-primary); }
+.atelier-chat .chat-assistant { color: var(--accent); }
+.chat-actions { display: flex; justify-content: flex-end; }
+.chat-actions .button { margin-top: 7px; padding: 5px 8px; font-size: .72rem; }
 .atelier-grid textarea, .atelier-grid select, .atelier-grid input { color: var(--text-primary); background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 7px; padding: 9px; }
 .atelier-grid .button, .hitl-panel .button { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-color); border-radius: 7px; padding: 9px 13px; color: var(--text-primary); background: var(--panel-soft); text-decoration: none; }
 .atelier-grid .button-primary, .hitl-panel .button-primary { background: var(--primary-color); color: var(--accent-contrast); border-color: var(--primary-color); }
@@ -31,12 +39,9 @@
 .table-scroll { overflow-x: auto; }
 .table-scroll table { min-width: 560px; font-size: .82rem; }
 .table-scroll td { vertical-align: top; max-width: 230px; }
-.cad-viewport { margin: 0 0 20px; border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: var(--bg-secondary); }
-.cad-toolbar { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px; border-bottom: 1px solid var(--border-color); }
-.cad-toolbar .button { margin: 0; padding: 6px 9px; font-size: .75rem; }
-.cad-viewport .cad-canvas { position: relative; inset: auto; width: 100%; height: 360px; min-height: 240px; cursor: default; touch-action: auto; }
-.cad-canvas canvas { display: block; width: 100%; height: 100%; }
-.cad-status { margin: 0; padding: 9px 12px; color: var(--text-muted); font-size: .8rem; }
+.hitl-preview-note { margin: 12px 0; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-muted); background: var(--surface-input); }
+.hitl-preview-note strong { display: block; margin-bottom: 5px; color: var(--text-primary); }
+.hitl-preview-note p { margin: 0; font-size: .78rem; line-height: 1.55; }
 .atelier-link { color: var(--accent); text-decoration: none; font-size: .8rem; white-space: nowrap; }
 .analysis-panel { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-color); }
 .analysis-panel label { display: block; margin: 12px 0 5px; font-size: .82rem; font-weight: 600; }

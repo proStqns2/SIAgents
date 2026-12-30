@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PixelStreaming as PixelStreamingClient } from '@epicgames-ps/lib-pixelstreamingfrontend-ue5.8';
 import { Play, X } from '@nexus-cad/icons';
-import { UNREAL_SIGNALING_URL, browserSignalingUrl } from './catalog';
+import { browserSignalingUrl } from './catalog';
+import { saveEngineRuntime } from './engine-runtime';
+import { useEngineRuntimeUrl } from './use-engine-runtime';
 
 type StreamStatus = 'Déconnecté' | 'Connexion' | 'Connecté';
 
 export function PixelStream({ onLog }: { onLog?: (message: string, kind?: 'info' | 'error' | 'success') => void }) {
-  const [url, setUrl] = useState(UNREAL_SIGNALING_URL);
+  const configuredUrl = useEngineRuntimeUrl('unreal');
+  const [url, setUrl] = useState(() => configuredUrl ?? '');
   const [status, setStatus] = useState<StreamStatus>('Déconnecté');
   const [error, setError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -17,6 +20,10 @@ export function PixelStream({ onLog }: { onLog?: (message: string, kind?: 'info'
   logRef.current = onLog;
 
   const log = (message: string, kind: 'info' | 'error' | 'success' = 'info') => logRef.current?.(message, kind);
+
+  useEffect(() => {
+    if (configuredUrl) setUrl(configuredUrl);
+  }, [configuredUrl]);
 
   useEffect(() => () => {
     connectionRef.current += 1;
@@ -30,6 +37,11 @@ export function PixelStream({ onLog }: { onLog?: (message: string, kind?: 'info'
     const safeUrl = browserSignalingUrl(url);
     if (!safeUrl) {
       setError('URL de signalisation invalide. Utilisez une URL wss:// publique ou passez par un proxy WebSocket.');
+      return;
+    }
+    const persistence = saveEngineRuntime('unreal', safeUrl);
+    if (!persistence.ok) {
+      setError(persistence.error);
       return;
     }
     const connectionId = ++connectionRef.current;
@@ -110,7 +122,7 @@ export function PixelStream({ onLog }: { onLog?: (message: string, kind?: 'info'
       <div className="pixel-stream-video" ref={containerRef} data-testid="unreal-webrtc-viewport" />
       {status !== 'Connecté' && <div className="pixel-stream-overlay"><span className={`stream-status-dot stream-status-${status === 'Connexion' ? 'connecting' : 'disconnected'}`} /><strong>{status}</strong><p>{status === 'Connexion' ? 'Négociation WebRTC en cours…' : 'Aucun flux Unreal affiché.'}</p></div>}
       <div className="pixel-stream-controls"><label htmlFor="unreal-signaling-url">Signalling URL</label><input id="unreal-signaling-url" type="text" value={url} onChange={(event) => setUrl(event.target.value)} placeholder="wss://signaling.example.com" disabled={status === 'Connexion'} /><button type="button" className="engine-button engine-button-primary" onClick={() => void connect()} disabled={status === 'Connexion'}><Play size={13} />{status === 'Connexion' ? 'Connexion…' : 'Connecter'}</button><button type="button" className="engine-button engine-button-ghost" onClick={disconnect} disabled={status === 'Déconnecté'}><X size={13} />Déconnecter</button></div>
-      <div className="pixel-stream-status" role="status"><span>Statut WebRTC</span><strong className={status === 'Connecté' ? 'stream-connected' : status === 'Connexion' ? 'stream-connecting' : ''}>{status}</strong><span>{UNREAL_SIGNALING_URL ? 'URL fournie par NEXT_PUBLIC_UNREAL_SIGNALING_URL' : 'NEXT_PUBLIC_UNREAL_SIGNALING_URL non renseigné'}</span></div>
+      <div className="pixel-stream-status" role="status"><span>Statut WebRTC</span><strong className={status === 'Connecté' ? 'stream-connected' : status === 'Connexion' ? 'stream-connecting' : ''}>{status}</strong><span>{url ? 'URL de signalisation renseignée · connexion à demander' : 'NEXT_PUBLIC_UNREAL_SIGNALING_URL non renseigné'}</span></div>
       {error && <p className="pixel-stream-error" role="alert">{error}</p>}
     </div>
   );

@@ -57,6 +57,8 @@
 .settings-account-row span:not(.account-avatar) { margin-top: .25rem; color: var(--success); font-size: .68rem; }
 .settings-account-row > svg { color: var(--success); }
 .settings-card > .account-primary, .settings-card > .account-secondary, .settings-card > .account-danger { margin-top: .75rem; }
+.settings-provider-label { display: block; margin: 1rem 0 .4rem; color: var(--text-secondary); font-size: .78rem; font-weight: 600; }
+.settings-provider-select { width: 100%; padding: .65rem; border: 1px solid var(--border); border-radius: .4rem; color: var(--text-primary); background: var(--surface-input); }
 .settings-ai-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .9rem; }
 .settings-ai-actions .account-secondary { margin-top: 0; }
 .settings-detail { display: grid; grid-template-columns: 1fr auto; gap: .45rem; margin: 1rem 0; padding-top: .8rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: .72rem; }
