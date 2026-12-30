@@ -19,8 +19,8 @@ export type GenerateEngineeringOptions = ArenaRuntimeOptions;
 
 type EngineeringProvider = 'arena' | 'huggingface';
 
-function getProvider(env: NodeJS.ProcessEnv): EngineeringProvider {
-  const value = env.NEXUS_AI_DEFAULT_PROVIDER?.trim().toLowerCase() || 'arena';
+function getProvider(env: NodeJS.ProcessEnv, requested?: EngineeringRequest['provider']): EngineeringProvider {
+  const value = requested ?? (env.NEXUS_AI_DEFAULT_PROVIDER?.trim().toLowerCase() || 'arena');
   if (value === 'arena' || value === 'huggingface') return value;
   throw new AiHttpError(500, 'AI_PROVIDER_INVALID', 'NEXUS_AI_DEFAULT_PROVIDER doit valoir arena ou huggingface.');
 }
@@ -47,7 +47,7 @@ export async function generateEngineering(
 ): Promise<EngineeringGenerationResult> {
   const request = parseRequest(input);
   const env = options.env ?? process.env;
-  const provider = getProvider(env);
+  const provider = getProvider(env, request.provider);
   const arenaConfig = provider === 'arena' ? getArenaConfig(env) : null;
   const huggingFaceConfig = provider === 'huggingface' ? getHuggingFaceConfig(env) : null;
   const now = options.now ?? Date.now;

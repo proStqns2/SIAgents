@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { CadBlueprintSchema, type CadBlueprint } from '@nexus-cad/unified-kernel';
+import { CadBlueprintSchema, type CadBlueprint, type EngineeringBlueprint } from '@nexus-cad/unified-kernel';
 import { CadWorkerClient } from '@nexus-cad/cad-kernel/client';
 import type { CadBuildResult } from '@nexus-cad/cad-kernel';
 import { Download, Play, Save, Settings2, Upload } from '@nexus-cad/icons';
@@ -10,9 +10,7 @@ import { useDocumentStore } from '../../store/document-store';
 import {
   BLENDER_DOCKER_COMMAND,
   BLENDER_SOURCE_BUILD_COMMAND,
-  BLENDER_STREAM_URL,
   BLENDER_CLONE_COMMAND,
-  browserWebUrl,
   engineById,
 } from './catalog';
 import { CommandBlock, EnginePageHeader, EngineStatus, EngineSourceMeta } from './EngineChrome';
@@ -20,6 +18,8 @@ import { EngineReferenceGuide, EngineWorkspaceTabs } from './EngineWorkflow';
 import type { EngineWorkspaceView } from './engine-workflow';
 import { BlenderViewport, type BlenderMode, type BlenderTool, type BlenderTransform } from './BlenderViewport';
 import { ProjectWorkspace } from './ProjectWorkspace';
+import { EngineHeaderTools } from './EngineHeaderTools';
+import { useEngineRuntimeUrl } from './use-engine-runtime';
 import type { EngineProject, ProjectExecutionResult } from './project-model';
 
 const engine = engineById('blender');
@@ -109,7 +109,7 @@ export function Blender() {
   const workerRef = useRef<CadWorkerClient | null>(null);
   const meshRef = useRef<Mesh | null>(null);
   const logSequence = useRef(0);
-  const safeStreamUrl = browserWebUrl(BLENDER_STREAM_URL);
+  const safeStreamUrl = useEngineRuntimeUrl('blender');
 
   const log = useCallback((text: string, kind: LogEntry['kind'] = 'info') => {
     logSequence.current += 1;
@@ -243,6 +243,20 @@ export function Blender() {
     log('Blueprint actif rechargé dans Source.', 'info');
   };
 
+  const loadHfBlueprint = (blueprint: EngineeringBlueprint) => {
+    const cad = blueprint.cad3d;
+    if (!cad) return;
+    setSource(cad.sourceCode);
+    setMaterial(cad.material);
+    setParameterValues(Object.fromEntries(cad.parameters.map((parameter) => [parameter.name, parameter.default])));
+    setWorkspaceTab('source-docker');
+    setSourceTab('source');
+    setBuildStatus('empty');
+    setResult(null);
+    setBuiltBlueprint(null);
+    log(`Blueprint HF « ${blueprint.title} » rechargé dans Source. Compilez-le ici pour un second export Blender, ou utilisez les exports de la modale validée.`, 'success');
+  };
+
   const exportMesh = async (format: 'obj' | 'stl' | 'glb') => {
     const mesh = meshRef.current;
     if (!mesh) {
@@ -298,6 +312,7 @@ export function Blender() {
     <PlatformShell active="engines" className="engines-shell blender-shell">
       <main className="engines-page engine-workspace-page">
         <EnginePageHeader engine={engine}>
+          <EngineHeaderTools engine={engine} onHfValidated={loadHfBlueprint} />
           <EngineStatus tone={statusTone}>{statusLabel}</EngineStatus>
         </EnginePageHeader>
         <EngineSourceMeta engine={engine} />
@@ -335,7 +350,7 @@ export function Blender() {
             {propertiesTab === 'transform' && <div className="engine-properties-content"><VectorFields label="Position" value={transform.position} onChange={(position) => setTransform((current) => ({ ...current, position }))} /><VectorFields label="Rotation (rad)" value={transform.rotation} onChange={(rotation) => setTransform((current) => ({ ...current, rotation }))} step={0.01} /><VectorFields label="Scale" value={transform.scale} onChange={(scale) => setTransform((current) => ({ ...current, scale }))} /></div>}
             {propertiesTab === 'modifiers' && <div className="engine-properties-content"><p className="engine-muted">Aucun modificateur natif Blender n’est simulé. La géométrie provient du source JSCAD compilé.</p><button type="button" className="engine-button engine-button-secondary" onClick={() => { setWorkspaceTab('source-docker'); setSourceTab('source'); }}>Ouvrir le source JSCAD</button></div>}
             {propertiesTab === 'materials' && <div className="engine-properties-content engine-material-fields"><label className="engine-field"><span>Albedo</span><input type="color" value={material.albedo} onChange={(event) => setMaterial((current) => ({ ...current, albedo: event.target.value }))} /></label><label className="engine-field"><span>Metalness · {material.metalness.toFixed(2)}</span><input type="range" min="0" max="1" step="0.01" value={material.metalness} onChange={(event) => setMaterial((current) => ({ ...current, metalness: event.target.valueAsNumber }))} /></label><label className="engine-field"><span>Roughness · {material.roughness.toFixed(2)}</span><input type="range" min="0" max="1" step="0.01" value={material.roughness} onChange={(event) => setMaterial((current) => ({ ...current, roughness: event.target.valueAsNumber }))} /></label><label className="engine-field"><span>Density</span><input type="number" value={material.density} onChange={(event) => setMaterial((current) => ({ ...current, density: event.target.valueAsNumber || 0 }))} /></label><p className="engine-help">Le matériau est appliqué au mesh courant et au prochain export GLB.</p></div>}
-            {propertiesTab === 'physics' && <div className="engine-properties-content"><p className="engine-muted">Physique native Blender non disponible dans le worker Web. Aucun rigid body ou solveur n’est simulé.</p><button type="button" className="engine-button engine-button-ghost" disabled>Rigid Body · bientôt</button></div>}
+            {propertiesTab === 'physics' && <div className="engine-properties-content"><p className="engine-muted">Physique native Blender non disponible dans le worker Web. Aucun rigid body ou solveur n’est simulé.</p></div>}
           </aside>
         </div>}
         {workspaceTab === 'atelier' || workspaceTab === 'source-docker' ? <section className="engine-console"><div className="engine-console-heading"><span>CONSOLE ATELIER</span><span>{logs.length} événements locaux</span></div><div role="log" aria-live="polite">{logs.length ? logs.map((entry) => <p key={entry.id} className={`log-${entry.kind}`}>{entry.text}</p>) : <p className="engine-muted">Aucune opération. Les messages de compilation et d’export apparaîtront ici.</p>}</div></section> : null}

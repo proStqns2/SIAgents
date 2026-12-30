@@ -13,6 +13,9 @@ import { CommandBlock, EnginePageHeader, EngineStatus, EngineSourceMeta } from '
 import { EngineReferenceGuide, EngineWorkspaceTabs } from './EngineWorkflow';
 import type { EngineWorkspaceView } from './engine-workflow';
 import { ProjectWorkspace } from './ProjectWorkspace';
+import { EngineHeaderTools } from './EngineHeaderTools';
+import { useEngineRuntimeUrl } from './use-engine-runtime';
+import { saveEngineRuntime } from './engine-runtime';
 import { validateEngineProject, type EngineProject, type ProjectExecutionResult } from './project-model';
 
 const engine = engineById('godot');
@@ -67,8 +70,9 @@ export function Godot() {
   const [script, setScript] = useState('');
   const [bottomTab, setBottomTab] = useState<'script' | 'console'>('script');
   const [consoleEntries, setConsoleEntries] = useState<ConsoleEntry[]>([]);
-  const [runtimeInput, setRuntimeInput] = useState(GODOT_WEB_URL);
-  const [runtimeUrl, setRuntimeUrl] = useState<string | null>(() => browserWebUrl(GODOT_WEB_URL));
+  const configuredRuntimeUrl = useEngineRuntimeUrl('godot');
+  const [runtimeInput, setRuntimeInput] = useState(() => configuredRuntimeUrl ?? GODOT_WEB_URL);
+  const [runtimeUrl, setRuntimeUrl] = useState<string | null>(() => configuredRuntimeUrl);
   const [iframeLoaded, setIframeLoaded] = useState(false);
   const [localExportAvailable, setLocalExportAvailable] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -84,8 +88,10 @@ export function Godot() {
   }, []);
 
   useEffect(() => {
-    if (configuredEnvUrl) {
-      setRuntimeUrl(configuredEnvUrl);
+    if (configuredRuntimeUrl) {
+      setRuntimeInput(configuredRuntimeUrl);
+      setRuntimeUrl(configuredRuntimeUrl);
+      setIframeLoaded(false);
       return;
     }
     let cancelled = false;
@@ -108,7 +114,7 @@ export function Godot() {
         setError(`Manifest Godot local non lisible : ${caught instanceof Error ? caught.message : 'erreur réseau'}`);
       });
     return () => { cancelled = true; };
-  }, [configuredEnvUrl, log]);
+  }, [configuredRuntimeUrl, log]);
 
   const addNode = (type: GodotNodeType) => {
     const parent = selectedNode ?? nodes[0];
@@ -184,8 +190,13 @@ export function Godot() {
       setError('URL Godot invalide. Utilisez une URL HTTP(S) publique ou un chemin relatif servi par le proxy.');
       return;
     }
-    if (safeUrl.startsWith('/engines/godot/') && !localExportAvailable && !configuredEnvUrl) {
+    if (safeUrl.startsWith('/engines/godot/') && !localExportAvailable) {
       setError('Export local absent. Placez un export HTML5/WASM Godot 4 dans public/engines/godot puis mettez son manifest à jour.');
+      return;
+    }
+    const persistence = saveEngineRuntime('godot', safeUrl);
+    if (!persistence.ok) {
+      setError(persistence.error);
       return;
     }
     setError(null);
@@ -199,7 +210,9 @@ export function Godot() {
     const diagnostics = check.diagnostics.map((item) => `${item.severity.toUpperCase()}${item.path ? ` ${item.path}` : ''}: ${item.message}`).join('\n');
     if (!check.valid) return { kind: 'error', message: 'Le projet Godot contient des erreurs bloquantes.', output: diagnostics };
     const safeUrl = browserWebUrl(runtimeInput);
-    if (safeUrl && (!safeUrl.startsWith('/engines/godot/') || localExportAvailable || configuredEnvUrl)) {
+    if (safeUrl && (!safeUrl.startsWith('/engines/godot/') || localExportAvailable)) {
+      const persistence = saveEngineRuntime('godot', safeUrl);
+      if (!persistence.ok) return { kind: 'error', message: persistence.error, output: diagnostics };
       setRuntimeUrl(safeUrl);
       setIframeLoaded(false);
       return {
@@ -230,7 +243,7 @@ export function Godot() {
   return (
     <PlatformShell active="engines" className="engines-shell godot-shell">
       <main className="engines-page engine-workspace-page">
-        <EnginePageHeader engine={engine}><EngineStatus tone={runtimeTone}>{runtimeStatus}</EngineStatus></EnginePageHeader>
+        <EnginePageHeader engine={engine}><EngineHeaderTools engine={engine} /><EngineStatus tone={runtimeTone}>{runtimeStatus}</EngineStatus></EnginePageHeader>
         <EngineSourceMeta engine={engine} />
         <EngineWorkspaceTabs engine="godot" active={workspaceTab} onChange={setWorkspaceTab} />
         {error && <div className="engine-error-banner" role="alert"><span>{error}</span><button type="button" onClick={() => setError(null)} aria-label="Fermer l’erreur">×</button></div>}

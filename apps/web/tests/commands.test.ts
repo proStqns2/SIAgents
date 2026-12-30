@@ -87,6 +87,40 @@ describe('registre de commandes CLI', () => {
     expect(useDocumentStore.getState().document.entities).toHaveLength(1);
   });
 
+  it('exécute OFFSET sur la sélection et crée une géométrie parallèle', () => {
+    resetDocument();
+    executeCommand('L 0,0 10,0');
+    const source = useDocumentStore.getState().document.entities[0];
+    useDocumentStore.getState().select([source!.id]);
+    const outcome = executeCommand('OFFSET 2');
+    expect(outcome.status).toBe('ok');
+    const entities = useDocumentStore.getState().document.entities;
+    expect(entities).toHaveLength(2);
+    expect(entities[1]).toMatchObject({ start: { x: 0, y: 2 }, end: { x: 10, y: 2 } });
+  });
+
+  it('exécute EXTEND entre deux lignes sélectionnées', () => {
+    resetDocument();
+    executeCommand('L 0,0 10,0');
+    executeCommand('L 15,-5 15,5');
+    const [target, boundary] = useDocumentStore.getState().document.entities;
+    useDocumentStore.getState().select([target!.id, boundary!.id]);
+    const outcome = executeCommand('EXTEND');
+    expect(outcome.status).toBe('ok');
+    expect(useDocumentStore.getState().document.entities[0]).toMatchObject({ end: { x: 15, y: 0 } });
+  });
+
+  it('exécute FILLET et conserve un arc validé dans le document', () => {
+    resetDocument();
+    executeCommand('L 0,0 10,0');
+    executeCommand('L 0,0 0,10');
+    const [first, second] = useDocumentStore.getState().document.entities;
+    useDocumentStore.getState().select([first!.id, second!.id]);
+    const outcome = executeCommand('FILLET 2');
+    expect(outcome.status).toBe('ok');
+    expect(useDocumentStore.getState().document.entities.some((entity) => entity.kind === 'arc')).toBe(true);
+  });
+
   it('refuse un facteur d’échelle nul ou négatif avant de modifier la géométrie', () => {
     resetDocument();
     executeCommand('L 0,0 10,0');

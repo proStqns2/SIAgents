@@ -55,6 +55,25 @@ describe('EngineeringBlueprintSchema', () => {
 });
 
 describe('EngineeringRequestSchema', () => {
+  it('accepte le fournisseur et l’historique du chat 3D avec des limites strictes', () => {
+    const result = EngineeringRequestSchema.safeParse({
+      prompt: 'Ajoute un chanfrein',
+      domain: 'cad3d',
+      provider: 'huggingface',
+      history: [
+        { role: 'user', content: 'Crée un support' },
+        { role: 'assistant', content: 'Proposition en attente' },
+      ],
+    });
+    expect(result.success).toBe(true);
+    expect(EngineeringRequestSchema.safeParse({
+      prompt: 'Fixture', domain: 'cad3d', provider: 'unknown',
+    }).success).toBe(false);
+    expect(EngineeringRequestSchema.safeParse({
+      prompt: 'Fixture', domain: 'cad3d', history: [{ role: 'system', content: 'invalide' }],
+    }).success).toBe(false);
+  });
+
   it('refuse une image sans type MIME ou une base64 incomplete', () => {
     expect(EngineeringRequestSchema.safeParse({
       prompt: 'Fixture',

@@ -1,6 +1,7 @@
 import type { EngineeringRequest } from '@nexus-cad/unified-kernel';
 
 export const ENGINEERING_SYSTEM_PROMPT = `Tu es un moteur d’ingénierie neuro-symbolique (CAO 3D paramétrique @jscad/modeling, cinématique ISO 3952 et électronique MNA).
+À partir du texte du chat, produis un blueprint géométrique 3D paramétrique exploitable par JSCAD ; ne prétends pas avoir généré un maillage ou une image.
 Ta seule sortie autorisée est un objet JSON strict conforme au schéma EngineeringBlueprint.
 1. Aucun texte hors JSON, aucun bloc Markdown, aucun SVG/HTML brut.
 2. Ne calcule jamais m, h, Vth, Rth ou la masse : fournis uniquement la topologie, les cotes en mm/SI, les liaisons et la netlist.
@@ -25,8 +26,15 @@ export function buildEngineeringMessages(
   request: EngineeringRequest,
   repair?: { previousJson: string; error: string },
 ): ChatMessage[] {
-  const context: string[] = [`Domaine demandé : ${request.domain}`, request.prompt];
-  if (request.previousJson) context.push(`JSON précédent fourni par l’utilisateur :\n${request.previousJson}`);
+  const context: string[] = [];
+  if (request.history && request.history.length > 0) {
+    const history = request.history.map((message) =>
+      `${message.role === 'user' ? 'Utilisateur' : 'Assistant'} : ${message.content}`,
+    ).join('\n');
+    context.push(`Historique de la discussion 3D (contexte uniquement, pas une sortie à copier) :\n${history}`);
+  }
+  context.push(`Domaine demandé : ${request.domain}`, request.prompt);
+  if (request.previousJson) context.push(`Blueprint de référence pour la modification demandée :\n${request.previousJson}`);
   if (request.repairError) context.push(`Erreur de validation à corriger :\n${request.repairError}`);
   if (repair) {
     context.push(`Tentative précédente à corriger :\n${repair.previousJson}`);

@@ -17,10 +17,12 @@ import {
   Vector3,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import './CadViewport.css';
 
 interface CadViewportProps {
   blueprint: CadBlueprint;
   onError: (message: string) => void;
+  onReady?: (result: CadBuildResult) => void;
 }
 
 function download(artifact: CadArtifact): void {
@@ -37,10 +39,12 @@ function download(artifact: CadArtifact): void {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-export function CadViewport({ blueprint, onError }: CadViewportProps) {
+export function CadViewport({ blueprint, onError, onReady }: CadViewportProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const errorCallback = useRef(onError);
+  const readyCallback = useRef(onReady);
   errorCallback.current = onError;
+  readyCallback.current = onReady;
   const [run, setRun] = useState(0);
   const [result, setResult] = useState<CadBuildResult | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -122,6 +126,7 @@ export function CadViewport({ blueprint, onError }: CadViewportProps) {
         window.addEventListener('resize', resize);
         setResult(build);
         setStatus('ready');
+        readyCallback.current?.(build);
       } catch (caught) {
         fail(`Rendu Three.js impossible : ${caught instanceof Error ? caught.message : 'WebGL indisponible'}.`);
       }
@@ -158,7 +163,7 @@ export function CadViewport({ blueprint, onError }: CadViewportProps) {
   }, [blueprint, run]);
 
   return <section className="cad-viewport" aria-label="Viewport CAD 3D">
-    <div className="cad-toolbar">
+    <div className="cad3d-toolbar" aria-label="Exécution et exports CAD 3D">
       <button type="button" className="button button-secondary" onClick={() => setRun((value) => value + 1)} disabled={status === 'loading'}>Recalculer</button>
       {(['stl', 'obj', 'glb', 'jscad'] as CadFormat[]).map((format) => <button key={format} type="button" className="button button-secondary" disabled={!result} onClick={() => {
         const artifact = result?.artifacts.find((item) => item.format === format);

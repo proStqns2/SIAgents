@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArenaHealthSchema, HuggingFaceHealthSchema } from '@nexus-cad/unified-kernel';
+import { AiProviderSchema, ArenaHealthSchema, HuggingFaceHealthSchema } from '@nexus-cad/unified-kernel';
 import { ArrowRight, CheckCircle2, Cloud, LogOut, Moon, Settings2, Sun, UserRound } from 'lucide-react';
 import { PlatformShell } from '../../components/PlatformShell';
 import { SyncStatusBadge, useSyncStatus } from '../../components/SyncStatus';
 import { getSupabaseWorkspaceId, useAuth } from '../../lib/auth';
 import { toggleTheme } from '../../lib/theme';
+import { usePreferredAiProvider } from '../../lib/ai-provider';
 import { useUiStore } from '../../store/ui-store';
 import './account.css';
 
 export function SettingsPage() {
   const { user, configured, signOut } = useAuth();
   const theme = useUiStore((state) => state.theme);
+  const { provider, setProvider } = usePreferredAiProvider();
   const sync = useSyncStatus();
   const [aiStatus, setAiStatus] = useState<string | null>(null);
   const [aiPending, setAiPending] = useState(false);
@@ -84,7 +86,15 @@ export function SettingsPage() {
       <section className="settings-card" aria-labelledby="appearance-settings-title"><div className="settings-card-heading"><span>{theme === 'dark' ? <Moon size={18} /> : <Sun size={18} />}</span><div><p className="eyebrow">APPARENCE</p><h2 id="appearance-settings-title">Thème de l’atelier</h2></div></div><p className="settings-muted">Choisissez entre l’interface Obsidian sombre et le thème Blueprint clair.</p><button type="button" className="account-secondary" onClick={toggleTheme}>{theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />} Activer {theme === 'dark' ? 'Blueprint' : 'Obsidian'}</button></section>
       <section className="settings-card" aria-labelledby="ai-settings-title">
         <div className="settings-card-heading"><span><CheckCircle2 size={18} /></span><div><p className="eyebrow">GÉNÉRATION IA / SERVEUR</p><h2 id="ai-settings-title">Providers IA serveur</h2></div></div>
-        <p className="settings-muted">Arena est le provider par défaut ; Hugging Face est une option serveur. Les clés ARENA_API_KEY (ou Arena_API), HF_TOKEN et HF_MODEL restent côté serveur et ne sont jamais exposées au navigateur.</p>
+        <p className="settings-muted">Hugging Face est priorisé pour le chat Texte → 3D. Le modèle génère un blueprint géométrique JSCAD à valider, pas un maillage direct. Les clés ARENA_API_KEY (ou Arena_API), HF_TOKEN et HF_MODEL restent côté serveur et ne sont jamais exposées au navigateur.</p>
+        <label className="settings-provider-label" htmlFor="default-ai-provider">Fournisseur du chat 3D</label>
+        <select id="default-ai-provider" className="settings-provider-select" value={provider} onChange={(event) => {
+          const parsed = AiProviderSchema.safeParse(event.target.value);
+          if (parsed.success) setProvider(parsed.data);
+        }}>
+          <option value="huggingface">Hugging Face · Texte → 3D</option>
+          <option value="arena">Arena AI</option>
+        </select>
         <div className="settings-ai-actions">
           <button type="button" className="account-secondary" onClick={() => void checkAi()} disabled={aiPending}>{aiPending ? 'Test Arena en cours…' : 'Tester Arena'}</button>
           <button type="button" className="account-secondary" onClick={() => void checkHuggingFace()} disabled={hfPending}>{hfPending ? 'Test Hugging Face en cours…' : 'Tester Hugging Face'}</button>

@@ -70,8 +70,8 @@
 .doom-nav a:hover { color: var(--doom-acid); }
 .doom-header-cta, .doom-primary-cta { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 2.75rem; border: 1px solid var(--doom-acid); border-radius: .2rem; padding: .75rem 1.05rem; color: #11170b; background: var(--doom-acid); box-shadow: 0 0 28px rgb(196 255 99 / 12%); font-size: .7rem; font-weight: 750; text-decoration: none; transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease; }
 .doom-header-cta:hover, .doom-primary-cta:hover { transform: translateY(-2px); background: var(--doom-acid-soft); box-shadow: 0 0 34px rgb(196 255 99 / 25%); }
-.doom-hero { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(22rem, .88fr); align-items: center; gap: clamp(2rem, 6vw, 7rem); width: min(100%, 1440px); min-height: calc(100dvh - 10rem); margin: 0 auto; padding: clamp(2rem, 4vw, 4.5rem) clamp(1.25rem, 5vw, 5rem); }
-.doom-hero-copy { max-width: 39rem; }
+.doom-hero { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: clamp(2rem, 4vw, 3.5rem); width: min(100%, 1440px); min-height: calc(100dvh - 10rem); margin: 0 auto; padding: clamp(2rem, 4vw, 4.5rem) clamp(1.25rem, 5vw, 5rem); }
+.doom-hero-copy { max-width: 52rem; }
 .doom-eyebrow { display: flex; align-items: center; gap: .55rem; margin: 0; color: var(--doom-acid); font: 650 .61rem var(--font-mono); letter-spacing: .14em; line-height: 1.5; }
 .doom-live-dot { display: inline-block; width: .42rem; height: .42rem; flex: 0 0 auto; border-radius: 50%; background: var(--doom-acid); box-shadow: 0 0 12px var(--doom-acid); }
 .doom-hero h1 { display: flex; flex-direction: column; align-items: flex-start; margin: 1.25rem 0 1.5rem; color: var(--doom-text); font-size: clamp(5rem, 10vw, 9.5rem); font-weight: 850; letter-spacing: -.1em; line-height: .78; }
@@ -84,7 +84,7 @@
 .doom-hero-meta { display: flex; flex-wrap: wrap; gap: .7rem 1.25rem; margin-top: 2.6rem; color: var(--doom-faint); font: 550 .56rem var(--font-mono); letter-spacing: .1em; }
 .doom-hero-meta span { display: inline-flex; align-items: center; gap: .5rem; }
 .doom-hero-meta span::before { content: ''; width: .2rem; height: .2rem; border-radius: 50%; background: var(--doom-acid); opacity: .7; }
-.doom-film { width: 100%; overflow: hidden; border: 1px solid var(--doom-line-strong); border-radius: .25rem; background: rgb(14 18 12 / 88%); box-shadow: 0 25px 90px rgb(0 0 0 / 48%), 0 0 60px rgb(196 255 99 / 7%); }
+.doom-film { width: min(100%, 58rem); margin-left: auto; overflow: hidden; border: 1px solid var(--doom-line-strong); border-radius: .25rem; background: rgb(14 18 12 / 88%); box-shadow: 0 25px 90px rgb(0 0 0 / 48%), 0 0 60px rgb(196 255 99 / 7%); }
 .doom-film-heading, .doom-film-caption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 1rem; }
 .doom-film-heading { border-bottom: 1px solid var(--doom-line); color: var(--doom-muted); font: 550 .56rem var(--font-mono); letter-spacing: .1em; }
 .doom-film-heading > span:first-child { display: inline-flex; align-items: center; gap: .45rem; color: var(--doom-acid); }
@@ -116,8 +116,14 @@
 .doom-footer a { display: inline-flex; align-items: center; gap: .35rem; color: var(--doom-muted); text-decoration: none; }
 .doom-footer a:hover { color: var(--doom-acid); }
 
-/* The intro is a real, keyboard-accessible full-screen video sequence. */
+/* The second intro sits lower so the Dr Doom backdrop remains visible. */
 .doom-intro { position: fixed; z-index: 2000; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 100vw; height: 100dvh; min-height: 0; overflow: hidden; color: #f1f4e9; background: #050604; }
+.doom-intro-second { inset: clamp(6rem, 13dvh, 8rem) 0 0; height: auto; background: #050604 url('/home/dr-doom.webp') center / cover; }
+.doom-intro-second::before { content: ''; position: absolute; z-index: 0; inset: 0; background: linear-gradient(180deg, rgb(5 6 4 / 38%), rgb(5 6 4 / 72%)); pointer-events: none; }
+.doom-intro-second .doom-intro-stage { background: transparent url('/home/dr-doom.webp') center / cover; }
+.doom-intro-second .doom-intro-video { background: transparent; }
+.doom-intro-second .doom-intro-copy { bottom: clamp(4rem, 8vh, 5.5rem); }
+.doom-intro:fullscreen { inset: 0; height: 100dvh; background: #050604; }
 .doom-intro-stage { position: relative; min-height: 0; overflow: hidden; background: #050604 url('/robotics/intro-stars.gif') center / cover; }
 .doom-intro-video { display: block; width: 100%; height: 100%; object-fit: contain; background: #050604; }
 .doom-intro-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(3 5 2 / 55%) 0%, transparent 38%, rgb(3 5 2 / 35%) 100%); }
@@ -142,7 +148,7 @@
   .doom-nav { gap: 1rem; }
   .doom-brand-logo { width: 9rem; }
   .doom-brand small { display: none; }
-  .doom-hero { grid-template-columns: minmax(0, 1fr) minmax(20rem, .9fr); gap: 2.5rem; }
+  .doom-hero { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
   .doom-workshop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .doom-workshop-card { min-height: 12.5rem; }
 }
@@ -187,6 +193,7 @@
   .doom-intro-top-actions { width: 100%; justify-content: space-between; margin-left: 0; }
   .doom-intro-top-actions button { padding: .55rem .6rem; font-size: .6rem; }
   .doom-intro-video { object-fit: cover; }
+  .doom-intro-second .doom-intro-video { object-fit: contain; }
   .doom-intro-copy { top: auto; bottom: 1rem; left: 1rem; }
   .doom-intro-copy h2 { font-size: clamp(2.8rem, 16vw, 5rem); }
   .doom-intro-copy > p:last-child { font-size: .72rem; }

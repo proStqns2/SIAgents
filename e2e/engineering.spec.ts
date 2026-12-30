@@ -133,6 +133,42 @@ test('prompt vide et JSON invalide ne créent aucun fallback', async ({ page }) 
   await expect(page.getByText('Votre espace est vide', { exact: true })).toBeVisible();
 });
 
+test('chat HF Texte vers 3D produit une proposition HITL sans application automatique', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  let sentProvider: string | undefined;
+  let sentPrompt: string | undefined;
+  const generatedBlueprint = { ...importedBlueprint, title: 'Support généré par le chat' };
+  await page.route('**/api/ai/generate-engineering', async (route) => {
+    const body = route.request().postDataJSON() as { provider?: string; prompt?: string };
+    sentProvider = body.provider;
+    sentPrompt = body.prompt;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ modelUsed: 'hf-text-3d-test', latencyMs: 12, blueprint: generatedBlueprint, attempts: 1 }),
+    });
+  });
+
+  await page.goto('/studio/engineering');
+  await page.locator('#engineering-provider').selectOption('huggingface');
+  await page.locator('#engineering-prompt').fill('Crée un support aluminium avec quatre trous');
+  await page.getByRole('button', { name: 'Générer la 3D avec IA', exact: true }).click();
+  await expect(page.getByTestId('engineering-chat')).toContainText('Crée un support aluminium');
+  await expect(page.getByTestId('engineering-chat')).toContainText('en attente de votre acceptation');
+  await expect(page.locator('.hitl-panel')).toBeVisible();
+  await expect(page.locator('.hitl-panel .cad-canvas')).toHaveCount(0);
+  await expect(page.getByText('Votre espace est vide', { exact: true })).toBeVisible();
+  expect(sentProvider).toBe('huggingface');
+  expect(sentPrompt).toBe('Crée un support aluminium avec quatre trous');
+
+  await page.getByRole('button', { name: 'Accepter', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Support généré par le chat', exact: true })).toBeVisible();
+  await expect(page.getByTestId('engineering-chat')).toContainText('accepté et appliqué');
+  expect(errors).toEqual([]);
+});
+
 test('transitoire RC avec conditions initiales et document HITL synchronisé', async ({ page }) => {
   await page.goto('/studio/engineering');
   await page.locator('#engineering-import').fill(JSON.stringify(transientBlueprint));

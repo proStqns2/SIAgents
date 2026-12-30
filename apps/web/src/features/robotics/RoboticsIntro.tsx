@@ -218,7 +218,7 @@ export function RoboticsIntro() {
         <div className="doom-film" aria-label="Film Doom Solutions">
           <div className="doom-film-heading"><span><i /> DOOM SOLUTIONS / TEASER</span><span>00:08 · MP4</span></div>
           <div className="doom-film-frame">
-            <video controls preload="metadata" playsInline poster="/robotics/dr-doom-poster-fast.webp" aria-label="Teaser Doom Solutions avec musique">
+            <video controls preload="none" playsInline poster="/robotics/dr-doom-poster-fast.webp" aria-label="Teaser Doom Solutions avec musique" onPlay={(event) => { event.currentTarget.preload = 'auto'; }}>
               <source src="/robotics/dr-doom-fast.mp4" type="video/mp4" />
               Votre navigateur ne prend pas en charge la lecture MP4.
             </video>
@@ -243,7 +243,7 @@ export function RoboticsIntro() {
     </main>
 
     {introOpen && typeof document !== 'undefined' ? createPortal(
-      <div ref={introRef} className="doom-intro" role="dialog" aria-modal="true" aria-labelledby="doom-intro-title" aria-describedby="doom-intro-description">
+      <div ref={introRef} className="doom-intro doom-intro-second" role="dialog" aria-modal="true" aria-labelledby="doom-intro-title" aria-describedby="doom-intro-description">
         <div className="doom-intro-top">
           <img src="/home/ryad-industries.webp" width="1600" height="206" alt="RYAD INDUSTRIES" />
           <span>DOOM / INTRO</span>
@@ -253,7 +253,7 @@ export function RoboticsIntro() {
           </div>
         </div>
         <div className="doom-intro-stage">
-          <video ref={introVideo} className="doom-intro-video" src="/robotics/sssss-intro-fast.mp4" poster="/robotics/sssss-poster-fast.webp" autoPlay={!reducedMotion} muted={introMuted} playsInline preload="metadata" controls aria-label="Animation Doom Solutions avec musique" onEnded={closeIntro} onPlay={() => setIntroBlocked(false)} onVolumeChange={(event) => setIntroMuted(event.currentTarget.muted)} onError={() => setIntroBlocked(true)}>
+          <video ref={introVideo} className="doom-intro-video" src="/robotics/sssss-intro-fast.mp4" poster="/robotics/sssss-poster-fast.webp" autoPlay={!reducedMotion} muted={introMuted} playsInline preload="auto" controls aria-label="Animation Doom Solutions avec musique" onEnded={closeIntro} onPlay={() => setIntroBlocked(false)} onVolumeChange={(event) => setIntroMuted(event.currentTarget.muted)} onError={() => setIntroBlocked(true)}>
             Votre navigateur ne prend pas en charge la lecture MP4.
           </video>
           <div className="doom-intro-shade" aria-hidden="true" />

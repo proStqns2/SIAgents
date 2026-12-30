@@ -265,6 +265,54 @@ function executeCommandInternal(input: string, started: number): CommandResult {
         ? result('ok', `Symétrie ${axis.toUpperCase()} appliquée.`, store.selectedEntityIds, started)
         : result('error', store.lastError ?? 'Symétrie refusée', [], started);
     }
+    case 'OFFSET': {
+      if (args.length !== 1) return result('error', command.usage, [], started);
+      const distance = number(args[0]);
+      if (distance === null || Math.abs(distance) < 1e-8) return result('error', 'OFFSET attend une distance non nulle.', [], started);
+      const ok = store.offsetSelected(distance);
+      const next = useDocumentStore.getState();
+      return ok
+        ? result('ok', `Offset de ${distance} appliqué à ${next.selectedEntityIds.length} entité(s).`, next.selectedEntityIds, started)
+        : result('error', next.lastError ?? 'Offset refusé', [], started);
+    }
+    case 'TRIM': {
+      if (args.length > 1) return result('error', command.usage, [], started);
+      const keep = args[0] === undefined ? undefined : point(args[0]) ?? undefined;
+      if (args[0] !== undefined && !keep) return result('error', 'TRIM attend un point keep au format x,y.', [], started);
+      const ok = store.trimSelected(keep);
+      const next = useDocumentStore.getState();
+      return ok
+        ? result('ok', 'TRIM : segment rogné.', next.selectedEntityIds, started)
+        : result('error', next.lastError ?? 'TRIM refusé', [], started);
+    }
+    case 'EXTEND': {
+      if (args.length !== 0) return result('error', command.usage, [], started);
+      const ok = store.extendSelected();
+      const next = useDocumentStore.getState();
+      return ok
+        ? result('ok', 'EXTEND : ligne prolongée jusqu’à la référence.', next.selectedEntityIds, started)
+        : result('error', next.lastError ?? 'EXTEND refusé', [], started);
+    }
+    case 'FILLET': {
+      if (args.length !== 1) return result('error', command.usage, [], started);
+      const radius = number(args[0]);
+      if (radius === null || radius <= 0) return result('error', 'FILLET attend un rayon strictement positif.', [], started);
+      const ok = store.filletSelected(radius);
+      const next = useDocumentStore.getState();
+      return ok
+        ? result('ok', `Raccord de rayon ${radius} créé.`, next.selectedEntityIds, started)
+        : result('error', next.lastError ?? 'FILLET refusé', [], started);
+    }
+    case 'CHAMFER': {
+      if (args.length !== 1) return result('error', command.usage, [], started);
+      const distance = number(args[0]);
+      if (distance === null || distance <= 0) return result('error', 'CHAMFER attend une distance strictement positive.', [], started);
+      const ok = store.chamferSelected(distance);
+      const next = useDocumentStore.getState();
+      return ok
+        ? result('ok', `Biseau de ${distance} créé.`, next.selectedEntityIds, started)
+        : result('error', next.lastError ?? 'CHAMFER refusé', [], started);
+    }
     case 'BLOCK': {
       const name = args.join(' ').trim() || `BLOC_${store.document.blocks.length + 1}`;
       const ok = store.createBlockFromSelection(name);

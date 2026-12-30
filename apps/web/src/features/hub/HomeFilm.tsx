@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { useReducedMotion } from '@nexus-cad/motion';
 
 const FILM_DURATION_LABEL = '08 S';
@@ -58,21 +58,6 @@ export function HomeFilm() {
     }
   };
 
-  const replay = async () => {
-    const video = videoRef.current;
-    if (!video) return;
-    interactedRef.current = true;
-    video.currentTime = 0;
-    setEnded(false);
-    setShowEndLogo(false);
-    setError(null);
-    try {
-      await video.play();
-    } catch {
-      setError('La lecture a été bloquée. Utilisez les contrôles du lecteur.');
-    }
-  };
-
   const toggleSound = () => {
     const video = videoRef.current;
     if (!video) return;
@@ -91,7 +76,6 @@ export function HomeFilm() {
         poster="/home/teta-poster-fast.webp"
         preload="metadata"
         playsInline
-        controls
         muted={muted}
         aria-label="Film Dr Doom teta avec musique"
         onPlay={(event) => {
@@ -112,7 +96,6 @@ export function HomeFilm() {
         Votre navigateur ne prend pas en charge la lecture MP4.
       </video>
       <div className="hub-film-topline" aria-hidden="true"><span>DOOM SOLUTIONS</span><span>MP4 · STÉRÉO</span></div>
-      {!playing && !ended && <button type="button" className="hub-film-play" onClick={() => void togglePlayback()} aria-label="Lancer le film Dr Doom"><Play size={20} fill="currentColor" aria-hidden="true" /><span>Regarder l’introduction</span></button>}
       {showEndLogo && <div className="hub-film-end-logo" role="status">
         <img src="/home/ryad-industries.webp" width="1600" height="206" alt="RYAD INDUSTRIES" />
         <span>SI AGENTS · CINEMATICS INDUSTRIES</span>
@@ -123,7 +106,6 @@ export function HomeFilm() {
       <div className="hub-film-actions">
         <button type="button" onClick={() => void togglePlayback()} aria-label={playing ? 'Mettre le film en pause' : 'Lancer le film'}>{playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}{playing ? 'Pause' : 'Lecture'}</button>
         <button type="button" onClick={toggleSound} aria-label={muted ? 'Activer le son' : 'Couper le son'}>{muted ? <VolumeX size={14} aria-hidden="true" /> : <Volume2 size={14} aria-hidden="true" />}{muted ? 'Son' : 'Muet'}</button>
-        <button type="button" onClick={() => void replay()} aria-label="Rejouer le film"><RotateCcw size={14} aria-hidden="true" />Rejouer</button>
       </div>
     </div>
     {error && <p className="hub-film-error" role="alert">{error}</p>}

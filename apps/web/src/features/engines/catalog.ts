@@ -96,7 +96,12 @@ export function engineById(id: EngineId): EngineDefinition {
 export function browserWebUrl(value: string): string | null {
   const candidate = value.trim();
   if (!candidate) return null;
-  if (candidate.startsWith('/')) return candidate;
+  if (candidate.startsWith('/')) {
+    // A protocol-relative URL is remote, not a same-origin path; also reject
+    // backslash variants that browsers can normalize into a different host.
+    if (candidate.startsWith('//') || candidate.includes('\\')) return null;
+    return candidate;
+  }
   try {
     const url = new URL(candidate);
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;

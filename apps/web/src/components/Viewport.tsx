@@ -19,6 +19,7 @@ import {
   createText,
 } from '../lib/entity-factory';
 import { renderViewport } from '../engine/renderer';
+import { CadToolbar } from './CadToolbar';
 import { computeSnap, OSNAP_LABELS, OSNAP_MODES, type SnapResult } from '../engine/snap';
 import { SpatialIndex } from '../engine/spatial-index';
 import { fitView, gridSpacing, screenToWorld, worldToScreen, type ScreenPoint, type ViewTransform } from '../engine/view';
@@ -63,6 +64,7 @@ export function Viewport() {
   const status = useUiStore((state) => state.status);
   const activeOsnaps = useUiStore((state) => state.activeOsnaps);
   const toggleOsnap = useUiStore((state) => state.toggleOsnap);
+  const toggleStatus = useUiStore((state) => state.toggleStatus);
   const parallelReferenceId = useUiStore((state) => state.parallelReferenceId);
   const setParallelReference = useUiStore((state) => state.setParallelReference);
   const setCursorStore = useUiStore((state) => state.setCursor);
@@ -490,7 +492,7 @@ export function Viewport() {
     <main className="viewport" ref={containerRef} aria-label="Viewport CAO 2D">
       <div className="viewport-toolbar">
         <div className="mode-switch">
-          <button type="button" className="active">2D Drafting · Ortho</button>
+          <button type="button" className={status.ortho ? 'active' : ''} onClick={() => toggleStatus('ortho')} aria-pressed={status.ortho}>2D · {status.ortho ? 'Ortho' : 'Libre'}</button>
           <button type="button" onClick={() => void navigate({ to: '/studio/engineering', search: { domain: 'cad3d' } })}>3D Lab</button>
         </div>
         <div className="viewport-actions">
@@ -499,6 +501,7 @@ export function Viewport() {
           <span className="viewport-tool-label">{activeTool.toUpperCase()}</span>
         </div>
       </div>
+      <CadToolbar />
       <canvas
         ref={canvasRef}
         className="cad-canvas"

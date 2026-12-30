@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { AlertCircle, FolderOpen, Layers, Monitor, Plus, Upload } from '@nexus-cad/icons';
 import { PlatformShell } from '../../components/PlatformShell';
-import { PIXEL_STREAMING_CLONE_COMMAND, PIXEL_STREAMING_START_COMMAND, UNREAL_SIGNALING_URL, engineById } from './catalog';
+import { PIXEL_STREAMING_CLONE_COMMAND, PIXEL_STREAMING_START_COMMAND, engineById } from './catalog';
 import { CommandBlock, EnginePageHeader, EngineStatus, EngineSourceMeta } from './EngineChrome';
 import { EngineReferenceGuide, EngineWorkspaceTabs } from './EngineWorkflow';
 import type { EngineWorkspaceView } from './engine-workflow';
@@ -9,6 +9,8 @@ import { PbrViewport } from './PbrViewport';
 import { PixelStream } from './PixelStream';
 import { BlueprintGraph } from './BlueprintGraph';
 import { ProjectWorkspace } from './ProjectWorkspace';
+import { EngineHeaderTools } from './EngineHeaderTools';
+import { useEngineRuntimeUrl } from './use-engine-runtime';
 import { validateEngineProject, type EngineProject, type ProjectExecutionResult } from './project-model';
 
 const engine = engineById('unreal');
@@ -28,6 +30,7 @@ export function Unreal() {
   const [selectedContentId, setSelectedContentId] = useState<string | null>(null);
   const [logs, setLogs] = useState<UnrealLog[]>([]);
   const logSequence = useRef(0);
+  const signalingUrl = useEngineRuntimeUrl('unreal');
   const selectedItem = items.find((item) => item.id === selectedId) ?? items[0] ?? null;
   const selectedContent = contentFiles.find((file) => file.id === selectedContentId) ?? null;
 
@@ -64,7 +67,7 @@ export function Unreal() {
 
   return <PlatformShell active="engines" className="engines-shell unreal-shell">
     <main className="engines-page engine-workspace-page">
-      <EnginePageHeader engine={engine}><EngineStatus tone={UNREAL_SIGNALING_URL ? 'warning' : 'neutral'}>{UNREAL_SIGNALING_URL ? 'WebRTC à connecter' : 'Déconnecté'}</EngineStatus></EnginePageHeader>
+      <EnginePageHeader engine={engine}><EngineHeaderTools engine={engine} /><EngineStatus tone={signalingUrl ? 'warning' : 'neutral'}>{signalingUrl ? 'WebRTC à connecter' : 'Déconnecté'}</EngineStatus></EnginePageHeader>
       <EngineSourceMeta engine={engine} />
       <div className="unreal-eula-note" role="note"><AlertCircle size={17} /><div><strong>Accès UnrealEngine bloqué par auth/EULA</strong><p>Le dépôt officiel n’a pas pu être cloné sans accès licencié. Les specs publiques PixelStreamingInfrastructure (MIT) sont utilisées ; aucun contournement de licence n’est effectué.</p><a href={engine.secondaryRepository} target="_blank" rel="noreferrer">PixelStreamingInfrastructure sur GitHub</a></div></div>
 
@@ -91,7 +94,7 @@ export function Unreal() {
         </>
       )}
       {workspaceTab !== 'project' && <section className="unreal-console engine-console"><div className="engine-console-heading"><span>CONSOLE UNREAL / LOCAL</span><span>{logs.length} événements</span></div><div role="log" aria-live="polite">{logs.length ? logs.map((entry) => <p key={entry.id} className={`log-${entry.kind}`}>{entry.text}</p>) : <p className="engine-muted">Aucune connexion ni compilation Unreal effectuée.</p>}</div></section>}
-      <footer className="engine-workspace-footer"><span>Unreal EULA Epic Games · PixelStreamingInfrastructure MIT</span><span>{UNREAL_SIGNALING_URL ? 'URL WebRTC configurée · connexion manuelle' : 'NEXT_PUBLIC_UNREAL_SIGNALING_URL non renseigné'}</span></footer>
+      <footer className="engine-workspace-footer"><span>Unreal EULA Epic Games · PixelStreamingInfrastructure MIT</span><span>{signalingUrl ? 'URL WebRTC configurée · connexion manuelle' : 'NEXT_PUBLIC_UNREAL_SIGNALING_URL non renseigné'}</span></footer>
     </main>
   </PlatformShell>;
 }
