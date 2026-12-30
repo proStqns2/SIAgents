@@ -376,6 +376,26 @@ class RobotPhysics {
     this.postSnapshot();
   }
   pause(): void { this.running = false; this.postSnapshot(); }
+  step(steps = 1, project?: RobotProject): void {
+    if (project && project !== this.project) {
+      this.project = project;
+      this.build();
+    }
+    if (!this.world || !this.project) return;
+    this.running = false;
+    try {
+      const measurement = this.measureUltrasonic();
+      this.parts.forEach((runtime) => runtime.body.wakeUp());
+      this.applyControls(measurement.sensorCm);
+      const count = Math.max(1, Math.min(60, Math.floor(steps)));
+      for (let index = 0; index < count; index += 1) this.world.step();
+      this.accumulator = 0;
+      this.postSnapshot();
+    } catch (caught) {
+      this.codeError = caught instanceof Error ? caught.message : 'Pas-à-pas Rapier interrompu.';
+      self.postMessage({ type: 'error', message: this.codeError } satisfies SimulationMessage);
+    }
+  }
   reset(project?: RobotProject): void {
     if (project) this.project = project;
     // Reset/New/Open always leave the worker paused. Run is a separate command
@@ -426,6 +446,7 @@ self.onmessage = (event: MessageEvent<SimulationCommand>): void => {
     if (command.type === 'init') await physics.init(command.project);
     else if (command.type === 'run') physics.run();
     else if (command.type === 'pause') physics.pause();
+    else if (command.type === 'step') physics.step(command.steps ?? 1, command.project);
     else if (command.type === 'reset') physics.reset(command.project);
     else if (command.type === 'dispose') physics.dispose();
   }).catch((caught: unknown) => {

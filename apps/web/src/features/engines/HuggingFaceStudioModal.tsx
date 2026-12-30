@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
+  AiProviderSchema,
+  ArenaHealthSchema,
   HuggingFaceHealthSchema,
+  type AiProvider,
+  type ArenaHealth,
   type EngineeringBlueprint,
   type HuggingFaceHealth,
 } from '@nexus-cad/unified-kernel';
@@ -10,6 +14,7 @@ import { ArrowRight, CheckCircle2, Download, Play, Sparkles, X } from '@nexus-ca
 import { requestEngineeringBlueprint } from '../engineering/api';
 import { useEngineeringStore } from '../engineering/engineering-store';
 import { CadViewport } from '../engineering/CadViewport';
+import { getPreferredAiProvider } from '../../lib/ai-provider';
 import { EngineModal } from './EngineModal';
 import { downloadTextFile } from './project-model';
 
@@ -19,12 +24,14 @@ const examples = [
 ];
 
 type ExecutionState = 'idle' | 'running' | 'ready' | 'error';
+type ProviderHealth = ArenaHealth | HuggingFaceHealth;
 
 export function HuggingFaceStudioModal({ onClose, onValidated }: {
   onClose: () => void;
   onValidated?: (blueprint: EngineeringBlueprint) => void;
 }) {
   const accept = useEngineeringStore((state) => state.accept);
+  const [provider, setProvider] = useState<AiProvider>(getPreferredAiProvider);
   const [prompt, setPrompt] = useState('');
   const [pending, setPending] = useState(false);
   const [proposal, setProposal] = useState<EngineeringBlueprint | null>(null);
@@ -33,8 +40,9 @@ export function HuggingFaceStudioModal({ onClose, onValidated }: {
   const [error, setError] = useState<string | null>(null);
   const [executionState, setExecutionState] = useState<ExecutionState>('idle');
   const [triangleCount, setTriangleCount] = useState(0);
-  const [health, setHealth] = useState<HuggingFaceHealth | null>(null);
+  const [health, setHealth] = useState<ProviderHealth | null>(null);
   const [healthPending, setHealthPending] = useState(false);
+  const providerLabel = provider === 'arena' ? 'Arena AI' : 'Hugging Face';
 
   const resetExecution = () => {
     setValidated(null);
@@ -46,14 +54,18 @@ export function HuggingFaceStudioModal({ onClose, onValidated }: {
     setHealthPending(true);
     setError(null);
     try {
-      const response = await fetch('/api/ai/huggingface/health', { headers: { Accept: 'application/json' } });
+      const endpoint = provider === 'arena' ? '/api/ai/health' : '/api/ai/huggingface/health';
+      const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error(`Health HTTP ${response.status}.`);
-      const parsed = HuggingFaceHealthSchema.safeParse(await response.json() as unknown);
-      if (!parsed.success) throw new Error('Réponse Hugging Face Health invalide.');
+      const payload = await response.json() as unknown;
+      const parsed = provider === 'arena'
+        ? ArenaHealthSchema.safeParse(payload)
+        : HuggingFaceHealthSchema.safeParse(payload);
+      if (!parsed.success) throw new Error(`Réponse ${providerLabel} Health invalide.`);
       setHealth(parsed.data);
     } catch (caught) {
       setHealth(null);
-      setError(caught instanceof Error ? caught.message : 'Test Hugging Face impossible.');
+      setError(caught instanceof Error ? caught.message : `Test ${providerLabel} impossible.`);
     } finally {
       setHealthPending(false);
     }
@@ -74,7 +86,7 @@ export function HuggingFaceStudioModal({ onClose, onValidated }: {
       const result = await requestEngineeringBlueprint({
         prompt: content,
         domain: 'cad3d',
-        provider: 'huggingface',
+        provider,
       });
       if (result.blueprint.domain !== 'cad3d' || !result.blueprint.cad3d) {
         throw new Error('Le modèle n’a pas retourné de section CAD 3D exploitable.');
@@ -83,7 +95,7 @@ export function HuggingFaceStudioModal({ onClose, onValidated }: {
       setModelUsed(result.modelUsed);
     } catch (caught) {
       setProposal(null);
-      setError(caught instanceof Error ? caught.message : 'Génération Hugging Face impossible.');
+      setError(caught instanceof Error ? caught.message : `Génération ${providerLabel} impossible.`);
     } finally {
       setPending(false);
     }
@@ -125,7 +137,7 @@ export function HuggingFaceStudioModal({ onClose, onValidated }: {
 
   const exportBlueprint = () => {
     if (!validated) return;
-    downloadTextFile(JSON.stringify(validated, null, 2), 'blueprint-huggingface.json', 'application/json');
+    downloadTextFile(JSON.stringify(validated, null, 2), `blueprint-${provider}.json`, 'application/json');
   };
 
   const reviewTitle = executionState === 'ready'
@@ -137,20 +149,26 @@ export function HuggingFaceStudioModal({ onClose, onValidated }: {
         : 'En attente d’un brief';
 
   return <EngineModal
-    title="Texte → 3D · Hugging Face"
+    title="Texte → 3D · IA serveur"
     eyebrow="CAD GÉNÉRATIF / HITL OBLIGATOIRE"
-    description="Hugging Face propose un blueprint JSCAD côté serveur. Vous inspectez le source et les hypothèses avant son acceptation et son exécution locale."
+    description={`${providerLabel} propose un blueprint JSCAD côté serveur. Vous inspectez le source et les hypothèses avant son acceptation et son exécution locale.`}
     onClose={onClose}
     wide
   >
     <div className="engine-hf-grid">
       <section className="engine-hf-brief" aria-labelledby="engine-hf-brief-title">
         <div className="engine-modal-section-heading"><span><Sparkles size={16} /></span><div><p className="eyebrow">01 / BRIEF</p><h3 id="engine-hf-brief-title">Décrire la géométrie</h3></div></div>
+        <label className="engine-field" htmlFor="engine-ai-provider"><span>Fournisseur</span><select id="engine-ai-provider" value={provider} onChange={(event) => {
+          const parsed = AiProviderSchema.safeParse(event.target.value);
+          if (parsed.success) setProvider(parsed.data);
+          setHealth(null);
+          setError(null);
+        }}><option value="arena">Arena AI · recommandé</option><option value="huggingface">Hugging Face</option></select></label>
         <label className="engine-field" htmlFor="engine-hf-prompt"><span>Prompt Texte → 3D</span><textarea id="engine-hf-prompt" rows={7} value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="Ex. Créez un support aluminium de 80 × 40 × 20 mm avec quatre trous…" /></label>
         <div className="engine-hf-examples">{examples.map((example) => <button type="button" key={example} onClick={() => setPrompt(example)}>{example}</button>)}</div>
-        <button type="button" className="engine-button engine-button-primary engine-hf-generate" onClick={() => void generate()} disabled={pending}><Sparkles size={14} />{pending ? 'Hugging Face prépare le blueprint…' : 'Générer le blueprint'}</button>
+        <button type="button" className="engine-button engine-button-primary engine-hf-generate" onClick={() => void generate()} disabled={pending}><Sparkles size={14} />{pending ? `${providerLabel} prépare le blueprint…` : 'Générer le blueprint'}</button>
         <div className="engine-hf-health">
-          <div><span>Contrôle serveur HF</span><strong>{healthPending ? 'Test en cours…' : health?.reachable ? 'Accessible' : health ? 'Inaccessible ou non configuré' : 'Non testé'}</strong></div>
+          <div><span>Contrôle serveur · {providerLabel}</span><strong>{healthPending ? 'Test en cours…' : health?.reachable ? 'Accessible' : health ? 'Inaccessible ou non configuré' : 'Non testé'}</strong></div>
           {health?.model && <small>{health.model}{health.latencyMs !== null ? ` · ${health.latencyMs} ms` : ''}</small>}
           <button type="button" className="engine-button engine-button-ghost" onClick={() => void checkHealth()} disabled={healthPending}>Tester la connexion</button>
         </div>
@@ -160,7 +178,7 @@ export function HuggingFaceStudioModal({ onClose, onValidated }: {
       <section className="engine-hf-review" aria-labelledby="engine-hf-review-title">
         <div className="engine-modal-section-heading"><span><Play size={16} /></span><div><p className="eyebrow">02 / VALIDATION & EXÉCUTION</p><h3 id="engine-hf-review-title">{reviewTitle}</h3></div></div>
         {error && <p className="engine-modal-error" role="alert">{error}</p>}
-        {!proposal ? <div className="engine-hf-empty"><Sparkles size={25} /><p>Aucun blueprint n’est généré automatiquement. Le bouton ci-contre appelle le provider HF configuré côté serveur.</p></div> : <>
+        {!proposal ? <div className="engine-hf-empty"><Sparkles size={25} /><p>Aucun blueprint n’est généré automatiquement. Le bouton ci-contre appelle {providerLabel} configuré côté serveur.</p></div> : <>
           <div className="engine-hf-proposal-meta"><div><span>Titre</span><strong>{proposal.title}</strong></div><div><span>Modèle</span><strong>{modelUsed ?? 'non nommé'}</strong></div><div><span>Unités</span><strong>{proposal.units}</strong></div></div>
           {proposal.assumptions.length > 0 && <div className="engine-hf-assumptions"><p className="eyebrow">HYPOTHÈSES DÉCLARÉES</p><ul>{proposal.assumptions.map((assumption) => <li key={assumption}>{assumption}</li>)}</ul></div>}
           <details className="engine-hf-source"><summary>Source JSCAD et paramètres</summary><pre><code>{proposal.cad3d?.sourceCode}</code></pre>{proposal.cad3d && <p>{proposal.cad3d.parameters.length} paramètre(s) · {proposal.cad3d.material.albedo}</p>}</details>

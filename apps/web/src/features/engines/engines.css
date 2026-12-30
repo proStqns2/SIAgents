@@ -155,7 +155,13 @@
 .blender-export-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .45rem; border: 1px solid var(--border); border-top: 0; background: var(--surface-panel); }
 .blender-export-bar > span { color: var(--text-faint); font: 600 .55rem var(--font-mono); }
 .blender-export-bar > div { display: flex; gap: .25rem; }
-.blender-export-bar button { display: inline-flex; align-items: center; gap: .25rem; border: 1px solid var(--border); border-radius: .25rem; padding: .3rem .45rem; color: var(--accent); background: var(--surface-input); font: 600 .58rem var(--font-mono); }
+.blender-export-bar button, .blender-import-button { display: inline-flex; align-items: center; gap: .25rem; border: 1px solid var(--border); border-radius: .25rem; padding: .3rem .45rem; color: var(--accent); background: var(--surface-input); font: 600 .58rem var(--font-mono); cursor: pointer; }
+.local-engine-scene-note { margin: .75rem 0; padding: .65rem .8rem; border: 1px solid var(--border); border-radius: .35rem; color: var(--text-muted); background: var(--surface-panel); font-size: .68rem; line-height: 1.55; }
+.local-engine-scene-note summary { color: var(--text-secondary); cursor: pointer; }
+.local-engine-scene-note p { margin: .5rem 0 0; }
+.local-engine-panel { margin-bottom: .75rem; }
+.local-engine-panel .engine-panel-heading { padding: .65rem .75rem; }
+.unreal-external-viewport-note > p { margin: .45rem; color: var(--text-muted); font-size: .62rem; }
 .engine-timeline { padding: .55rem .65rem; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 .4rem .4rem; background: var(--surface-panel); }
 .engine-timeline-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .engine-timeline-heading > div { display: flex; align-items: center; gap: .5rem; }
@@ -718,6 +724,25 @@
   .engine-hf-execution .cad-viewport .cad-canvas { height: 260px; }
   .engine-hf-footer { align-items: flex-start; }
 }
+
+/* Local Pro scene: real Three.js objects, never a simulated native runtime. */
+.local-engine-viewport { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 320px; overflow: hidden; background: #030406; }
+.local-engine-viewport:fullscreen { width: 100vw; height: 100dvh; }
+.local-engine-toolbar { display: flex; flex: 0 0 auto; align-items: center; gap: 5px; overflow-x: auto; padding: 5px; border-bottom: 1px solid var(--border); background: var(--surface-panel); scrollbar-width: thin; }
+.local-engine-tool-group { display: flex; flex: 0 0 auto; align-items: center; gap: 2px; }
+.local-engine-tool-group + .local-engine-tool-group { margin-left: 3px; padding-left: 5px; border-left: 1px solid var(--border); }
+.local-engine-toolbar button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 26px; padding: 0 7px; border: 1px solid transparent; border-radius: 3px; color: var(--text-muted); background: transparent; font-size: .58rem; white-space: nowrap; }
+.local-engine-toolbar button:hover:not(:disabled), .local-engine-toolbar button.is-active { border-color: var(--border-strong); color: var(--accent); background: var(--surface-input); }
+.local-engine-toolbar button:disabled { cursor: not-allowed; opacity: .4; }
+.local-engine-canvas { position: relative; flex: 1 1 auto; min-height: 260px; overflow: hidden; }
+.local-engine-canvas > div { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; }
+.local-engine-canvas canvas { display: block; width: 100%; height: 100%; }
+.local-engine-empty { position: absolute; z-index: 2; top: 50%; left: 50%; width: min(20rem, calc(100% - 2rem)); transform: translate(-50%, -50%); padding: 1rem; border: 1px solid var(--border); border-radius: .4rem; color: var(--text-secondary); background: rgb(3 4 6 / 88%); text-align: center; pointer-events: none; }
+.local-engine-empty strong { display: block; margin-bottom: .35rem; font-size: .78rem; }
+.local-engine-empty p { margin: 0; color: var(--text-muted); font-size: .66rem; line-height: 1.5; }
+.local-engine-hint { position: absolute; z-index: 2; right: .6rem; bottom: .5rem; left: .6rem; color: var(--text-faint); font: 500 .54rem var(--font-mono); text-align: center; pointer-events: none; }
+.local-engine-error { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .45rem .55rem; border-top: 1px solid var(--danger); color: var(--danger); background: var(--surface-panel); font-size: .62rem; }
+.local-engine-error button { border: 0; color: inherit; background: transparent; font-size: 1rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .engines-page *, .engines-page *::before, .engines-page *::after, .engine-modal *, .engine-modal *::before, .engine-modal *::after { scroll-behavior: auto !important; transition: none !important; }

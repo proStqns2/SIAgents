@@ -5,13 +5,14 @@ import {
   AiProviderSchema,
   BlueprintDomainSchema,
   EngineeringBlueprintSchema,
+  type ArenaHealth,
   type BlueprintDomain,
   type EngineeringBlueprint,
   type EngineeringChatMessage,
 } from '@nexus-cad/unified-kernel';
 import { useEngineeringStore } from './engineering-store';
 import { useDocumentStore } from '../../store/document-store';
-import { requestEngineeringBlueprint } from './api';
+import { requestArenaHealth, requestEngineeringBlueprint } from './api';
 import { usePreferredAiProvider } from '../../lib/ai-provider';
 import { diffBlueprints, type BlueprintDiffEntry } from './blueprint-diff';
 import { readEngineeringImage, type EngineeringImage } from './image';
@@ -42,6 +43,8 @@ export function Atelier() {
   const [proposalJson, setProposalJson] = useState('');
   const [changes, setChanges] = useState<BlueprintDiffEntry[]>([]);
   const [messages, setMessages] = useState<ConsoleMessage[]>([]);
+  const [arenaHealth, setArenaHealth] = useState<ArenaHealth | null>(null);
+  const [healthPending, setHealthPending] = useState(false);
   const [tab, setTab] = useState<InspectorTab>('summary');
   const pageRef = useRef<HTMLDivElement>(null);
   const workspaceRef = useRef<HTMLElement>(null);
@@ -53,6 +56,22 @@ export function Atelier() {
 
   const log = (text: string, level: ConsoleMessage['level'] = 'info') =>
     setMessages((current) => [...current, { level, text }]);
+
+  async function checkArenaHealth() {
+    setHealthPending(true);
+    try {
+      const health = await requestArenaHealth();
+      setArenaHealth(health);
+      log(health.reachable
+        ? `Arena AI accessible${health.model ? ` avec ${health.model}` : ''}. La clé reste côté serveur.`
+        : `Arena AI non disponible : ${health.error ?? 'configuration incomplète'}.`, health.reachable ? 'success' : 'error');
+    } catch (error) {
+      setArenaHealth(null);
+      log(error instanceof Error ? error.message : 'Contrôle Arena impossible.', 'error');
+    } finally {
+      setHealthPending(false);
+    }
+  }
 
   function appendChat(message: EngineeringChatMessage): void {
     setChatMessages((current) => [...current, message].slice(-40));
@@ -168,9 +187,13 @@ export function Atelier() {
           const parsed = AiProviderSchema.safeParse(event.target.value);
           if (parsed.success) setProvider(parsed.data);
         }}>
+          <option value="arena">Arena AI · recommandé</option>
           <option value="huggingface">Hugging Face · Texte → 3D</option>
-          <option value="arena">Arena AI</option>
         </select>
+        <div className="ai-provider-health">
+          <button type="button" className="button button-secondary" onClick={() => void checkArenaHealth()} disabled={healthPending}>{healthPending ? 'Test Arena…' : 'Tester la connexion Arena'}</button>
+          {arenaHealth && <small className={arenaHealth.reachable ? 'is-success' : 'is-error'}>{arenaHealth.reachable ? `Serveur accessible${arenaHealth.model ? ` · ${arenaHealth.model}` : ''}` : arenaHealth.error ?? 'Non configuré'}</small>}
+        </div>
         <label htmlFor="engineering-domain">Domaine</label>
         <select id="engineering-domain" value={domain} onChange={(event) => {
           const parsed = BlueprintDomainSchema.safeParse(event.target.value);

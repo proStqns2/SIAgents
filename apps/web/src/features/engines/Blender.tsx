@@ -21,8 +21,10 @@ import { ProjectWorkspace } from './ProjectWorkspace';
 import { EngineHeaderTools } from './EngineHeaderTools';
 import { useEngineRuntimeUrl } from './use-engine-runtime';
 import type { EngineProject, ProjectExecutionResult } from './project-model';
+import { importMeshFile } from './mesh-import';
 
 const engine = engineById('blender');
+const defaultSource = 'function main(params) {\n  return cuboid({ size: [params.width, params.height, params.depth] });\n}';
 const initialMaterial: CadBlueprint['material'] = { albedo: '#9bd3ff', metalness: 0.25, roughness: 0.38, density: 1000 };
 const identityTransform = (): BlenderTransform => ({ position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] });
 
@@ -84,9 +86,9 @@ function VectorFields({ label, value, onChange, step = 0.1 }: {
 
 export function Blender() {
   const activeCad = useDocumentStore((state) => state.document.engineeringBlueprint?.cad3d);
-  const [source, setSource] = useState('');
+  const [source, setSource] = useState(defaultSource);
   const [material, setMaterial] = useState<CadBlueprint['material']>(initialMaterial);
-  const [parameterValues, setParameterValues] = useState<Record<string, number>>({});
+  const [parameterValues, setParameterValues] = useState<Record<string, number>>({ width: 1, height: 1, depth: 1 });
   const [dimensions, setDimensions] = useState({ width: 1, height: 1, depth: 1 });
   const [builtBlueprint, setBuiltBlueprint] = useState<CadBlueprint | null>(null);
   const [result, setResult] = useState<CadBuildResult | null>(null);
@@ -222,8 +224,7 @@ export function Blender() {
   };
 
   const createParametricSolid = () => {
-    const nextSource = 'function main(params) {\n  return cuboid({ size: [params.width, params.height, params.depth] });\n}';
-    setSource(nextSource);
+    setSource(defaultSource);
     setParameterValues({ width: dimensions.width, height: dimensions.height, depth: dimensions.depth });
     setWorkspaceTab('source-docker');
     setSourceTab('source');
@@ -255,6 +256,37 @@ export function Blender() {
     setResult(null);
     setBuiltBlueprint(null);
     log(`Blueprint HF « ${blueprint.title} » rechargé dans Source. Compilez-le ici pour un second export Blender, ou utilisez les exports de la modale validée.`, 'success');
+  };
+
+  const importMesh = async (file: File | undefined) => {
+    if (!file) return;
+    setError(null);
+    try {
+      const imported = await importMeshFile(file);
+      const importedBlueprint: CadBlueprint = {
+        codeLang: 'jscad',
+        sourceCode: `// Modèle importé localement : ${file.name}. Recompiler produira le source JSCAD saisi.`,
+        parameters: [],
+        material,
+      };
+      setBuiltBlueprint(importedBlueprint);
+      setResult(imported);
+      setTransform(identityTransform());
+      setVisible(true);
+      setMeshReady(true);
+      setBuildStatus('ready');
+      setKeyframes([]);
+      setCurrentFrame(1);
+      setWorkspaceTab('atelier');
+      log(`${file.name} importé : ${imported.triangleCount} triangles réels. Transformation et export locaux disponibles.`, 'success');
+    } catch (caught) {
+      const message = caught instanceof Error ? caught.message : 'Import impossible.';
+      setError(message);
+      log(message, 'error');
+    } finally {
+      const input = document.getElementById('blender-mesh-import') as HTMLInputElement | null;
+      if (input) input.value = '';
+    }
   };
 
   const exportMesh = async (format: 'obj' | 'stl' | 'glb') => {
@@ -342,7 +374,7 @@ export function Blender() {
           <section className="blender-center-column">
             <div className="blender-mode-bar"><div role="group" aria-label="Modes Blender">{(['object', 'edit', 'sculpt'] as const).map((item) => <button type="button" key={item} className={mode === item ? 'active' : ''} onClick={() => setMode(item)}>{item === 'object' ? 'Object' : item === 'edit' ? 'Edit' : 'Sculpt'}</button>)}</div><div role="group" aria-label="Gizmos Blender">{([{ id: 'move', key: 'G', label: 'Move' }, { id: 'rotate', key: 'R', label: 'Rotate' }, { id: 'scale', key: 'S', label: 'Scale' }] as const).map((item) => <button type="button" key={item.id} className={tool === item.id ? 'active' : ''} onClick={() => setTool(item.id)}><kbd>{item.key}</kbd>{item.label}</button>)}</div></div>
             <div className="blender-viewport-wrap">{streamActive && safeStreamUrl ? <div className="blender-stream-frame"><iframe src={safeStreamUrl} title="Stream live Blender Docker" sandbox="allow-scripts allow-same-origin" allow="autoplay; fullscreen" onLoad={() => { setStreamLoaded(true); log('Iframe du stream Blender chargée ; état de connexion non inspectable.', 'info'); }} /><div className="blender-stream-status">{streamLoaded ? 'Iframe chargée · connexion non vérifiée' : 'Chargement du stream externe…'}</div></div> : <BlenderViewport result={result} blueprint={builtBlueprint} mode={mode} tool={tool} transform={transform} visible={visible} material={material} onTransformChange={setTransform} onMeshReady={handleMeshReady} onMessage={(message) => log(message, 'error')} />}</div>
-            <div className="blender-export-bar"><span>EXPORTS DU MAILLAGE COURANT</span><div>{(['obj', 'stl', 'glb'] as const).map((format) => <button type="button" key={format} disabled={!meshReady} onClick={() => void exportMesh(format)}><Download size={13} />.{format.toUpperCase()}</button>)}</div></div>
+            <div className="blender-export-bar"><span>MAILLAGE LOCAL · IMPORT / EXPORT</span><div><label className="blender-import-button"><Upload size={13} />Importer GLB/GLTF/OBJ/STL<input id="blender-mesh-import" className="sr-only" type="file" accept=".glb,.gltf,.obj,.stl" onChange={(event) => void importMesh(event.target.files?.[0])} /></label><button type="button" onClick={() => { setWorkspaceTab('source-docker'); setSourceTab('source'); }}><Play size={13} />Nouveau JSCAD</button>{(['obj', 'stl', 'glb'] as const).map((format) => <button type="button" key={format} disabled={!meshReady} onClick={() => void exportMesh(format)}><Download size={13} />.{format.toUpperCase()}</button>)}</div></div>
             <section className="engine-timeline"><div className="engine-timeline-heading"><div><p className="eyebrow">TIMELINE</p><strong>Frame {currentFrame} / 120</strong></div><div><button type="button" onClick={() => setPlaying((current) => !current)} disabled={!keyframes.length}><Play size={13} />{playing ? 'Pause' : 'Lecture'}</button><button type="button" onClick={addKeyframe} disabled={!meshReady}>+ Keyframe</button></div></div><input aria-label="Frame courant" type="range" min="1" max="120" value={currentFrame} onChange={(event) => seekFrame(event.target.valueAsNumber)} /><div className="engine-timeline-track">{keyframes.length ? keyframes.map((keyframe) => <button type="button" key={keyframe.frame} style={{ left: `${((keyframe.frame - 1) / 119) * 100}%` }} onClick={() => seekFrame(keyframe.frame)} title={`Keyframe frame ${keyframe.frame}`}>◆</button>) : <span>Aucune keyframe · créez-en une pour animer la transformation réelle</span>}</div></section>
           </section>
 

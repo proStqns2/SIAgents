@@ -12,6 +12,13 @@ import { ProjectWorkspace } from './ProjectWorkspace';
 import { EngineHeaderTools } from './EngineHeaderTools';
 import { useEngineRuntimeUrl } from './use-engine-runtime';
 import { validateEngineProject, type EngineProject, type ProjectExecutionResult } from './project-model';
+import {
+  LocalEngineViewport,
+  type LocalEngineAsset,
+  type LocalEngineObject,
+  type LocalEngineShape,
+  type LocalEngineTool,
+} from './LocalEngineViewport';
 
 const engine = engineById('unreal');
 type UnrealItemKind = 'World' | 'Actor' | 'Mesh' | 'Light' | 'Camera';
@@ -24,6 +31,9 @@ const worldItem = (): UnrealItem => ({ id: 'world', name: 'World', kind: 'World'
 export function Unreal() {
   const [workspaceTab, setWorkspaceTab] = useState<EngineWorkspaceView>('project');
   const [items, setItems] = useState<UnrealItem[]>(() => [worldItem()]);
+  const [objects, setObjects] = useState<LocalEngineObject[]>(() => [{ id: 'unreal-ground', name: 'Sol local', shape: 'cube', position: [0, -0.55, 0], rotation: [0, 0, 0], scale: [4, 0.1, 4], color: '#293743', visible: true }]);
+  const [objectSelectedId, setObjectSelectedId] = useState<string | null>(null);
+  const [objectTool, setObjectTool] = useState<LocalEngineTool>('move');
   const [selectedId, setSelectedId] = useState('world');
   const [viewportTab, setViewportTab] = useState<'pbr' | 'stream'>('pbr');
   const [contentFiles, setContentFiles] = useState<ContentFile[]>([]);
@@ -38,6 +48,15 @@ export function Unreal() {
     logSequence.current += 1;
     setLogs((current) => [...current.slice(-39), { id: logSequence.current, text, kind }]);
   }, []);
+
+  const addObject = (shape: LocalEngineShape, asset?: LocalEngineAsset) => {
+    const id = crypto.randomUUID();
+    const object: LocalEngineObject = { id, name: asset ? `Import ${asset.format.toUpperCase()}` : `Objet ${shape}`, shape, position: [0, 0.5, 0], rotation: [0, 0, 0], scale: [1, 1, 1], color: '#9bd3ff', visible: true, asset };
+    setObjects((current) => [...current, object]);
+    setObjectSelectedId(id);
+    log(`${asset ? 'Modèle importé' : `Primitive ${shape}`} ajouté à la scène locale. Unreal Editor non exécuté.`, 'success');
+  };
+  const updateObject = (id: string, patch: Partial<LocalEngineObject>) => setObjects((current) => current.map((object) => object.id === id ? { ...object, ...patch } : object));
 
   const addItem = (kind: Exclude<UnrealItemKind, 'World'>) => {
     const item: UnrealItem = { id: crypto.randomUUID(), name: kind, kind, parentId: 'world' };
@@ -78,10 +97,16 @@ export function Unreal() {
         <EngineReferenceGuide engine="unreal" onOpenProject={() => setWorkspaceTab('project')} onOpenAtelier={() => setWorkspaceTab('atelier')} />
       ) : (
         <>
+      <section className="engine-panel local-engine-panel" aria-label="Atelier 3D local Unreal">
+        <div className="engine-panel-heading"><div><p className="eyebrow">SCÈNE PRO · THREE.JS LOCAL</p><h2>Primitives, import et export GLB</h2></div><span>Aucun runtime Unreal simulé</span></div>
+        <LocalEngineViewport label="Unreal" objects={objects} selectedId={objectSelectedId} tool={objectTool} onToolChange={setObjectTool} onSelect={setObjectSelectedId} onAdd={addObject} onUpdate={updateObject} onLog={log} />
+      </section>
+      <details className="local-engine-scene-note"><summary>Limites Unreal Engine</summary><p>Cet atelier 3D fonctionne dans le navigateur. Compilation, Blueprint et Pixel Streaming exigent un projet Unreal licencié et des serveurs externes ; ils restent distincts et ne sont pas simulés.</p></details>
+
       <div className="unreal-workspace-grid">
         <aside className="engine-panel unreal-outliner"><div className="engine-panel-heading"><div><p className="eyebrow">OUTLINER / LOCAL</p><h2>Acteurs de la scène</h2></div><Layers size={16} /></div><ul className="engine-tree">{items.filter((item) => !item.parentId).map((item) => <li key={item.id} className={selectedId === item.id ? 'tree-selected' : ''}><button type="button" className="tree-node-button" onClick={() => setSelectedId(item.id)}>▾ {item.name} · {item.kind}</button><ul>{items.filter((child) => child.parentId === item.id).map((child) => <li key={child.id} className={selectedId === child.id ? 'tree-selected' : ''}><button type="button" className="tree-node-button" onClick={() => setSelectedId(child.id)}>◇ {child.name} · {child.kind}</button></li>)}</ul></li>)}</ul><div className="unreal-add-actors"><span>Ajouter local</span>{(['Actor', 'Mesh', 'Light', 'Camera'] as const).map((kind) => <button type="button" key={kind} onClick={() => addItem(kind)}><Plus size={12} />{kind}</button>)}</div><p className="engine-help">Outliner éditable localement · non synchronisé avec Unreal Editor.</p></aside>
 
-        <section className="unreal-center-column"><div className="unreal-viewport-tabs" role="tablist"><button role="tab" aria-selected={viewportTab === 'pbr'} onClick={() => setViewportTab('pbr')}><Monitor size={13} />Viewport PBR</button><button role="tab" aria-selected={viewportTab === 'stream'} onClick={() => setViewportTab('stream')}><span className="live-dot" />Pixel Streaming</button></div>{viewportTab === 'pbr' ? <PbrViewport onLog={log} /> : <PixelStream onLog={log} />}</section>
+        <section className="unreal-center-column"><div className="unreal-viewport-tabs" role="tablist"><button role="tab" aria-selected={viewportTab === 'pbr'} onClick={() => setViewportTab('pbr')}><Monitor size={13} />Viewport PBR</button><button role="tab" aria-selected={viewportTab === 'stream'} onClick={() => setViewportTab('stream')}><span className="live-dot" />Pixel Streaming</button></div>{viewportTab === 'pbr' ? <div className="unreal-external-viewport-note"><PbrViewport onLog={log} /><p>Le viewport PBR ci-dessous est un aperçu local séparé. La scène interactive ci-dessus permet les transformations et l’export GLB.</p></div> : <PixelStream onLog={log} />}</section>
 
         <aside className="engine-panel unreal-details"><div className="engine-panel-heading"><div><p className="eyebrow">DETAILS PANEL</p><h2>{selectedItem?.name ?? 'Aucune sélection'}</h2></div><span>{selectedItem?.kind}</span></div>{selectedItem ? <div className="unreal-details-content"><label className="engine-field"><span>Nom local</span><input value={selectedItem.name} onChange={(event) => setItems((current) => current.map((item) => item.id === selectedItem.id ? { ...item, name: event.target.value } : item))} /></label><label className="engine-field"><span>Type</span><input value={selectedItem.kind} readOnly /></label><div className="unreal-detail-row"><span>Parent</span><strong>{items.find((item) => item.id === selectedItem.parentId)?.name ?? '—'}</strong></div><div className="unreal-detail-row"><span>Synchronisation</span><strong>Non connectée</strong></div><p className="engine-help">Les propriétés sont locales à cette page. Elles ne modifient pas un niveau Unreal.</p></div> : <p className="engine-muted">Sélectionnez un élément de l’Outliner.</p>}{selectedContent && <div className="unreal-content-details"><p className="eyebrow">CONTENT SELECTION</p><strong>{selectedContent.name}</strong><span>{selectedContent.size.toLocaleString('fr-FR')} octets</span><span>Modification locale : {new Date(selectedContent.modified).toLocaleString('fr-FR')}</span></div>}</aside>
       </div>

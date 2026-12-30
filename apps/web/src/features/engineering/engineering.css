@@ -13,6 +13,11 @@
 .atelier-chat .chat-assistant { color: var(--accent); }
 .chat-actions { display: flex; justify-content: flex-end; }
 .chat-actions .button { margin-top: 7px; padding: 5px 8px; font-size: .72rem; }
+.ai-provider-health { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.ai-provider-health .button { margin-top: 0; padding: 5px 8px; font-size: .68rem; }
+.ai-provider-health small { flex: 1 1 12rem; color: var(--text-muted); font-size: .66rem; line-height: 1.45; overflow-wrap: anywhere; }
+.ai-provider-health small.is-success { color: var(--success); }
+.ai-provider-health small.is-error { color: var(--danger); }
 .atelier-grid textarea, .atelier-grid select, .atelier-grid input { color: var(--text-primary); background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 7px; padding: 9px; }
 .atelier-grid .button, .hitl-panel .button { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-color); border-radius: 7px; padding: 9px 13px; color: var(--text-primary); background: var(--panel-soft); text-decoration: none; }
 .atelier-grid .button-primary, .hitl-panel .button-primary { background: var(--primary-color); color: var(--accent-contrast); border-color: var(--primary-color); }
