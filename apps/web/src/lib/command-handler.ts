@@ -8,6 +8,7 @@ import {
 } from '@nexus-cad/unified-kernel';
 import { useDocumentStore } from '../store/document-store';
 import { useUiStore } from '../store/ui-store';
+import { downloadDocument } from './persistence';
 import { commandSuggestions, resolveCommand } from './command-registry';
 import {
   createArc,
@@ -68,7 +69,17 @@ function addCreated(entity: Entity, started: number): CommandResult {
 }
 
 function unavailable(commandName: string, started: number): CommandResult {
-  return result('rejected', `Bientôt — ${commandName} n’est pas encore connecté.`, [], started);
+  return result('rejected', `Non connecté — ${commandName} nécessite une implémentation géométrique spécifique.`, [], started);
+}
+
+function openEngineering(
+  ui: ReturnType<typeof useUiStore.getState>,
+  domain: 'cad3d' | 'mechanical' | 'electronics' | 'multi',
+  message: string,
+  started: number,
+): CommandResult {
+  ui.requestEngineering(domain);
+  return result('ok', message, [], started);
 }
 
 /** Exécute une commande CLI sans jamais simuler une opération indisponible. */
@@ -196,6 +207,62 @@ export function executeCommand(input: string): CommandResult {
         ? result('ok', `Déplacement de ${ids.length} entité(s).`, ids, started)
         : result('error', store.lastError ?? 'Déplacement refusé', [], started);
     }
+    case 'COPY': {
+      const dx = number(args[0]) ?? 10;
+      const dy = number(args[1]) ?? 0;
+      if (args.length > 2) return result('error', command.usage, [], started);
+      const ok = store.copySelected(dx, dy);
+      const next = useDocumentStore.getState();
+      return ok
+        ? result('ok', `Copie de ${next.selectedEntityIds.length} entité(s).`, next.selectedEntityIds, started)
+        : result('error', next.lastError ?? 'Copie refusée', [], started);
+    }
+    case 'ROTATE': {
+      const angle = number(args[0]) ?? 15;
+      if (args.length > 1) return result('error', command.usage, [], started);
+      const ok = store.rotateSelected((angle * Math.PI) / 180);
+      return ok
+        ? result('ok', `Rotation de ${angle}° appliquée à la sélection.`, store.selectedEntityIds, started)
+        : result('error', store.lastError ?? 'Rotation refusée', [], started);
+    }
+    case 'SCALE': {
+      const factor = number(args[0]) ?? 2;
+      if (args.length > 1) return result('error', command.usage, [], started);
+      const ok = store.scaleSelected(factor);
+      return ok
+        ? result('ok', `Mise à l’échelle ×${factor} appliquée.`, store.selectedEntityIds, started)
+        : result('error', store.lastError ?? 'Mise à l’échelle refusée', [], started);
+    }
+    case 'MIRROR': {
+      const axis = (args[0] ?? 'x').toLowerCase();
+      if (axis !== 'x' && axis !== 'y') return result('error', 'MIRROR attend x ou y.', [], started);
+      const ok = store.mirrorSelected(axis);
+      return ok
+        ? result('ok', `Symétrie ${axis.toUpperCase()} appliquée.`, store.selectedEntityIds, started)
+        : result('error', store.lastError ?? 'Symétrie refusée', [], started);
+    }
+    case 'BLOCK': {
+      const name = args.join(' ').trim() || `BLOC_${store.document.blocks.length + 1}`;
+      const ok = store.createBlockFromSelection(name);
+      return ok
+        ? result('ok', `Bloc « ${name} » créé depuis la sélection.`, store.selectedEntityIds, started)
+        : result('error', store.lastError ?? 'Création de bloc refusée', [], started);
+    }
+    case 'INSERT': {
+      const query = args.join(' ').trim().toLowerCase();
+      const block = query
+        ? store.document.blocks.find((item) => item.id.toLowerCase() === query || item.name.toLowerCase() === query)
+        : undefined;
+      if (!block) {
+        ui.setDrawerMode('blocks');
+        return result('ok', query ? `Bloc « ${args.join(' ')} » introuvable. Bibliothèque ouverte.` : 'Bibliothèque de blocs ouverte.', [], started);
+      }
+      const ok = store.insertBlock(block.id, { x: block.basePoint.x + 10, y: block.basePoint.y });
+      const next = useDocumentStore.getState();
+      return ok
+        ? result('ok', `Instance de « ${block.name} » insérée.`, next.selectedEntityIds, started)
+        : result('error', next.lastError ?? 'Insertion refusée', [], started);
+    }
     case 'ERASE': {
       const ids = store.selectedEntityIds;
       const ok = store.deleteSelected();
@@ -213,6 +280,27 @@ export function executeCommand(input: string): CommandResult {
       store.redo();
       return result('ok', 'Transaction rétablie.', [], started);
     }
+    case 'SOLVE':
+      return openEngineering(ui, 'multi', 'Atelier ouvert : analyses mécaniques et multi-domaines disponibles.', started);
+    case 'SIMULATE':
+      return openEngineering(ui, 'multi', 'Atelier ouvert : simulations et analyses multi-domaines.', started);
+    case 'EXTRUDE':
+    case 'REVOLVE':
+    case 'SWEEP':
+    case 'LOFT':
+      return openEngineering(ui, 'cad3d', `${command.name} : ouvrez l’Atelier CAD 3D pour définir le blueprint et valider le résultat.`, started);
+    case 'GEN3D':
+    case 'AI':
+      return openEngineering(ui, 'cad3d', `${command.name} : Atelier IA ouvert avec inspection HITL obligatoire.`, started);
+    case 'EXPORT': {
+      const outcome = downloadDocument(store.document);
+      return outcome.ok
+        ? result('ok', outcome.message, [], started)
+        : result('error', outcome.message, [], started);
+    }
+    case 'IMPORT':
+      ui.setDrawerMode('xrefs');
+      return result('ok', 'Importeur JSON local ouvert.', [], started);
     case 'LAYER':
       ui.setDrawerMode('layers');
       return result('ok', 'Gestionnaire de calques ouvert.', [], started);

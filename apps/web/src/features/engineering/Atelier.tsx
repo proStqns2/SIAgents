@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { Link } from '@tanstack/react-router';
+import { Link, useSearch } from '@tanstack/react-router';
 import {
   BlueprintDomainSchema,
   EngineeringBlueprintSchema,
@@ -24,9 +24,13 @@ type InspectorTab = 'summary' | 'json' | 'diff';
 export function Atelier() {
   const { active, accept, undo, redo, lastError, clearError } = useEngineeringStore();
   const documentRevision = useDocumentStore((state) => state.document.revision);
+  const search = useSearch({ from: '/studio/engineering' });
   const [prompt, setPrompt] = useState('');
   const [importJson, setImportJson] = useState('');
-  const [domain, setDomain] = useState<BlueprintDomain>('cad3d');
+  const [domain, setDomain] = useState<BlueprintDomain>(() => {
+    const parsed = BlueprintDomainSchema.safeParse(search.domain);
+    return parsed.success ? parsed.data : 'cad3d';
+  });
   const [image, setImage] = useState<EngineeringImage | null>(null);
   const [pending, setPending] = useState(false);
   const [proposal, setProposal] = useState<EngineeringBlueprint | null>(null);
@@ -34,6 +38,12 @@ export function Atelier() {
   const [changes, setChanges] = useState<BlueprintDiffEntry[]>([]);
   const [messages, setMessages] = useState<ConsoleMessage[]>([]);
   const [tab, setTab] = useState<InspectorTab>('summary');
+
+  useEffect(() => {
+    const parsed = BlueprintDomainSchema.safeParse(search.domain);
+    if (parsed.success) setDomain(parsed.data);
+  }, [search.domain]);
+
   const log = (text: string, level: ConsoleMessage['level'] = 'info') =>
     setMessages((current) => [...current, { level, text }]);
 

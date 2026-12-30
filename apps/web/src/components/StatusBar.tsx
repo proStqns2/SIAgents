@@ -4,13 +4,13 @@ import { useDocumentStore } from '../store/document-store';
 import { useUiStore, type StatusToggle } from '../store/ui-store';
 import { SyncStatusBadge } from './SyncStatus';
 
-const TOGGLES: Array<{ id: StatusToggle; label: string; available: boolean }> = [
-  { id: 'osnap', label: 'OSNAP', available: true },
-  { id: 'otrack', label: 'OTRACK', available: false },
-  { id: 'ortho', label: 'ORTHO', available: true },
-  { id: 'polar', label: 'POLAR', available: true },
-  { id: 'grid', label: 'GRID', available: true },
-  { id: 'snap', label: 'SNAP', available: true },
+const TOGGLES: Array<{ id: StatusToggle; label: string }> = [
+  { id: 'osnap', label: 'OSNAP' },
+  { id: 'otrack', label: 'OTRACK' },
+  { id: 'ortho', label: 'ORTHO' },
+  { id: 'polar', label: 'POLAR' },
+  { id: 'grid', label: 'GRID' },
+  { id: 'snap', label: 'SNAP' },
 ];
 
 export function StatusBar() {
@@ -61,12 +61,11 @@ export function StatusBar() {
             key={toggle.id}
             type="button"
             className={`status-toggle ${status[toggle.id] ? 'active' : ''}`}
-            disabled={!toggle.available}
             onClick={() => toggleStatus(toggle.id)}
-            title={toggle.available ? toggle.label : `${toggle.label} — Bientôt`}
+            title={toggle.label}
+            aria-pressed={status[toggle.id]}
           >
             {toggle.label}
-            {!toggle.available && <span className="status-soon">Bientôt</span>}
           </button>
         ))}
       </div>

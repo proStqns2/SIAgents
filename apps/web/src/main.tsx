@@ -68,7 +68,14 @@ function RootLayout() {
 const rootRoute = createRootRoute({ component: RootLayout });
 const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: HubRoute });
 const cad2dRoute = createRoute({ getParentRoute: () => rootRoute, path: '/studio/cad-2d', component: App });
-const atelierRoute = createRoute({ getParentRoute: () => rootRoute, path: '/studio/engineering', component: AtelierRoute });
+const atelierRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/studio/engineering',
+  component: AtelierRoute,
+  validateSearch: (search: Record<string, unknown>): { domain?: string } => ({
+    domain: typeof search.domain === 'string' ? search.domain : undefined,
+  }),
+});
 const robotBuilderRoute = createRoute({ getParentRoute: () => rootRoute, path: '/studio/robot-builder', component: RobotBuilderRoute });
 const roboticsIntroRoute = createRoute({ getParentRoute: () => rootRoute, path: '/robotics', component: RoboticsIntroRoute });
 const doomSolutionsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/doom-solutions', component: RoboticsIntroRoute });

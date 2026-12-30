@@ -4,6 +4,7 @@ import { HealthSchema } from '@nexus-cad/unified-kernel';
 import { getVersionMetadata } from './build-metadata.js';
 import { generateEngineering } from './ai/generate-engineering.js';
 import { getArenaHealth } from './ai/health.js';
+import { getHuggingFaceHealth } from './ai/huggingface.js';
 import { toAiErrorResponse } from './ai/errors.js';
 import { syncOperations, toSyncErrorResponse } from './sync.js';
 import { signPrivateAsset } from './assets.js';
@@ -74,6 +75,8 @@ app.post('/api/ai/generate-engineering', async (request, reply) => {
 });
 
 app.get('/api/ai/health', async () => getArenaHealth());
+
+app.get('/api/ai/huggingface/health', async () => getHuggingFaceHealth());
 
 app.post('/api/sync/operations', async (request, reply) => {
   try {

@@ -10,9 +10,9 @@ const define = (
 ): CommandMeta => ({ name, aliases, summary, usage, category, available });
 
 /**
- * Registre unique des commandes. `available: false` impose le badge Bientôt
- * dans la console et retourne un statut rejected plutôt que de simuler un
- * résultat.
+ * Registre unique des commandes. Les commandes réellement connectées sont
+ * proposées dans la palette ; les opérations encore non implémentées ne sont
+ * jamais présentées comme des résultats réussis.
  */
 export const COMMAND_REGISTRY: CommandMeta[] = [
   define('LINE', ['L'], 'Tracer une ligne', 'LINE x1,y1 x2,y2 — ou L puis deux clics', 'draw'),
@@ -23,10 +23,10 @@ export const COMMAND_REGISTRY: CommandMeta[] = [
   define('POINT', ['PT'], 'Placer un point', 'POINT x,y', 'draw'),
   define('TEXT', ['T'], 'Ajouter du texte', 'TEXT x,y "contenu"', 'annotate'),
   define('MOVE', ['M'], 'Déplacer la sélection', 'M puis glisser — ou M dx dy', 'modify'),
-  define('COPY', ['CO'], 'Copier la sélection', 'Copie paramétrique', 'modify', false),
-  define('ROTATE', ['RO'], 'Pivoter la sélection', 'Rotation autour d’un point de base', 'modify', false),
-  define('SCALE', ['SC'], 'Mettre à l’échelle', 'Mise à l’échelle paramétrique', 'modify', false),
-  define('MIRROR', ['MI'], 'Symétrie', 'Symétrie par rapport à un axe', 'modify', false),
+  define('COPY', ['CO'], 'Copier la sélection', 'COPY dx dy — copie la sélection', 'modify'),
+  define('ROTATE', ['RO'], 'Pivoter la sélection', 'ROTATE angleDegrés — autour du centre', 'modify'),
+  define('SCALE', ['SC'], 'Mettre à l’échelle', 'SCALE facteur — autour du centre', 'modify'),
+  define('MIRROR', ['MI'], 'Symétrie', 'MIRROR x ou MIRROR y', 'modify'),
   define('ERASE', ['E'], 'Effacer la sélection', 'E — supprime les entités sélectionnées', 'modify'),
   define('TRIM', ['TR'], 'Rogner', 'Trim entre deux frontières', 'modify', false),
   define('EXTEND', ['EX'], 'Prolonger', 'Extend jusqu’à une frontière', 'modify', false),
@@ -37,21 +37,21 @@ export const COMMAND_REGISTRY: CommandMeta[] = [
   define('REDO', ['RED'], 'Rétablir', 'Red ou Ctrl+Y', 'modify'),
   define('LAYER', ['LA'], 'Gérer les calques', 'LA — ouvre le gestionnaire de calques', 'layers'),
   define('PROPERTIES', ['PR'], 'Inspecter les propriétés', 'PR — ouvre les propriétés', 'layers'),
-  define('BLOCK', ['B'], 'Créer un bloc', 'Bibliothèque de blocs', 'layers', false),
-  define('INSERT', ['I'], 'Insérer un bloc', 'Insertion d’une référence', 'layers', false),
+  define('BLOCK', ['B'], 'Créer un bloc', 'BLOC nom — crée un bloc depuis la sélection', 'layers'),
+  define('INSERT', ['I'], 'Insérer un bloc', 'INSERT nomOuId — insère une instance', 'layers'),
   define('PAN', ['P'], 'Déplacer la vue', 'P puis glisser, ou molette + glisser', 'view'),
   define('ZOOM', ['Z'], 'Zoomer', 'Z puis cadres — molette pour zoom continu', 'view'),
   define('REGEN', ['RG'], 'Régénérer le rendu', 'RG — synchronise le viewport', 'view'),
-  define('SOLVE', ['SV'], 'Exécuter un solveur', 'SVD, RK4 ou SPICE via worker', 'labs', false),
-  define('SIMULATE', ['SIM'], 'Lancer une simulation', 'Simulation domain-specific', 'labs', false),
-  define('EXTRUDE', ['EXT'], 'Extruder une esquisse', 'Extrusion paramétrique 3D', 'labs', false),
-  define('REVOLVE', ['REV'], 'Révolution', 'Révolution paramétrique 3D', 'labs', false),
-  define('SWEEP', ['SW'], 'Balayer', 'Balayage paramétrique 3D', 'labs', false),
-  define('LOFT', ['LO'], 'Construire un loft', 'Loft paramétrique 3D', 'labs', false),
-  define('GEN3D', ['G3'], 'Générer en 3D', 'Mode paramétrique ou mesh IA', 'ai', false),
-  define('EXPORT', ['EXP'], 'Exporter le document', 'DXF, SVG, STL, GLTF ou OBJ', 'io', false),
-  define('IMPORT', ['IMP'], 'Importer un fichier', 'Import industriel', 'io', false),
-  define('AI', ['IA'], 'Agents IA neuro-symboliques', 'IR Zod + orchestrateur d’agents', 'ai', false),
+  define('SOLVE', ['SV'], 'Ouvrir les solveurs', 'SV — ouvre l’Atelier et ses analyses', 'labs'),
+  define('SIMULATE', ['SIM'], 'Ouvrir la simulation', 'SIM — ouvre les analyses multi-domaines', 'labs'),
+  define('EXTRUDE', ['EXT'], 'Extruder en 3D', 'EXT — ouvre l’Atelier CAD 3D', 'labs'),
+  define('REVOLVE', ['REV'], 'Révolution', 'REV — ouvre l’Atelier CAD 3D', 'labs'),
+  define('SWEEP', ['SW'], 'Balayer', 'SW — ouvre l’Atelier CAD 3D', 'labs'),
+  define('LOFT', ['LO'], 'Construire un loft', 'LO — ouvre l’Atelier CAD 3D', 'labs'),
+  define('GEN3D', ['G3'], 'Générer en 3D', 'G3 — ouvre la génération avec HITL', 'ai'),
+  define('EXPORT', ['EXP'], 'Exporter le document', 'EXP — télécharge le JSON local validé', 'io'),
+  define('IMPORT', ['IMP'], 'Importer un fichier', 'IMP — ouvre l’import JSON local', 'io'),
+  define('AI', ['IA'], 'Agents IA neuro-symboliques', 'IA — ouvre l’Atelier avec HITL', 'ai'),
 ];
 
 export const COMMAND_BY_NAME = new Map<CommandName, CommandMeta>(
@@ -83,8 +83,9 @@ export function resolveCommand(input: string): ResolvedCommand | null {
 
 export function commandSuggestions(query: string, limit = 8): CommandMeta[] {
   const normalized = query.trim().toUpperCase();
-  if (!normalized) return COMMAND_REGISTRY.filter((command) => command.available).slice(0, limit);
-  return COMMAND_REGISTRY.filter(
+  const available = COMMAND_REGISTRY.filter((command) => command.available);
+  if (!normalized) return available.slice(0, limit);
+  return available.filter(
     (command) =>
       command.name.startsWith(normalized) || command.aliases.some((alias) => alias.startsWith(normalized)),
   ).slice(0, limit);

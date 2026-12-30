@@ -505,3 +505,26 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
   .top-actions .atelier-link, .account-entry-link, .settings-entry-link { transition: none; }
   .top-actions .atelier-link:hover, .account-entry-link:hover, .settings-entry-link:hover { transform: none; }
 }
+
+/* Contrôles des panneaux fonctionnels du CAD. */
+.transform-controls, .layer-form, .annotation-coordinates, .blocks-panel, .xrefs-panel,
+.annotations-panel, .script-panel, .agents-panel { display: grid; gap: .55rem; }
+.transform-controls { grid-template-columns: 1fr 1fr; margin: .75rem 0; }
+.transform-controls label, .blocks-panel label, .annotations-panel label, .script-panel label,
+.material-section label { display: grid; gap: .25rem; color: var(--text-muted); font-size: .65rem; }
+.transform-controls input, .blocks-panel input, .annotations-panel input, .script-panel input,
+.material-section input { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--border-strong); border-radius: .3rem; padding: .4rem; color: var(--text-primary); background: var(--surface-input); }
+.transform-controls .danger-button { grid-column: 1 / -1; }
+.block-list, .annotation-list { display: grid; gap: .4rem; margin-top: .65rem; }
+.block-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem 0; border-bottom: 1px solid var(--border); }
+.block-row span { min-width: 0; }
+.block-row strong, .block-row small { display: block; overflow: hidden; text-overflow: ellipsis; }
+.block-row small { margin-top: .2rem; color: var(--text-muted); font-size: .6rem; }
+.annotation-coordinates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.script-output { min-height: 4rem; padding: .55rem; border: 1px solid var(--border); border-radius: .35rem; color: var(--text-secondary); background: var(--surface-deep); font: .65rem/1.5 var(--font-mono); white-space: pre-wrap; }
+.drawer-error.notice { color: var(--accent); }
+.xrefs-panel input[type='file'] { max-width: 100%; color: var(--text-secondary); font-size: .65rem; }
+@media (max-width: 520px) {
+  .transform-controls { grid-template-columns: 1fr; }
+  .transform-controls .danger-button { grid-column: auto; }
+}

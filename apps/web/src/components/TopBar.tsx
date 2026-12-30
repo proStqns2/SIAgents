@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { ArenaHealthSchema } from '@nexus-cad/unified-kernel';
 import { useDocumentStore } from '../store/document-store';
 import { useUiStore } from '../store/ui-store';
@@ -10,11 +10,11 @@ import { SiteIcon } from './SiteIcon';
 import { AccountButton } from './AccountButton';
 
 const LABS = [
-  { id: 'general', label: 'Général · 2D', available: true },
-  { id: 'mechanical', label: 'Mécanique · Bientôt', available: false },
-  { id: 'electronics', label: 'Électronique · Bientôt', available: false },
-  { id: 'aerospace', label: 'Aérospatiale · Bientôt', available: false },
-  { id: 'generative', label: '3D générative · Bientôt', available: false },
+  { id: 'general', label: 'Général · 2D', to: '/studio/cad-2d' as const },
+  { id: 'mechanical', label: 'Mécanique', to: '/studio/engineering' as const, domain: 'mechanical' as const },
+  { id: 'electronics', label: 'Électronique', to: '/studio/engineering' as const, domain: 'electronics' as const },
+  { id: 'aerospace', label: 'Aérospatiale · multi', to: '/studio/engineering' as const, domain: 'multi' as const },
+  { id: 'generative', label: '3D générative', to: '/studio/engineering' as const, domain: 'cad3d' as const },
 ];
 
 export function TopBar() {
@@ -22,6 +22,7 @@ export function TopBar() {
   const replaceDocument = useDocumentStore((state) => state.replaceDocument);
   const theme = useUiStore((state) => state.theme);
   const setCommandPaletteOpen = useUiStore((state) => state.setCommandPaletteOpen);
+  const navigate = useNavigate();
   const fileInput = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [lab, setLab] = useState('general');
@@ -59,17 +60,24 @@ export function TopBar() {
 
   return (
     <header className="top-bar">
-      <Link to="/" className="top-brand" aria-label="RYAD INDUSTRIES · retour au Hub">
+      <Link to="/" className="top-brand" aria-label="SI Agents · retour au Hub">
         <img className="top-brand-logo" src="/home/ryad-industries.webp" width="1600" height="206" alt="RYAD INDUSTRIES" />
-        <span><strong>RYAD</strong><small>DOOM SOLUTIONS</small></span>
+        <span><strong>SI AGENTS</strong><small>CINEMATICS INDUSTRIES</small></span>
       </Link>
       <div className="breadcrumb" aria-label="Fil d’Ariane">
         <span>Workspace</span><b>›</b><span>Project</span><b>›</b><strong>{document.meta.name}</strong>
       </div>
       <label className="lab-selector">
         <span className="sr-only">Laboratoire actif</span>
-        <select value={lab} onChange={(event) => setLab(event.target.value)}>
-          {LABS.map((item) => <option key={item.id} value={item.id} disabled={!item.available}>{item.label}</option>)}
+        <select value={lab} onChange={(event) => {
+          const nextLab = event.target.value;
+          setLab(nextLab);
+          const selected = LABS.find((item) => item.id === nextLab);
+          if (!selected) return;
+          if (selected.to === '/studio/cad-2d') void navigate({ to: selected.to });
+          else void navigate({ to: selected.to, search: { domain: 'domain' in selected ? selected.domain : 'cad3d' } });
+        }}>
+          {LABS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
         </select>
       </label>
       <div className="top-actions">

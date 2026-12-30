@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from 'react';
+import { useNavigate } from '@tanstack/react-router';
 import {
   clamp,
   distance,
@@ -45,6 +46,7 @@ function samePoint(a: Vec2, b: Vec2): boolean {
 }
 
 export function Viewport() {
+  const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const document = useDocumentStore((state) => state.document);
@@ -118,7 +120,7 @@ export function Viewport() {
     }
     if (!anchor) return point;
     const delta = { x: point.x - anchor.x, y: point.y - anchor.y };
-    if (status.ortho) {
+    if (status.ortho || status.otrack) {
       if (Math.abs(delta.x) >= Math.abs(delta.y)) point = { x: point.x, y: anchor.y };
       else point = { x: anchor.x, y: point.y };
     } else if (status.polar) {
@@ -489,7 +491,7 @@ export function Viewport() {
       <div className="viewport-toolbar">
         <div className="mode-switch">
           <button type="button" className="active">2D Drafting · Ortho</button>
-          <button type="button" disabled>3D Lab <span className="soon-badge">Bientôt</span></button>
+          <button type="button" onClick={() => void navigate({ to: '/studio/engineering', search: { domain: 'cad3d' } })}>3D Lab</button>
         </div>
         <div className="viewport-actions">
           {activeTool === 'text' && <input className="text-input" value={textValue} onChange={(event) => setTextValue(event.target.value)} placeholder="Contenu du texte…" aria-label="Contenu du texte" />}
@@ -545,10 +547,9 @@ export function Viewport() {
           ))}
         </div>
       )}
-      <div className="view-cube" aria-label="ViewCube — 3D Bientôt">
-        <span>2D</span>
-        <div><button type="button" disabled>Top</button><button type="button" disabled>Front</button><button type="button" disabled>Right</button><button type="button" disabled>Iso</button></div>
-        <small className="soon-badge">Bientôt</small>
+      <div className="view-cube" aria-label="Navigation dans le document">
+        <span>3D</span>
+        <div><button type="button" onClick={() => void navigate({ to: '/studio/engineering', search: { domain: 'cad3d' } })}>Atelier</button><button type="button" onClick={requestZoomExtents}>Fit</button></div>
       </div>
       <div className="viewport-hint">Clic droit : OSNAP · Molette : zoom · Échap : annuler</div>
     </main>

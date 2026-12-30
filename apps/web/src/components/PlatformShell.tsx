@@ -67,9 +67,9 @@ export function PlatformShell({ children, active, className = '' }: {
   return (
     <div className={`platform-shell theme-${theme} ${className}`.trim()} data-theme={theme}>
       <header className="platform-header">
-        <Link to="/" className="platform-brand" aria-label="RYAD INDUSTRIES · retour au Hub">
+        <Link to="/" className="platform-brand" aria-label="SI Agents · retour au Hub">
           <img className="platform-brand-logo" src="/home/ryad-industries.webp" width="1600" height="206" alt="RYAD INDUSTRIES" fetchPriority="high" />
-          <span><strong>RYAD INDUSTRIES</strong><small>DOOM SOLUTIONS</small></span>
+          <span><strong>SI AGENTS</strong><small>CINEMATICS INDUSTRIES</small></span>
         </Link>
         <nav className="platform-nav" aria-label="Navigation principale">
           {NAVIGATION.map((item) => (
