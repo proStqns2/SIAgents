@@ -2,6 +2,10 @@ import { expect, test } from '@playwright/test';
 
 test('shell vierge, CLI réelle et canari sans erreur console', async ({ page }) => {
   const errors: string[] = [];
+  const syncRequests: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/sync/operations') syncRequests.push(request.url());
+  });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
@@ -31,5 +35,7 @@ test('shell vierge, CLI réelle et canari sans erreur console', async ({ page })
     () => document.documentElement.scrollWidth > window.innerWidth,
   );
   expect(hasHorizontalOverflow).toBe(false);
+  await expect(page.locator('.status-bar .sync-status')).toContainText('Local');
+  expect(syncRequests).toEqual([]);
   expect(errors).toEqual([]);
 });

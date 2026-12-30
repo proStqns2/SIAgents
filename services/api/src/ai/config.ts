@@ -40,7 +40,9 @@ function normalizeBaseUrl(value: string, env: NodeJS.ProcessEnv): string {
 
 /** Lit la configuration serveur sans jamais la sérialiser dans une réponse. */
 export function getArenaConfig(env: NodeJS.ProcessEnv = process.env): ArenaConfig {
-  const apiKey = env.ARENA_API_KEY?.trim();
+  // Arena_API est l’ancien nom de la variable Vercel. La lecture reste
+  // strictement serveur ; ARENA_API_KEY est le nom recommandé pour les nouveaux déploiements.
+  const apiKey = (env.ARENA_API_KEY?.trim() || env.Arena_API?.trim()) ?? '';
   if (!apiKey) {
     throw new AiHttpError(401, 'ARENA_KEY_MISSING', 'ARENA_API_KEY n’est pas configurée côté serveur.');
   }

@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router';
-import { useReducedMotion } from '@nexus-cad/motion';
 import {
   ArrowRight,
   Box,
@@ -11,6 +10,7 @@ import {
 } from '@nexus-cad/icons';
 import { PlatformShell } from '../../components/PlatformShell';
 import { SiteIcon } from '../../components/SiteIcon';
+import { HomeFilm } from './HomeFilm';
 import { SyncStatusBadge, useSyncStatus } from '../../components/SyncStatus';
 import { useDocumentStore } from '../../store/document-store';
 import './hub.css';
@@ -45,8 +45,8 @@ const WORKSPACES = [
   },
   {
     to: '/robotics',
-    eyebrow: '04 · ROBOTICS LAB',
-    title: 'Robot Lab',
+    eyebrow: '04 · DOOM SOLUTIONS',
+    title: 'Doom Solutions',
     description: 'Design 3D, électronique, code Arduino et simulation physique.',
     image: '/robotics/robot-grid.png',
     icon: 'assembly',
@@ -57,7 +57,6 @@ const WORKSPACES = [
 export function Hub() {
   const cadDocument = useDocumentStore((state) => state.document);
   const sync = useSyncStatus();
-  const reducedMotion = useReducedMotion();
   const engineeringTitle = cadDocument.engineeringBlueprint?.title;
 
   return (
@@ -65,14 +64,14 @@ export function Hub() {
       <div className="hub-page">
         <section className="hub-hero">
           <div className="hub-hero-copy">
-            <p className="eyebrow"><span className="live-dot" /> OBSIDIAN RIM-LIGHT · ENGINEERING OS</p>
+            <p className="eyebrow"><span className="live-dot" /> RYAD INDUSTRIES · DOOM SOLUTIONS</p>
             <h1>Concevoir avec<br /><span>précision.</span></h1>
             <p className="hub-lead">Un environnement d’ingénierie deterministic-first pour passer du croquis au solide, puis à un workflow vérifiable.</p>
             <div className="hub-hero-actions">
               <Link to="/studio/cad-2d" className="hub-action hub-action-primary">Ouvrir l’atelier <ArrowRight size={16} aria-hidden="true" /></Link>
               <Link to="/workflow" className="hub-action">Construire un DAG <GitBranch size={16} aria-hidden="true" /></Link>
               <Link to="/engines" className="hub-action">Ouvrir les moteurs <Box size={16} aria-hidden="true" /></Link>
-              <Link to="/robotics" className="hub-action"><SiteIcon name="robot-logo" size={17} /> Robot Lab</Link>
+              <Link to="/robotics" className="hub-action"><SiteIcon name="robot-logo" size={17} /> Doom Solutions</Link>
             </div>
             <div className="hub-hero-meta">
               <span><CheckCircle2 size={14} aria-hidden="true" /> Zod v4</span>
@@ -80,22 +79,11 @@ export function Hub() {
               <span><CheckCircle2 size={14} aria-hidden="true" /> HITL</span>
             </div>
           </div>
-          <div className="hub-hero-visual">
-            <picture>
-              <source media="(max-width: 768px)" srcSet="/assets/theme/hero-1280.webp" />
-              <img src="/assets/theme/hero-1920.webp" width="1920" height="1080" alt="Composition technique Obsidian avec halo froid et lignes de blueprint" fetchPriority="high" />
-            </picture>
-            {!reducedMotion && (
-              <video className="hub-hero-video" controls preload="none" playsInline poster="/assets/theme/hero-1280.webp" aria-label="Animation du halo Obsidian">
-                <source src="/assets/theme/hero-1280.mp4" type="video/mp4" />
-              </video>
-            )}
-            <div className="hero-visual-label"><span>RIM / 01</span><span>1920 × 1080</span></div>
-          </div>
+          <HomeFilm />
         </section>
 
         <section className="hub-section" aria-labelledby="workspaces-title">
-          <div className="section-heading"><div><p className="eyebrow">WORKSPACES / 04</p><h2 id="workspaces-title">Un geste. Quatre environnements.</h2></div><span className="section-index">NEXUS / LAB</span></div>
+          <div className="section-heading"><div><p className="eyebrow">WORKSPACES / 04</p><h2 id="workspaces-title">Un geste. Quatre environnements.</h2></div><span className="section-index">RYAD / DOOM SOLUTIONS</span></div>
           <div className="workspace-grid">
             {WORKSPACES.map((workspace) => {
               return (
@@ -123,7 +111,7 @@ export function Hub() {
           <section className="hub-panel sync-panel" aria-labelledby="sync-title">
             <div className="panel-heading"><div><p className="eyebrow">SYNC / HONEST STATE</p><h2 id="sync-title">La file avant le cloud.</h2></div><CloudOff size={19} aria-hidden="true" /></div>
             <SyncStatusBadge />
-            <p className="panel-copy">IndexedDB conserve les opérations locales. BroadcastChannel porte uniquement la presence éphémère. Supabase distant n’est pas configuré dans cette session.</p>
+            <p className="panel-copy">IndexedDB conserve les opérations locales. BroadcastChannel porte uniquement la présence éphémère. La synchronisation distante Supabase reste optionnelle et se règle dans les Paramètres.</p>
             <div className="sync-detail"><span>File locale</span><strong>{sync.pendingCount}</strong><span>Stockage</span><strong>{sync.storage === 'indexeddb' ? 'IndexedDB' : 'Mémoire'}</strong></div>
           </section>
 
@@ -137,7 +125,7 @@ export function Hub() {
           </section>
         </div>
 
-        <footer className="hub-footer"><span>NEXUS / OBSIDIAN RIM-LIGHT</span><span>Déterminisme avant IA · Aucune géométrie fictive injectée</span></footer>
+        <footer className="hub-footer"><span>RYAD INDUSTRIES / DOOM SOLUTIONS</span><span>Déterminisme avant IA · Aucune géométrie fictive injectée</span></footer>
       </div>
     </PlatformShell>
   );

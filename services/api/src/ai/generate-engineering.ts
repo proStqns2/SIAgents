@@ -10,14 +10,14 @@ import { formatBlueprintError, parseEngineeringBlueprintContent } from './bluepr
 import { AiHttpError, zodIssues } from './errors.js';
 import { buildEngineeringMessages } from './prompt.js';
 
-const TOTAL_TIMEOUT_MS = 5_000;
+const TOTAL_TIMEOUT_MS = 25_000;
 const MAX_REPAIR_ATTEMPTS = 3;
 const MAX_ATTEMPTS = MAX_REPAIR_ATTEMPTS + 1;
 
 export type GenerateEngineeringOptions = ArenaRuntimeOptions;
 
 function timeoutError(): AiHttpError {
-  return new AiHttpError(504, 'ARENA_TIMEOUT', 'Le délai global de génération de 5 secondes est dépassé.');
+  return new AiHttpError(504, 'ARENA_TIMEOUT', 'Le délai global de génération de 25 secondes est dépassé.');
 }
 
 function parseRequest(input: unknown): EngineeringRequest {
@@ -46,7 +46,7 @@ export async function generateEngineering(
     ...options,
     env,
     fetchImpl,
-    timeoutMs: Math.min(5_000, remainingAtStart),
+    timeoutMs: Math.min(25_000, remainingAtStart),
   });
 
   let repair: { previousJson: string; error: string } | undefined;
@@ -60,7 +60,7 @@ export async function generateEngineering(
       ...options,
       env,
       fetchImpl,
-      timeoutMs: Math.min(5_000, remaining),
+      timeoutMs: Math.min(25_000, remaining),
     });
     const parsedBlueprint = parseEngineeringBlueprintContent(chat.content);
     let parseError: AiHttpError | undefined;

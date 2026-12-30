@@ -6,7 +6,7 @@ import { AiHttpError } from './errors.js';
 export async function getArenaHealth(options: ArenaRuntimeOptions = {}): Promise<ArenaHealth> {
   const env = options.env ?? process.env;
   const now = options.now ?? Date.now;
-  const hasKey = Boolean(env.ARENA_API_KEY?.trim());
+  const hasKey = Boolean(env.ARENA_API_KEY?.trim() || env.Arena_API?.trim());
   if (!hasKey) {
     return ArenaHealthSchema.parse({
       configured: false,

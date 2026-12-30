@@ -14,6 +14,7 @@ out/
 
 # Outils locaux temporaires (navigateur, assets, Python)
 .cache/
+google_drive/
 
 # Vite
 .vite/

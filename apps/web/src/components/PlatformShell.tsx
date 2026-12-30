@@ -1,21 +1,18 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { Button } from '@nexus-cad/ui/button';
-import {
-  Command,
-  Moon,
-  Sun,
-} from '@nexus-cad/icons';
+import { Command, Moon, Sun } from '@nexus-cad/icons';
 import { useUiStore } from '../store/ui-store';
 import { toggleTheme } from '../lib/theme';
 import { SyncStatusBadge } from './SyncStatus';
 import { SiteIcon } from './SiteIcon';
+import { AccountButton } from './AccountButton';
 
 const CommandPalette = lazy(() =>
   import('@nexus-cad/ui/command-palette').then((module) => ({ default: module.CommandPalette })),
 );
 
-export type PlatformSection = 'hub' | 'cad2d' | 'engineering' | 'workflow' | 'engines';
+export type PlatformSection = 'hub' | 'cad2d' | 'engineering' | 'workflow' | 'engines' | 'robotics' | 'settings' | 'auth';
 
 const NAVIGATION = [
   { to: '/', id: 'hub', label: 'Hub', icon: 'agents' },
@@ -23,6 +20,7 @@ const NAVIGATION = [
   { to: '/studio/engineering', id: 'engineering', label: 'Atelier 3D', icon: 'cad-3d' },
   { to: '/workflow', id: 'workflow', label: 'Workflow', icon: 'workflow' },
   { to: '/engines', id: 'engines', label: 'Engines', icon: 'simulation' },
+  { to: '/robotics', id: 'robotics', label: 'Doom Solutions', icon: 'robot-logo' },
 ] as const;
 
 export function PlatformShell({ children, active, className = '' }: {
@@ -53,25 +51,25 @@ export function PlatformShell({ children, active, className = '' }: {
       onSelect: () => { void navigate({ to: item.to }); },
     })),
     {
-      id: 'nav-robotics',
-      label: 'Ouvrir Robot Lab',
-      description: 'Introduction et atelier robotique',
-      onSelect: () => { void navigate({ to: '/robotics' }); },
-    },
-    {
       id: 'theme-toggle',
       label: 'Basculer le thème',
       description: theme === 'dark' ? 'Activer Blueprint clair' : 'Activer Obsidian sombre',
       onSelect: toggleTheme,
+    },
+    {
+      id: 'account-settings',
+      label: 'Ouvrir les Paramètres',
+      description: 'Compte, synchronisation et services',
+      onSelect: () => { void navigate({ to: '/settings' }); },
     },
   ];
 
   return (
     <div className={`platform-shell theme-${theme} ${className}`.trim()} data-theme={theme}>
       <header className="platform-header">
-        <Link to="/" className="platform-brand" aria-label="NEXUS · retour au Hub">
-          <img src="/assets/theme/logo-mark.svg" width="34" height="34" alt="" fetchPriority="high" />
-          <span><strong>NEXUS</strong><small>OBSIDIAN ENGINE</small></span>
+        <Link to="/" className="platform-brand" aria-label="RYAD INDUSTRIES · retour au Hub">
+          <img className="platform-brand-logo" src="/home/ryad-industries.webp" width="1600" height="206" alt="RYAD INDUSTRIES" fetchPriority="high" />
+          <span><strong>RYAD INDUSTRIES</strong><small>DOOM SOLUTIONS</small></span>
         </Link>
         <nav className="platform-nav" aria-label="Navigation principale">
           {NAVIGATION.map((item) => (
@@ -81,8 +79,9 @@ export function PlatformShell({ children, active, className = '' }: {
           ))}
         </nav>
         <div className="platform-actions">
-          <SyncStatusBadge />
-          <Link to="/robotics" className="robotics-entry-link" aria-label="Ouvrir l’introduction Robot Lab"><SiteIcon name="robot-logo" size={23} /><span>Robot Lab</span></Link>
+          <SyncStatusBadge compact />
+          <Link to="/settings" className="settings-entry-link" aria-label="Ouvrir les Paramètres"><SiteIcon name="settings" size={17} /><span>Paramètres</span></Link>
+          <AccountButton compact />
           <Button variant="ghost" className="theme-button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Activer le thème Blueprint' : 'Activer le thème Obsidian'} title={theme === 'dark' ? 'Blueprint clair' : 'Obsidian sombre'}>
             {theme === 'dark' ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
           </Button>

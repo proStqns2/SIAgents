@@ -7,6 +7,7 @@ import { downloadDocument, readDocumentFile, saveDocumentLocally } from '../lib/
 import { toggleTheme } from '../lib/theme';
 import { Moon, Sun } from '@nexus-cad/icons';
 import { SiteIcon } from './SiteIcon';
+import { AccountButton } from './AccountButton';
 
 const LABS = [
   { id: 'general', label: 'Général · 2D', available: true },
@@ -58,9 +59,9 @@ export function TopBar() {
 
   return (
     <header className="top-bar">
-      <Link to="/" className="top-brand" aria-label="NEXUS · retour au Hub">
-        <img className="brand-mark" src="/assets/theme/logo-mark.svg" width="31" height="31" alt="" />
-        <span><strong>NEXUS</strong><small>OBSIDIAN</small></span>
+      <Link to="/" className="top-brand" aria-label="RYAD INDUSTRIES · retour au Hub">
+        <img className="top-brand-logo" src="/home/ryad-industries.webp" width="1600" height="206" alt="RYAD INDUSTRIES" />
+        <span><strong>RYAD</strong><small>DOOM SOLUTIONS</small></span>
       </Link>
       <div className="breadcrumb" aria-label="Fil d’Ariane">
         <span>Workspace</span><b>›</b><span>Project</span><b>›</b><strong>{document.meta.name}</strong>
@@ -68,53 +69,32 @@ export function TopBar() {
       <label className="lab-selector">
         <span className="sr-only">Laboratoire actif</span>
         <select value={lab} onChange={(event) => setLab(event.target.value)}>
-          {LABS.map((item) => (
-            <option key={item.id} value={item.id} disabled={!item.available}>{item.label}</option>
-          ))}
+          {LABS.map((item) => <option key={item.id} value={item.id} disabled={!item.available}>{item.label}</option>)}
         </select>
       </label>
       <div className="top-actions">
-        <input
-          ref={fileInput}
-          className="sr-only"
-          type="file"
-          accept=".json,application/json"
-          onChange={(event) => {
-            void openLocal(event.target.files?.[0]);
-            event.target.value = '';
-          }}
-        />
-        <button type="button" onClick={() => fileInput.current?.click()}>Open Local</button>
-        <button type="button" disabled title="Partage collaboratif — Bientôt">
-          Share <span className="soon-badge">Bientôt</span>
-        </button>
-        <button type="button" className="primary-action" onClick={save}>Save</button>
-        <Link to="/studio/engineering" className="atelier-link"><SiteIcon name="cad-3d" size={15} /> Atelier 3D</Link>
-        <Link to="/workflow" className="atelier-link"><SiteIcon name="workflow" size={15} /> Workflow</Link>
-        <button type="button" onClick={() => void checkAiHealth()}>Arena AI</button>
-        <button
-          type="button"
-          className="icon-action"
-          data-guide-id="command-palette"
-          onClick={() => setCommandPaletteOpen(true)}
-          title="Palette de commandes — Ctrl+K"
-          aria-label="Ouvrir la palette de commandes"
-        >
-          ⌘K
-        </button>
-        <Link to="/robotics" className="atelier-link robotics-top-link" title="Introduction Robot Lab"><SiteIcon name="robot-logo" size={18} /> Robot Lab</Link>
-        <button
-          type="button"
-          className="icon-action"
-          onClick={toggleTheme}
-          title={theme === 'dark' ? 'Activer le thème Blueprint' : 'Activer le thème Obsidian'}
-          aria-label={theme === 'dark' ? 'Activer le thème Blueprint' : 'Activer le thème Obsidian'}
-        >
-          {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
-        </button>
-        <button type="button" disabled title="Profil et authentification — Bientôt">
-          <SiteIcon name="profile" size={18} /> <span className="soon-badge">Bientôt</span>
-        </button>
+        <input ref={fileInput} className="sr-only" type="file" accept=".json,application/json" onChange={(event) => {
+          void openLocal(event.target.files?.[0]);
+          event.target.value = '';
+        }} />
+        <div className="top-action-group top-action-files">
+          <button type="button" onClick={() => fileInput.current?.click()} title="Ouvrir un document local">Open</button>
+          <button type="button" className="primary-action" onClick={save} title="Sauvegarder et télécharger le document">Save</button>
+        </div>
+        <div className="top-action-group top-action-workspaces">
+          <Link to="/studio/engineering" className="atelier-link"><SiteIcon name="cad-3d" size={15} /> Atelier 3D</Link>
+          <Link to="/workflow" className="atelier-link"><SiteIcon name="workflow" size={15} /> Workflow</Link>
+          <Link to="/robotics" className="atelier-link robotics-top-link" title="Ouvrir Doom Solutions"><SiteIcon name="robot-logo" size={18} /> Doom</Link>
+        </div>
+        <div className="top-action-group top-action-utilities">
+          <button type="button" onClick={() => void checkAiHealth()} title="Tester la connexion Arena AI">Arena AI</button>
+          <button type="button" className="icon-action" data-guide-id="command-palette" onClick={() => setCommandPaletteOpen(true)} title="Palette de commandes — Ctrl+K" aria-label="Ouvrir la palette de commandes">⌘K</button>
+          <button type="button" className="icon-action" onClick={toggleTheme} title={theme === 'dark' ? 'Activer le thème Blueprint' : 'Activer le thème Obsidian'} aria-label={theme === 'dark' ? 'Activer le thème Blueprint' : 'Activer le thème Obsidian'}>
+            {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+          </button>
+          <Link to="/settings" className="atelier-link settings-top-link" title="Ouvrir les Paramètres"><SiteIcon name="settings" size={16} /><span>Paramètres</span></Link>
+          <AccountButton compact />
+        </div>
       </div>
       {notice && <div className="top-notice" role="status">{notice}</div>}
     </header>

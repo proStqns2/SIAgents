@@ -7,6 +7,8 @@ import {
   Minimize2,
   Play,
   SkipForward,
+  Volume2,
+  VolumeX,
   Workflow as WorkflowIcon,
   Zap,
 } from 'lucide-react';
@@ -15,13 +17,13 @@ import { createPortal } from 'react-dom';
 import { useReducedMotion } from '@nexus-cad/motion';
 import './robotics-intro.css';
 
-const INTRO_STORAGE_KEY = 'nexus.dr-doom.intro.v1';
+const INTRO_STORAGE_KEY = 'ryad.doom-solutions.intro.v1';
 
 const ATELIERS = [
   {
     to: '/studio/robot-builder',
     number: '01',
-    title: 'Robot Lab',
+    title: 'Atelier robotique',
     description: 'Dessine, câble, code et observe la physique.',
     icon: Zap,
     tag: 'ATELIER PRINCIPAL',
@@ -80,6 +82,7 @@ export function RoboticsIntro() {
   });
   const [introBlocked, setIntroBlocked] = useState(false);
   const [introNotice, setIntroNotice] = useState<string | null>(null);
+  const [introMuted, setIntroMuted] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const closeIntro = useCallback(() => {
@@ -103,7 +106,21 @@ export function RoboticsIntro() {
     setIntroNotice(null);
     const video = introVideo.current;
     if (!video) return;
+    video.muted = introMuted;
     void video.play().catch(() => setIntroBlocked(true));
+  }, [introMuted]);
+
+  const toggleIntroSound = useCallback(async () => {
+    const video = introVideo.current;
+    if (!video) return;
+    const nextMuted = !video.muted;
+    video.muted = nextMuted;
+    setIntroMuted(nextMuted);
+    setIntroBlocked(false);
+    setIntroNotice(null);
+    if (video.paused) {
+      try { await video.play(); } catch { setIntroBlocked(true); }
+    }
   }, []);
 
   const toggleFullscreen = useCallback(async () => {
@@ -174,41 +191,41 @@ export function RoboticsIntro() {
       <header className="robotics-intro-header doom-header">
         <Link to="/" className="doom-brand" aria-label="RYAD INDUSTRIES · retour au Hub">
           <img className="doom-brand-logo" src="/home/ryad-industries.webp" width="1600" height="206" alt="RYAD INDUSTRIES" />
-          <span><strong>ROBOTICS LAB</strong><small>DESIGN → CODE → SIMULATE</small></span>
+          <span><strong>DOOM SOLUTIONS</strong><small>DESIGN → CODE → SIMULATE</small></span>
         </Link>
-        <nav className="doom-nav" aria-label="Navigation Dr Doom">
+        <nav className="doom-nav" aria-label="Navigation Doom Solutions">
           <Link to="/studio/robot-builder">Atelier</Link>
           <Link to="/engines">Moteurs</Link>
           <Link to="/">Hub</Link>
         </nav>
-        <Link to="/studio/robot-builder" className="doom-header-cta">Entrer dans le Lab <ArrowRight size={15} aria-hidden="true" /></Link>
+        <Link to="/studio/robot-builder" className="doom-header-cta">Ouvrir l’atelier <ArrowRight size={15} aria-hidden="true" /></Link>
       </header>
 
-      <section className="doom-hero" aria-labelledby="dr-doom-title">
+      <section className="doom-hero" aria-labelledby="doom-solutions-title">
         <div className="doom-hero-copy">
-          <p className="doom-eyebrow"><span className="doom-live-dot" /> RYAD INDUSTRIES · ROBOTICS LAB</p>
-          <h1 id="dr-doom-title" aria-label="Dr Doom"><span>DR</span><strong>DOOM</strong></h1>
+          <p className="doom-eyebrow"><span className="doom-live-dot" /> RYAD INDUSTRIES · DOOM SOLUTIONS</p>
+          <h1 id="doom-solutions-title" aria-label="Doom Solutions"><span>DOOM</span><strong>SOLUTIONS</strong></h1>
           <p className="doom-lead">Le laboratoire entre en scène. Une mécanique à la hauteur de vos idées, un robot à faire évoluer et une physique qui réagit en temps réel.</p>
           <div className="doom-hero-ctas">
-            <Link to="/studio/robot-builder" className="doom-primary-cta">Ouvrir le Robot Lab <ArrowRight size={17} aria-hidden="true" /></Link>
-            <button type="button" className="doom-secondary-cta" onClick={openIntro}><Play size={15} fill="currentColor" aria-hidden="true" /> Rejouer l’intro SSSSS</button>
+            <Link to="/studio/robot-builder" className="doom-primary-cta">Ouvrir l’atelier robotique <ArrowRight size={17} aria-hidden="true" /></Link>
+            <button type="button" className="doom-secondary-cta" onClick={openIntro}><Play size={15} fill="currentColor" aria-hidden="true" /> Rejouer l’intro Doom Solutions</button>
           </div>
           <div className="doom-hero-meta" aria-label="Capacités du laboratoire">
             <span>DESIGN 3D</span><span>ELECTRONICS</span><span>CODE</span><span>SIMULATE</span>
           </div>
         </div>
 
-        <div className="doom-film" aria-label="Film Dr Doom">
-          <div className="doom-film-heading"><span><i /> DR DOOM / TEASER</span><span>00:08 · MP4</span></div>
+        <div className="doom-film" aria-label="Film Doom Solutions">
+          <div className="doom-film-heading"><span><i /> DOOM SOLUTIONS / TEASER</span><span>00:08 · MP4</span></div>
           <div className="doom-film-frame">
-            <video controls preload="metadata" playsInline poster="/robotics/dr-doom-poster.webp" aria-label="Teaser Dr Doom">
-              <source src="/robotics/dr-doom.mp4" type="video/mp4" />
+            <video controls preload="metadata" playsInline poster="/robotics/dr-doom-poster-fast.webp" aria-label="Teaser Doom Solutions avec musique">
+              <source src="/robotics/dr-doom-fast.mp4" type="video/mp4" />
               Votre navigateur ne prend pas en charge la lecture MP4.
             </video>
             <div className="doom-film-scan" aria-hidden="true" />
-            <button type="button" className="doom-film-intro-button" onClick={openIntro}><Play size={13} fill="currentColor" aria-hidden="true" /> Intro SSSSS</button>
+            <button type="button" className="doom-film-intro-button" onClick={openIntro}><Play size={13} fill="currentColor" aria-hidden="true" /> Intro Doom Solutions</button>
           </div>
-          <div className="doom-film-caption"><div><strong>Le laboratoire entre en scène.</strong><span>Dr Doom · cinematic teaser</span></div><button type="button" onClick={openIntro}>SSSSS <ArrowRight size={14} aria-hidden="true" /></button></div>
+          <div className="doom-film-caption"><div><strong>Le laboratoire entre en scène.</strong><span>Doom Solutions · cinematic teaser</span></div><button type="button" onClick={openIntro}>DOOM <ArrowRight size={14} aria-hidden="true" /></button></div>
         </div>
       </section>
 
@@ -222,30 +239,31 @@ export function RoboticsIntro() {
         </div>
       </section>
 
-      <footer className="doom-footer"><span>RYAD INDUSTRIES / DR DOOM</span><Link to="/engines/unreal">Sources Unreal · Pixel Streaming MIT <ArrowRight size={12} aria-hidden="true" /></Link><span>Des ateliers fonctionnels. Pas de faux runtime.</span></footer>
+      <footer className="doom-footer"><span>RYAD INDUSTRIES / DOOM SOLUTIONS</span><Link to="/engines/unreal">Sources Unreal · Pixel Streaming MIT <ArrowRight size={12} aria-hidden="true" /></Link><span>Des ateliers fonctionnels. Pas de faux runtime.</span></footer>
     </main>
 
     {introOpen && typeof document !== 'undefined' ? createPortal(
       <div ref={introRef} className="doom-intro" role="dialog" aria-modal="true" aria-labelledby="doom-intro-title" aria-describedby="doom-intro-description">
         <div className="doom-intro-top">
           <img src="/home/ryad-industries.webp" width="1600" height="206" alt="RYAD INDUSTRIES" />
-          <span>SSSSS / INTRO</span>
+          <span>DOOM / INTRO</span>
           <div className="doom-intro-top-actions">
             <button type="button" onClick={() => void toggleFullscreen()} aria-label={isFullscreen ? 'Quitter le plein écran' : 'Plein écran'}>{isFullscreen ? <Minimize2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />}<span>{isFullscreen ? 'Quitter' : 'Plein écran'}</span></button>
             <button ref={closeButtonRef} type="button" onClick={closeIntro}>Passer l’intro <SkipForward size={15} aria-hidden="true" /></button>
           </div>
         </div>
         <div className="doom-intro-stage">
-          <video ref={introVideo} className="doom-intro-video" src="/robotics/sssss-intro.mp4" poster="/robotics/sssss-poster.webp" autoPlay={!reducedMotion} muted playsInline preload="auto" controls aria-label="Animation Dr Doom SSSSS" onEnded={closeIntro} onPlay={() => setIntroBlocked(false)} onError={() => setIntroBlocked(true)}>
+          <video ref={introVideo} className="doom-intro-video" src="/robotics/sssss-intro-fast.mp4" poster="/robotics/sssss-poster-fast.webp" autoPlay={!reducedMotion} muted={introMuted} playsInline preload="metadata" controls aria-label="Animation Doom Solutions avec musique" onEnded={closeIntro} onPlay={() => setIntroBlocked(false)} onVolumeChange={(event) => setIntroMuted(event.currentTarget.muted)} onError={() => setIntroBlocked(true)}>
             Votre navigateur ne prend pas en charge la lecture MP4.
           </video>
           <div className="doom-intro-shade" aria-hidden="true" />
-          <div className="doom-intro-copy"><p>RYAD INDUSTRIES PRESENTS</p><h2 id="doom-intro-title">DR <span>DOOM</span></h2><p id="doom-intro-description">Le laboratoire est ouvert.</p></div>
+          <div className="doom-intro-copy"><p>RYAD INDUSTRIES PRESENTS</p><h2 id="doom-intro-title">DOOM <span>SOLUTIONS</span></h2><p id="doom-intro-description">Le laboratoire est ouvert.</p></div>
         </div>
         <div className="doom-intro-bottom">
-          <span>Animation SSSSS · Dr Doom {introBlocked ? '· lecture à relancer' : ''}</span>
+          <span>Intro Doom Solutions {introBlocked ? '· lecture à relancer' : ''}</span>
           {introNotice && <span className="doom-intro-notice" role="alert">{introNotice}</span>}
-          {introBlocked || reducedMotion ? <button type="button" onClick={playIntro}><Play size={14} fill="currentColor" aria-hidden="true" /> {reducedMotion ? 'Lecture manuelle' : 'Relancer la lecture'}</button> : <button type="button" onClick={closeIntro}>Entrer dans le Lab <ArrowRight size={15} aria-hidden="true" /></button>}
+          <button type="button" className="doom-intro-sound" onClick={() => void toggleIntroSound()}>{introMuted ? <Volume2 size={14} aria-hidden="true" /> : <VolumeX size={14} aria-hidden="true" />}{introMuted ? 'Activer le son' : 'Couper le son'}</button>
+          {introBlocked || reducedMotion ? <button type="button" onClick={playIntro}><Play size={14} fill="currentColor" aria-hidden="true" /> {reducedMotion ? 'Lecture manuelle' : 'Relancer la lecture'}</button> : <button type="button" onClick={closeIntro}>Passer à l’atelier <ArrowRight size={15} aria-hidden="true" /></button>}
         </div>
       </div>,
       document.body,

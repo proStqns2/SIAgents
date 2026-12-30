@@ -76,7 +76,7 @@
 .doom-live-dot { display: inline-block; width: .42rem; height: .42rem; flex: 0 0 auto; border-radius: 50%; background: var(--doom-acid); box-shadow: 0 0 12px var(--doom-acid); }
 .doom-hero h1 { display: flex; flex-direction: column; align-items: flex-start; margin: 1.25rem 0 1.5rem; color: var(--doom-text); font-size: clamp(5rem, 10vw, 9.5rem); font-weight: 850; letter-spacing: -.1em; line-height: .78; }
 .doom-hero h1 span { margin-left: .08em; color: var(--doom-text); font-size: .43em; font-weight: 350; letter-spacing: .12em; line-height: 1; }
-.doom-hero h1 strong { color: var(--doom-acid); font-weight: 850; text-shadow: 0 0 42px rgb(196 255 99 / 12%); }
+.doom-hero h1 strong { color: var(--doom-acid); font-size: .72em; font-weight: 850; letter-spacing: -.08em; text-shadow: 0 0 42px rgb(196 255 99 / 12%); }
 .doom-lead { max-width: 34rem; margin: 0; color: var(--doom-muted); font-size: clamp(.9rem, 1.25vw, 1.08rem); line-height: 1.8; }
 .doom-hero-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 2rem; }
 .doom-secondary-cta { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.65rem; border: 0; padding: .65rem .2rem; color: var(--doom-muted); background: transparent; font-size: .72rem; text-align: left; transition: color 160ms ease; }
@@ -89,8 +89,8 @@
 .doom-film-heading { border-bottom: 1px solid var(--doom-line); color: var(--doom-muted); font: 550 .56rem var(--font-mono); letter-spacing: .1em; }
 .doom-film-heading > span:first-child { display: inline-flex; align-items: center; gap: .45rem; color: var(--doom-acid); }
 .doom-film-heading i { width: .35rem; height: .35rem; border-radius: 50%; background: var(--doom-acid); box-shadow: 0 0 10px var(--doom-acid); }
-.doom-film-frame { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #050604; }
-.doom-film-frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.doom-film-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #050604; }
+.doom-film-frame video { display: block; width: 100%; height: 100%; object-fit: contain; }
 .doom-film-scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, transparent 0, transparent 3px, rgb(196 255 99 / 3%) 4px); mix-blend-mode: screen; }
 .doom-film-intro-button { position: absolute; right: .8rem; bottom: .8rem; display: inline-flex; align-items: center; gap: .4rem; border: 1px solid rgb(196 255 99 / 55%); border-radius: .15rem; padding: .5rem .65rem; color: var(--doom-acid-soft); background: rgb(8 10 7 / 82%); font: 600 .58rem var(--font-mono); letter-spacing: .05em; backdrop-filter: blur(8px); transition: color 160ms ease, background 160ms ease; }
 .doom-film-intro-button:hover { color: #11170b; background: var(--doom-acid); }
@@ -129,12 +129,13 @@
 .doom-intro-top button, .doom-intro-bottom button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border: 1px solid rgb(196 255 99 / 45%); border-radius: .15rem; padding: .65rem .8rem; color: #e3ffb0; background: rgb(8 10 7 / 65%); font-size: .68rem; backdrop-filter: blur(10px); }
 .doom-intro-top button:hover, .doom-intro-bottom button:hover { color: #11170b; background: #c4ff63; }
 .doom-intro-top button:focus-visible, .doom-intro-bottom button:focus-visible, .doom-intro video:focus-visible { outline: 2px solid #c4ff63; outline-offset: 3px; }
-.doom-intro-copy { position: absolute; z-index: 2; top: 1.25rem; left: clamp(1.25rem, 4vw, 4rem); margin: 0; padding: 0; text-align: left; text-shadow: 0 2px 24px #000; pointer-events: none; }
+.doom-intro-copy { position: absolute; z-index: 2; bottom: 1.25rem; left: clamp(1.25rem, 4vw, 4rem); margin: 0; padding: 0; text-align: left; text-shadow: 0 2px 24px #000; pointer-events: none; }
 .doom-intro-copy > p:first-child { margin: 0 0 .75rem; color: #c4ff63; font: 600 .58rem var(--font-mono); letter-spacing: .18em; }
 .doom-intro-copy h2 { margin: 0; color: #f1f4e9; font-size: clamp(3rem, 8vw, 7rem); font-weight: 850; letter-spacing: -.1em; line-height: .8; }
 .doom-intro-copy h2 span { color: #c4ff63; }
 .doom-intro-copy > p:last-child { margin: 1rem 0 0; color: #d6dec9; font-size: .82rem; letter-spacing: .06em; }
-.doom-intro-bottom { min-height: 4.5rem; border-top: 1px solid rgb(196 255 99 / 22%); color: #a2ac96; background: rgb(8 10 7 / 92%); font: 500 .58rem var(--font-mono); letter-spacing: .08em; }
+.doom-intro-bottom { min-height: 4.5rem; flex-wrap: wrap; border-top: 1px solid rgb(196 255 99 / 22%); color: #a2ac96; background: rgb(8 10 7 / 92%); font: 500 .58rem var(--font-mono); letter-spacing: .08em; }
+.doom-intro-sound { margin-left: auto; }
 .doom-intro-notice { max-width: 32rem; color: #f2cd87; font-size: .62rem; line-height: 1.5; letter-spacing: 0; }
 
 @media (max-width: 1100px) {
@@ -150,8 +151,8 @@
   .robotics-intro-header { flex-wrap: wrap; gap: .8rem; }
   .doom-nav { order: 3; width: 100%; justify-content: center; padding-top: .5rem; border-top: 1px solid var(--doom-line); }
   .doom-header-cta { margin-left: auto; }
-  .doom-hero { grid-template-columns: 1fr; min-height: 0; gap: 2.5rem; padding-top: 2.5rem; }
-  .doom-hero-copy { max-width: 42rem; }
+  .doom-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 2.5rem; padding-top: 2.5rem; }
+  .doom-hero-copy { min-width: 0; max-width: 42rem; }
   .doom-film { max-width: 42rem; }
   .doom-workshops { padding-top: 0; }
   .doom-footer { flex-wrap: wrap; }
@@ -166,7 +167,7 @@
   .doom-header-cta svg { display: none; }
   .doom-nav { gap: 1.5rem; }
   .doom-hero { padding: 2rem 1rem 2.5rem; }
-  .doom-hero h1 { font-size: clamp(4.5rem, 24vw, 7rem); }
+  .doom-hero h1 { font-size: clamp(4rem, 22vw, 6rem); }
   .doom-hero-meta { gap: .65rem .9rem; margin-top: 2rem; }
   .doom-hero-ctas { align-items: stretch; flex-direction: column; }
   .doom-primary-cta { width: 100%; }
@@ -186,7 +187,7 @@
   .doom-intro-top-actions { width: 100%; justify-content: space-between; margin-left: 0; }
   .doom-intro-top-actions button { padding: .55rem .6rem; font-size: .6rem; }
   .doom-intro-video { object-fit: cover; }
-  .doom-intro-copy { top: 1rem; left: 1rem; }
+  .doom-intro-copy { top: auto; bottom: 1rem; left: 1rem; }
   .doom-intro-copy h2 { font-size: clamp(2.8rem, 16vw, 5rem); }
   .doom-intro-copy > p:last-child { font-size: .72rem; }
   .doom-intro-bottom { align-items: stretch; flex-direction: column; gap: .65rem; min-height: 0; padding: .75rem 1rem; }

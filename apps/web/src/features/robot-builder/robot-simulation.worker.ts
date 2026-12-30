@@ -288,7 +288,7 @@ class RobotPhysics {
         { inputA: 'IN1', inputB: 'IN2', enable: 'ENA', outputA: 'OUT1', outputB: 'OUT2' },
         { inputA: 'IN3', inputB: 'IN4', enable: 'ENB', outputA: 'OUT3', outputB: 'OUT4' },
       ];
-      channels.forEach((channel, channelIndex) => {
+      channels.forEach((channel) => {
         const motor = project.components.find((component) => component.type === 'dc-motor' && project.wires.some((wire) => {
           const endpoints = [wire.from, wire.to];
           return endpoints.some((endpoint) => endpoint.componentId === driver.id && (endpoint.pinId === channel.outputA || endpoint.pinId === channel.outputB)) && endpoints.some((endpoint) => endpoint.componentId === component.id);

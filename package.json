@@ -13,7 +13,7 @@
     "dev:web": "turbo run dev --filter=@nexus-cad/web",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck && pnpm typecheck:serverless",
-    "typecheck:serverless": "tsc -p api/tsconfig.json",
+    "typecheck:serverless": "pnpm --filter=@nexus-cad/api exec tsc -p ../../api/tsconfig.json",
     "test": "turbo run test",
     "test:contrast": "node scripts/check-contrast.mjs",
     "lint": "turbo run lint && eslint api playwright.config.ts e2e",
@@ -44,7 +44,10 @@
     },
     {
       "name": "initial-css",
-      "path": "apps/web/dist/assets/*.css",
+      "path": [
+        "apps/web/dist/assets/style-*.css",
+        "apps/web/dist/assets/index-*.css"
+      ],
       "limit": "40 kB",
       "gzip": true
     }

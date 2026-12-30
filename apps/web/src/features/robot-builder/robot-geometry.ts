@@ -38,7 +38,7 @@ import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import helvetiker from 'three/examples/fonts/helvetiker_regular.typeface.json';
 import { ADDITION, Brush, Evaluator, INTERSECTION, SUBTRACTION } from 'three-bvh-csg';
-import type { RobotPart, RobotProject, SerializedGeometry, ShapeId, Vec3 } from './robot-types';
+import type { RobotPart, RobotProject, SerializedGeometry, Vec3 } from './robot-types';
 import { createPart, shapeSize, type PrimitiveShapeId } from './robot-types';
 
 const font = new FontLoader().parse(helvetiker) as Font;
@@ -238,7 +238,6 @@ export function geometryFromSerialized(serialized: SerializedGeometry, dimension
 
 export function serializeGeometry(source: BufferGeometry): { geometry: SerializedGeometry; dimensions: Vec3; center: Vec3 } {
   const normalized = normalizeGeometry(source);
-  const box = normalized.boundingBox;
   const originalBox = source.boundingBox ?? (source.computeBoundingBox(), source.boundingBox);
   const size = originalBox?.getSize(new Vector3()) ?? new Vector3(1, 1, 1);
   const center = originalBox?.getCenter(new Vector3()) ?? new Vector3();

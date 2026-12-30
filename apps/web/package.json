@@ -28,6 +28,7 @@
     "@nexus-cad/unified-kernel": "workspace:*",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@supabase/supabase-js": "^2.121.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.109.0",
     "@tanstack/react-router": "^1.172.1",
