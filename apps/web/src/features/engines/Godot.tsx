@@ -17,6 +17,13 @@ import { EngineHeaderTools } from './EngineHeaderTools';
 import { useEngineRuntimeUrl } from './use-engine-runtime';
 import { saveEngineRuntime } from './engine-runtime';
 import { validateEngineProject, type EngineProject, type ProjectExecutionResult } from './project-model';
+import {
+  LocalEngineViewport,
+  type LocalEngineAsset,
+  type LocalEngineObject,
+  type LocalEngineShape,
+  type LocalEngineTool,
+} from './LocalEngineViewport';
 
 const engine = engineById('godot');
 const NODE_TYPES = ['Node3D', 'MeshInstance3D', 'DirectionalLight3D', 'Camera3D', 'RigidBody3D'] as const;
@@ -66,6 +73,9 @@ function ScriptEditor({ value, onChange }: { value: string; onChange: (value: st
 export function Godot() {
   const [workspaceTab, setWorkspaceTab] = useState<EngineWorkspaceView>('project');
   const [nodes, setNodes] = useState<GodotSceneNode[]>(() => [rootNode()]);
+  const [objects, setObjects] = useState<LocalEngineObject[]>(() => [{ id: 'godot-ground', name: 'Plan local', shape: 'cube', position: [0, -0.55, 0], rotation: [0, 0, 0], scale: [4, 0.1, 4], color: '#263746', visible: true }]);
+  const [objectSelectedId, setObjectSelectedId] = useState<string | null>(null);
+  const [objectTool, setObjectTool] = useState<LocalEngineTool>('move');
   const [selectedId, setSelectedId] = useState('scene-root');
   const [script, setScript] = useState('');
   const [bottomTab, setBottomTab] = useState<'script' | 'console'>('script');
@@ -86,6 +96,15 @@ export function Godot() {
     consoleSequence.current += 1;
     setConsoleEntries((current) => [...current.slice(-49), { id: consoleSequence.current, text, kind }]);
   }, []);
+
+  const addObject = (shape: LocalEngineShape, asset?: LocalEngineAsset) => {
+    const id = crypto.randomUUID();
+    const object: LocalEngineObject = { id, name: asset ? `Import ${asset.format.toUpperCase()}` : `Objet ${shape}`, shape, position: [0, 0.5, 0], rotation: [0, 0, 0], scale: [1, 1, 1], color: '#9bd3ff', visible: true, asset };
+    setObjects((current) => [...current, object]);
+    setObjectSelectedId(id);
+    log(`${asset ? 'Modèle importé' : `Primitive ${shape}`} ajouté à la scène locale Three.js. Godot non exécuté.`, 'success');
+  };
+  const updateObject = (id: string, patch: Partial<LocalEngineObject>) => setObjects((current) => current.map((object) => object.id === id ? { ...object, ...patch } : object));
 
   useEffect(() => {
     if (configuredRuntimeUrl) {
@@ -255,12 +274,18 @@ export function Godot() {
           <>
         <div className="godot-config-bar"><label htmlFor="godot-runtime-url">Export HTML5/WASM Godot 4</label><div><input id="godot-runtime-url" type="text" value={runtimeInput} onChange={(event) => setRuntimeInput(event.target.value)} placeholder="https://…/index.html ou /engines/godot/index.html" /><button type="button" className="engine-button engine-button-primary" onClick={loadRuntime}><Monitor size={14} />Charger l’export</button><button type="button" className="engine-button engine-button-ghost" onClick={() => void fullscreen()}>Plein écran</button></div><p>{configuredEnvUrl ? 'NEXT_PUBLIC_GODOT_WEB_URL est configuré.' : 'Aucun export n’est inclus par défaut. Le manifest local est volontairement inactif.'}</p></div>
 
+        <section className="engine-panel local-engine-panel" aria-label="Atelier 3D local Godot">
+          <div className="engine-panel-heading"><div><p className="eyebrow">SCÈNE PRO · THREE.JS LOCAL</p><h2>Modèle, transformation et export GLB</h2></div><span>Aucun runtime natif</span></div>
+          <LocalEngineViewport label="Godot" objects={objects} selectedId={objectSelectedId} tool={objectTool} onToolChange={setObjectTool} onSelect={setObjectSelectedId} onAdd={addObject} onUpdate={updateObject} onLog={log} />
+        </section>
+        <details className="local-engine-scene-note" open><summary>Scène et export Godot réels</summary><p>Le viewport local prépare les objets et exporte du GLB. Pour exécuter un projet Godot, chargez un vrai export HTML5/WASM ou ouvrez le projet dans Godot ; l’aperçu Three.js ne prétend pas compiler GDScript.</p></details>
+
         <div className="godot-workspace-grid">
           <aside className="engine-panel godot-scene-tree"><div className="engine-panel-heading"><div><p className="eyebrow">SCENETREE / LOCAL</p><h2>Hiérarchie de scène</h2></div><FolderOpen size={16} /></div><input ref={fileInputRef} className="sr-only" type="file" accept=".tscn,text/plain" onChange={(event) => void importScene(event.target.files?.[0])} /><button type="button" className="engine-button engine-button-ghost" onClick={() => fileInputRef.current?.click()}><Upload size={13} />Importer .tscn</button><ul className="engine-tree godot-tree">{nodes.filter((node) => !node.parentId).map((node) => <GodotTreeNode key={node.id} node={node} nodes={nodes} selectedId={selectedId} onSelect={setSelectedId} />)}</ul><div className="godot-node-palette"><p className="eyebrow">AJOUTER UN NŒUD</p>{NODE_TYPES.map((type) => <button type="button" key={type} onClick={() => addNode(type)}><Plus size={12} />{type}</button>)}</div><p className="engine-help">Scène d’édition locale · non exécutée par Godot.</p></aside>
 
           <section className="godot-center-column" ref={viewportRef}>
             <div className="godot-viewport-toolbar"><span><span className="live-dot" /> VIEWPORT 3D</span><span>{runtimeUrl ? 'IFRAME ISOLÉE' : 'AUCUN RUNTIME CHARGÉ'}</span></div>
-            <div className="godot-viewport">{runtimeUrl ? <iframe key={runtimeUrl} src={runtimeUrl} title="Export HTML5 Godot 4" sandbox="allow-scripts allow-same-origin allow-pointer-lock" allow="autoplay; fullscreen; gamepad" onLoad={() => { setIframeLoaded(true); log('Iframe de l’export Godot chargée. Le parent ne peut pas inspecter son état interne.', 'info'); }} /> : <div className="godot-viewport-empty"><div className="godot-reference-grid" aria-hidden="true" /><div><Monitor size={28} /><strong>Viewport 3D · export Godot requis</strong><p>Aucun mesh Godot n’est affiché. Chargez un vrai export HTML5/WASM Godot 4.</p></div></div>}</div>
+            <div className="godot-viewport">{runtimeUrl ? <iframe key={runtimeUrl} src={runtimeUrl} title="Export HTML5 Godot 4" sandbox="allow-scripts allow-same-origin allow-pointer-lock" allow="autoplay; fullscreen; gamepad" onLoad={() => { setIframeLoaded(true); log('Iframe de l’export Godot chargée. Le parent ne peut pas inspecter son état interne.', 'info'); }} /> : <div className="godot-viewport-empty"><div className="godot-reference-grid" aria-hidden="true" /><div><Monitor size={28} /><strong>Export Godot HTML5/WASM requis</strong><p>La scène locale ci-dessus est active. Pour le runtime Godot, configurez un export HTML5/WASM réel.</p></div></div>}</div>
             <div className="godot-viewport-footer"><span>{runtimeUrl ? iframeLoaded ? 'Fichier iframe chargé · état Godot non inspectable' : 'Chargement de l’export…' : 'Grille de repère uniquement · aucune géométrie fictive'}</span><button type="button" onClick={() => void fullscreen()}><Monitor size={13} />Plein écran</button></div>
           </section>
 

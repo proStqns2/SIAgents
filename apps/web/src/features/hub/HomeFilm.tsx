@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { useReducedMotion } from '@nexus-cad/motion';
 
-const FILM_DURATION_LABEL = '08 S';
+const FILM_DURATION_LABEL = '42 S';
 const END_CARD_LEAD_TIME = 2;
 
 /**
- * Petit film vertical de la homepage. La lecture est volontairement locale :
+ * Film vertical complet de la homepage. La lecture est volontairement locale :
  * aucune vidéo distante n'est chargée et le logo de fin est une image réelle.
  */
 export function HomeFilm() {
@@ -67,17 +67,17 @@ export function HomeFilm() {
   };
 
   return <div className="hub-film" aria-label="Introduction cinematic SI Agents">
-    <div className="hub-film-heading"><span><i aria-hidden="true" /> DR DOOM / TETA</span><span>{FILM_DURATION_LABEL} · VERTICAL</span></div>
+    <div className="hub-film-heading"><span><i aria-hidden="true" /> DOOM SOLUTIONS / COMPLET</span><span>{FILM_DURATION_LABEL} · VERTICAL</span></div>
     <div className="hub-film-frame">
       <video
         ref={videoRef}
         className="hub-film-video"
-        src="/home/teta-fast.mp4"
-        poster="/home/teta-poster-fast.webp"
+        src="/home/doom-solutions-2222.mp4"
+        poster="/home/doom-solutions-2222.webp"
         preload="metadata"
         playsInline
         muted={muted}
-        aria-label="Film Dr Doom teta avec musique"
+        aria-label="Film complet Doom Solutions avec musique"
         onPlay={(event) => {
           setPlaying(true);
           setEnded(false);
@@ -102,7 +102,7 @@ export function HomeFilm() {
       </div>}
     </div>
     <div className="hub-film-toolbar">
-      <div><strong>Le laboratoire entre en scène.</strong><span>Une introduction courte, puis vos ateliers.</span></div>
+      <div><strong>Le laboratoire entre en scène.</strong><span>Le film complet, puis vos ateliers.</span></div>
       <div className="hub-film-actions">
         <button type="button" onClick={() => void togglePlayback()} aria-label={playing ? 'Mettre le film en pause' : 'Lancer le film'}>{playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}{playing ? 'Pause' : 'Lecture'}</button>
         <button type="button" onClick={toggleSound} aria-label={muted ? 'Activer le son' : 'Couper le son'}>{muted ? <VolumeX size={14} aria-hidden="true" /> : <Volume2 size={14} aria-hidden="true" />}{muted ? 'Son' : 'Muet'}</button>

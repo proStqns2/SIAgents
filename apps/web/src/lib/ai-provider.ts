@@ -5,13 +5,14 @@ const STORAGE_KEY = 'nexus.ai-provider';
 const CHANGE_EVENT = 'nexus:ai-provider-change';
 
 export function getPreferredAiProvider(): AiProvider {
-  if (typeof window === 'undefined') return 'huggingface';
+  if (typeof window === 'undefined') return 'arena';
   try {
     const parsed = AiProviderSchema.safeParse(window.localStorage.getItem(STORAGE_KEY));
-    // Hugging Face est la priorité du chat Texte → 3D de cette version.
-    return parsed.success ? parsed.data : 'huggingface';
+    // Arena est le routeur configuré par défaut sur le projet Vercel. La clé
+    // historique Arena_API reste lue uniquement par l’adaptateur serveur.
+    return parsed.success ? parsed.data : 'arena';
   } catch {
-    return 'huggingface';
+    return 'arena';
   }
 }
 

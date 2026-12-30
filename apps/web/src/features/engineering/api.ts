@@ -1,6 +1,8 @@
 import {
   ApiErrorSchema,
+  ArenaHealthSchema,
   EngineeringGenerationResultSchema,
+  type ArenaHealth,
   type EngineeringGenerationResult,
   type EngineeringRequest,
 } from '@nexus-cad/unified-kernel';
@@ -46,4 +48,17 @@ export async function requestEngineeringBlueprint(
     throw new Error(`Blueprint AI invalide${issue ? ` (${issue.path.join('.')}: ${issue.message})` : ''}.`);
   }
   return result.data;
+}
+
+export async function requestArenaHealth(): Promise<ArenaHealth> {
+  let response: Response;
+  try {
+    response = await fetch('/api/ai/health', { headers: { Accept: 'application/json' } });
+  } catch (error) {
+    throw new Error(`Contrôle Arena inaccessible : ${error instanceof Error ? error.message : 'erreur réseau'}.`);
+  }
+  if (!response.ok) throw new Error(`Contrôle Arena HTTP ${response.status}.`);
+  const parsed = ArenaHealthSchema.safeParse(await response.json() as unknown);
+  if (!parsed.success) throw new Error('Réponse du contrôle Arena invalide.');
+  return parsed.data;
 }

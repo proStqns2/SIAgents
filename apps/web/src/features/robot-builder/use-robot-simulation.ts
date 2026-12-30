@@ -61,6 +61,14 @@ export function useRobotSimulation(initialProject: RobotProject) {
     setSessionActive(false);
     setStatus('paused');
   }, []);
+  const step = useCallback((steps = 1) => {
+    const worker = workerRef.current;
+    if (!worker) return;
+    setError(null);
+    setSessionActive(true);
+    setStatus('paused');
+    worker.postMessage({ type: 'step', steps, project: projectRef.current } satisfies SimulationCommand);
+  }, []);
 
-  return { snapshot: sessionActive ? snapshot : null, status, error, start, pause, reset };
+  return { snapshot: sessionActive ? snapshot : null, status, error, start, pause, reset, step };
 }

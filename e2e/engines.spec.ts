@@ -36,6 +36,8 @@ test('Engines HF impose le refus ou l’acceptation avant les exports JSCAD', as
   await page.getByRole('button', { name: 'Créer en Texte → 3D', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
+  // Ce scénario teste explicitement le fournisseur HF ; Arena est le défaut produit.
+  await dialog.locator('#engine-ai-provider').selectOption('huggingface');
   await dialog.locator('#engine-hf-prompt').fill('Crée un support aluminium avec quatre trous');
   await dialog.getByRole('button', { name: 'Générer le blueprint', exact: true }).click();
   await expect(dialog.getByRole('heading', { name: 'Relire la proposition', exact: true })).toBeVisible();
