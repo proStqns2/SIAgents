@@ -268,7 +268,7 @@ export async function generateMake(
     : undefined;
   const agentLogs = (body.agentLogs ?? []).map(logText).filter(Boolean);
   const warnings = (body.warnings ?? []).map(warningText).filter(Boolean);
-  return MakeGenerationResultSchema.parse({
+  const generation = MakeGenerationResultSchema.safeParse({
     ok: true,
     jobId: request.jobId,
     provider: 'make',
@@ -281,6 +281,17 @@ export async function generateMake(
     ...(body.status === undefined ? {} : { status: body.status }),
     ...(body.completedAt === undefined ? {} : { completedAt: body.completedAt }),
   });
+  if (!generation.success) {
+    // Ne jamais laisser une ZodError brute devenir une réponse 500 générique :
+    // les erreurs de normalisation doivent elles aussi être diagnosticables.
+    throw validationError(
+      502,
+      'MAKE_RESPONSE_INVALID',
+      'La réponse Make normalisée ne respecte pas le contrat JSON attendu.',
+      generation.error,
+    );
+  }
+  return generation.data;
 }
 
 export function toMakeErrorResponse(error: unknown): { status: number; body: MakeErrorBody } {
