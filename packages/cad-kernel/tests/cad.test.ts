@@ -47,6 +47,37 @@ describe('exécution JSCAD réelle', () => {
     mesh.dispose();
   });
 
+  it('exécute le source JSCAD namespace exact renvoyé par Make', () => {
+    const makeSource = `const { cuboid, cylinder } = jscad.primitives;
+const { translate, subtract } = jscad.booleans;
+
+function main(params) {
+  const width = 80; const length = 60; const thickness = 5; const holeRadius = 4;
+  const base = cuboid({ size: [width, length, thickness] });
+  const hole1 = translate([-20, 0, -thickness], cylinder({ radius: holeRadius, height: thickness * 3 }));
+  const hole2 = translate([20, 0, -thickness], cylinder({ radius: holeRadius, height: thickness * 3 }));
+  return subtract(base, [hole1, hole2]);
+}`;
+    const result = executeCad({ blueprint: { ...blueprint(), sourceCode: makeSource, parameters: [] } });
+    const mesh = geometryToBufferGeometry(result.geometry);
+    expect(result.geometry.polygons.length).toBeGreaterThan(0);
+    expect(mesh.boundingBox?.min.toArray()).toEqual([-40, -30, -2.5]);
+    expect(mesh.boundingBox?.max.toArray()).toEqual([40, 30, 2.5]);
+    mesh.dispose();
+  });
+
+  it('refuse les accès jscad et déstructurations hors du sous-ensemble validé', () => {
+    const invalidSources = [
+      `const { cuboid: other } = jscad.primitives;\nfunction main() { return cuboid({ size: [1, 1, 1] }); }`,
+      `const { __proto__ } = jscad.primitives;\nfunction main() { return cuboid({ size: [1, 1, 1] }); }`,
+      `const { cuboid } = jscad.primitives;\nfunction main() { return jscad['primitives']; }`,
+      `const { cuboid } = jscad.primitives;\nfunction main() { return jscad.constructor; }`,
+    ];
+    for (const sourceCode of invalidSources) {
+      expect(() => executeCad({ blueprint: { ...blueprint(), sourceCode } })).toThrowError(/UNSAFE_SOURCE/);
+    }
+  });
+
   it('applique les overrides sans modifier les valeurs par défaut', () => {
     const result = executeCad({ blueprint: blueprint(), parameterValues: { width: 4 } });
     expect(result.parameters.width).toBe(4);

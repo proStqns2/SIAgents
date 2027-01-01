@@ -6,6 +6,8 @@ import { generateEngineering } from './ai/generate-engineering.js';
 import { getArenaHealth } from './ai/health.js';
 import { getHuggingFaceHealth } from './ai/huggingface.js';
 import { generateMake, getMakeHealth, toMakeErrorResponse } from './ai/make.js';
+import { generateMechAgent, toMechErrorResponse } from './ai/mech-agent.js';
+import { generateCadamAgent } from './ai/cadam-agent.js';
 import { toAiErrorResponse } from './ai/errors.js';
 import { syncOperations, toSyncErrorResponse } from './sync.js';
 import { signPrivateAsset } from './assets.js';
@@ -95,6 +97,24 @@ app.post('/api/ai/make/generate', { bodyLimit: 4_000_000 }, async (request, repl
 });
 
 app.get('/api/ai/make/health', async () => getMakeHealth());
+
+app.post('/api/mech-agent/generate', { bodyLimit: 4_000_000 }, async (request, reply) => {
+  try {
+    return await generateMechAgent(request.body);
+  } catch (error) {
+    const response = toMechErrorResponse(error);
+    return reply.code(response.status).send(response.body);
+  }
+});
+
+app.post('/api/cadam/generate', { bodyLimit: 4_000_000 }, async (request, reply) => {
+  try {
+    return await generateCadamAgent(request.body);
+  } catch (error) {
+    const response = toAiErrorResponse(error);
+    return reply.code(response.status).send(response.body);
+  }
+});
 
 app.post('/api/engineering/hydraulic', async (request, reply) => {
   try {

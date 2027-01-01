@@ -12,12 +12,13 @@ const CommandPalette = lazy(() =>
   import('@nexus-cad/ui/command-palette').then((module) => ({ default: module.CommandPalette })),
 );
 
-export type PlatformSection = 'hub' | 'cad2d' | 'engineering' | 'mechanics' | 'workflow' | 'engines' | 'robotics' | 'settings' | 'auth';
+export type PlatformSection = 'hub' | 'cad2d' | 'engineering' | 'mech' | 'mechanics' | 'workflow' | 'engines' | 'robotics' | 'settings' | 'auth';
 
 const NAVIGATION = [
-  { to: '/', id: 'hub', label: 'Hub', icon: 'agents' },
+  { to: '/hub', id: 'hub', label: 'Hub', icon: 'agents' },
   { to: '/studio/cad-2d', id: 'cad2d', label: 'CAD 2D', icon: 'cad-2d' },
   { to: '/studio/engineering', id: 'engineering', label: 'Atelier 3D', icon: 'cad-3d' },
+  { to: '/mech-agent', id: 'mech', label: 'MechAgent', icon: 'cad-3d' },
   { to: '/studio/mechanics-lab', id: 'mechanics', label: 'Mécanique', icon: 'simulation' },
   { to: '/workflow', id: 'workflow', label: 'Workflow', icon: 'workflow' },
   { to: '/engines', id: 'engines', label: 'Engines', icon: 'simulation' },
@@ -68,7 +69,7 @@ export function PlatformShell({ children, active, className = '' }: {
   return (
     <div className={`platform-shell theme-${theme} ${className}`.trim()} data-theme={theme}>
       <header className="platform-header">
-        <Link to="/" className="platform-brand" aria-label="SI Agents · retour au Hub">
+        <Link to="/hub" className="platform-brand" aria-label="SI Agents · retour au Hub">
           <img className="platform-brand-logo" src="/home/ryad-industries.webp" width="1600" height="206" alt="RYAD INDUSTRIES" fetchPriority="high" />
           <span><strong>SI AGENTS</strong><small>CINEMATICS INDUSTRIES</small></span>
         </Link>

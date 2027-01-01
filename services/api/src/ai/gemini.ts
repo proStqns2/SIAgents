@@ -14,6 +14,10 @@ export interface GeminiRequestOptions extends ArenaRuntimeOptions {
   timeoutMs?: number;
   /** La sonde de santé utilise un appel minimal. */
   probe?: boolean;
+  responseFormat?: 'json' | 'text';
+  maxOutputTokens?: number;
+  /** MechAgent preserve les statuts 400/422/503 de l’amont. */
+  preserveUpstreamStatus?: boolean;
 }
 
 export interface GeminiChatResult {
@@ -93,38 +97,52 @@ function toGeminiParts(content: ChatMessage['content']): GeminiPart[] {
   });
 }
 
-async function fetchWithTimeout(
+async function fetchJsonWithTimeout(
   url: string,
   init: RequestInit,
   timeoutMs: number,
   fetchImpl: typeof fetch,
-): Promise<Response> {
+  preserveUpstreamStatus = false,
+): Promise<unknown> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), Math.max(1, timeoutMs));
+  const delay = Math.max(1, timeoutMs);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new AiHttpError(504, 'GEMINI_TIMEOUT', 'Le service Gemini a dépassé le timeout.'));
+    }, delay);
+  });
+  const timeoutError = () => new AiHttpError(504, 'GEMINI_TIMEOUT', 'Le service Gemini a dépassé le timeout.');
   try {
-    return await fetchImpl(url, { ...init, signal: controller.signal });
-  } catch (error) {
-    if (controller.signal.aborted) {
-      throw new AiHttpError(504, 'GEMINI_TIMEOUT', 'Le service Gemini a dépassé le timeout.');
+    const response = await Promise.race([
+      fetchImpl(url, { ...init, signal: controller.signal }),
+      timeout,
+    ]);
+    assertUpstreamOk(response, preserveUpstreamStatus);
+    try {
+      return await Promise.race([response.json() as Promise<unknown>, timeout]);
+    } catch (error) {
+      if (error instanceof AiHttpError) throw error;
+      if (controller.signal.aborted) throw timeoutError();
+      throw new AiHttpError(502, 'GEMINI_INVALID_RESPONSE', 'La réponse Gemini n’est pas du JSON valide.');
     }
+  } catch (error) {
     if (error instanceof AiHttpError) throw error;
+    if (controller.signal.aborted) throw timeoutError();
     const detail = error instanceof Error ? error.message : 'erreur réseau';
     throw new AiHttpError(502, 'GEMINI_NETWORK_ERROR', `Impossible de joindre Gemini : ${detail}`);
   } finally {
-    clearTimeout(timeout);
+    if (timer) clearTimeout(timer);
   }
 }
 
-async function readJson(response: Response): Promise<unknown> {
-  try {
-    return await response.json();
-  } catch {
-    throw new AiHttpError(502, 'GEMINI_INVALID_RESPONSE', 'La réponse Gemini n’est pas du JSON valide.');
-  }
-}
-
-function assertUpstreamOk(response: Response): void {
+function assertUpstreamOk(response: Response, preserveUpstreamStatus = false): void {
   if (response.ok) return;
+  if (preserveUpstreamStatus && (response.status === 400 || response.status === 422 || response.status === 503)) {
+    const code = response.status === 503 ? 'GEMINI_UPSTREAM_ERROR' : 'GEMINI_BAD_REQUEST';
+    throw new AiHttpError(response.status, code, `Gemini a répondu avec le statut HTTP ${response.status}.`);
+  }
   if (response.status === 401 || response.status === 403) {
     throw new AiHttpError(401, 'GEMINI_UNAUTHORIZED', 'La clé Gemini est invalide ou non autorisée.');
   }
@@ -155,7 +173,7 @@ export async function requestGeminiChat(
   if (contents.length === 0) {
     throw new AiHttpError(422, 'GEMINI_REQUEST_INVALID', 'Gemini attend au moins un message utilisateur.');
   }
-  const response = await fetchWithTimeout(
+  const payload = await fetchJsonWithTimeout(
     `${config.baseUrl}/models/${encodeURIComponent(config.model)}:generateContent`,
     {
       method: 'POST',
@@ -164,15 +182,17 @@ export async function requestGeminiChat(
         contents,
         ...(systemParts.length > 0 ? { systemInstruction: { parts: systemParts } } : {}),
         generationConfig: {
-          ...(options.probe ? { maxOutputTokens: 4 } : { temperature: 0.2 }),
+          temperature: 0.2,
+          ...(options.probe ? { maxOutputTokens: 4 } : {}),
+          ...(options.maxOutputTokens !== undefined ? { maxOutputTokens: options.maxOutputTokens } : {}),
+          ...(options.responseFormat === 'json' ? { responseMimeType: 'application/json' } : {}),
         },
       }),
     },
     Math.min(options.timeoutMs ?? 10_000, 25_000),
     fetchImpl,
+    options.preserveUpstreamStatus ?? false,
   );
-  assertUpstreamOk(response);
-  const payload = await readJson(response);
   if (typeof payload !== 'object' || payload === null || !('candidates' in payload) || !Array.isArray(payload.candidates)) {
     throw new AiHttpError(502, 'GEMINI_INVALID_RESPONSE', 'La réponse Gemini ne contient pas de candidates.');
   }

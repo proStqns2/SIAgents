@@ -1,6 +1,6 @@
-# RYAD INDUSTRIES · Doom Solutions
+# CADAM · RYAD INDUSTRIES
 
-Plateforme modulaire d’ingénierie 2D/3D, CAO, simulation et génération IA. Le shell CAD 2D déterministe, l’atelier 3D avec validation humaine et les ateliers de moteurs sont conservés dans le monorepo.
+Application principale **CADAM / Adam.new** sur `/` : prompt IA → OpenSCAD → aperçu 3D → paramètres → exports STL/SCAD/DXF. Le routeur historique reste actif pour les ateliers d’ingénierie, de simulation et les routes Doom ; l’ancien Hub est disponible sur `/hub`.
 
 ## Démarrage
 
@@ -20,8 +20,9 @@ pnpm dev
 
 | Route | Contenu |
 | --- | --- |
-| `/` | Hub RYAD INDUSTRIES et film vertical Drive `2222.mp4`, servi localement |
-| `/robotics`, `/doom-solutions` | Page **Doom Solutions**, teaser et intro optimisée avec son |
+| `/` | **CADAM / Adam.new**, génération texte → OpenSCAD → 3D → exports |
+| `/hub` | Ancien Hub RYAD INDUSTRIES et navigation historique |
+| `/robotics`, `/doom-solutions` | Routes Doom historiques conservées dans le code source |
 | `/studio/cad-2d` | Shell CAD 2D déterministe |
 | `/studio/engineering` | Génération IA, aperçu 3D, HITL, maillage et exports |
 | `/studio/robot-builder` | Atelier robotique, Arduino et simulation physique |
@@ -61,6 +62,10 @@ SUPABASE_ANON_KEY=<publishable-or-anon-key>
 - Le trigger Supabase `on_auth_user_created` du projet cible est responsable de la création du profil, de l’espace personnel et du membership `owner`. Le client ne recrée pas ces ressources ; leur absence signale une configuration incomplète.
 - Les documents sont conservés **localement dans IndexedDB**. Cette version n’active pas la synchronisation distante et ne requiert aucune variable `VITE_SUPABASE_SYNC_ENABLED` ou `VITE_SUPABASE_PROJECT_ID`.
 - `supabase/migrations/20261229000000_obsidian_core.sql` documente un socle de sync/RLS pour une future migration. Il n’est pas appliqué automatiquement au build et ne doit pas être exécuté sans revue du schéma cible.
+
+## CADAM / Adam.new
+
+La page principale utilise le prompt paramétrique et le contrat `build_parametric_model` de CADAM. Elle ne dépend pas de l’authentification Supabase ni du billing CADAM : les clés IA sont configurées côté serveur et la compilation OpenSCAD reste locale. Voir [`docs/cadam.md`](docs/cadam.md) pour les variables, l’API et les limites. Le code dérivé de Adam-CAD/CADAM est sous GPLv3 ; sa licence est conservée dans `apps/web/src/cadam/LICENSE`.
 
 ## Atelier 3D et API IA
 

@@ -64,6 +64,17 @@ export interface CadBuildResult {
   mesh: CadMeshData;
 }
 
+const jscad = Object.freeze({
+  primitives: modeling.primitives,
+  // Certains orchestrateurs Make regroupent translate avec les booléens.
+  // L’alias reste limité à cette fonction et aux API déjà validées.
+  booleans: Object.freeze({ ...modeling.booleans, translate: modeling.transforms.translate }),
+  transforms: modeling.transforms,
+  extrusions: modeling.extrusions,
+  expansions: modeling.expansions,
+  measurements: modeling.measurements,
+});
+
 const api: Record<string, unknown> = {
   ...modeling.primitives,
   ...modeling.booleans,
@@ -73,6 +84,9 @@ const api: Record<string, unknown> = {
   ...modeling.measurements,
   difference: modeling.booleans.subtract,
   intersection: modeling.booleans.intersect,
+  // Namespace utilisé par les sources JSCAD classiques :
+  // const { cuboid } = jscad.primitives.
+  jscad,
 };
 const apiNames = Object.keys(api);
 

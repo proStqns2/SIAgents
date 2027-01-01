@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { requestMakeGeneration, requestMakeHealth } from '../src/features/engineering/api';
 import type { MakeRequest } from '@nexus-cad/unified-kernel';
+import { exactMakeResponses } from './make-fixtures';
 
 const input: MakeRequest = {
   jobId: 'test_cad_lite_005',
@@ -10,41 +11,7 @@ const input: MakeRequest = {
   referenceImageUrl: 'https://cdn.test/reference.png',
 };
 
-const result = {
-  ok: true,
-  jobId: input.jobId,
-  provider: 'make',
-  domain: 'cad3d',
-  engine: 'jscad',
-  result: {
-    engine: 'jscad',
-    sourceCode: `const { cuboid, cylinder } = jscad.primitives;
-const { translate, subtract } = jscad.booleans;
-
-function main(params) {
-  const width = 80;
-  const length = 60;
-  const thickness = 5;
-  const holeRadius = 4;
-  const base = cuboid({ size: [width, length, thickness] });
-  const hole1 = translate([-20, 0, -thickness], cylinder({ radius: holeRadius, height: thickness * 3 }));
-  const hole2 = translate([20, 0, -thickness], cylinder({ radius: holeRadius, height: thickness * 3 }));
-  return subtract(base, [hole1, hole2]);
-}`,
-    summaryFr: 'Équerre de fixation rectangulaire de 80x60x5 mm percée de deux trous de diamètre 8 mm.',
-    metrics: { boundingBoxMm: [80, 60, 5], estimatedMassKg: 0.052, material: 'Aluminium 6061-T6' },
-    warnings: [],
-  },
-  agentLogs: [
-    'ROUTING · Routed to cad3d agent',
-    'CODEGEN · Gemini generation completed',
-    'VALIDATE · JSON schema verified',
-  ],
-  warnings: [],
-  durationMs: 2168,
-  status: 'succeeded',
-  completedAt: '2027-01-01T16:11:23.455Z',
-} as const;
+const result = exactMakeResponses.cad3d;
 
 beforeEach(() => vi.unstubAllGlobals());
 

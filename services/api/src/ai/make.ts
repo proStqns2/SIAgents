@@ -5,6 +5,7 @@ import {
   MakeResultSchema,
   MakeRequestSchema,
   MakeWebhookPayloadSchema,
+  makeValidationIssues,
   type MakeDomain,
   type MakeGenerationResult,
   type MakeHealth,
@@ -38,27 +39,6 @@ const DEFAULT_ENGINE: Record<MakeDomain, string> = {
   multi: 'make',
 };
 
-function joinIssuePath(parts: unknown[]): string {
-  return parts.map(String).join('.') || 'root';
-}
-
-/** Conserve les chemins précis, y compris les clés refusées par un objet strict. */
-function detailedIssues(
-  error: Parameters<typeof zodIssues>[0],
-  prefix: unknown[] = [],
-): AiIssue[] {
-  return error.issues.flatMap((issue) => {
-    const pathParts = [...prefix, ...issue.path];
-    if (issue.code === 'unrecognized_keys') {
-      return issue.keys.map((key) => ({
-        path: joinIssuePath([...pathParts, key]),
-        message: issue.message,
-      }));
-    }
-    return [{ path: joinIssuePath(pathParts), message: issue.message }];
-  });
-}
-
 function validationError(
   status: number,
   code: string,
@@ -66,7 +46,7 @@ function validationError(
   error: Parameters<typeof zodIssues>[0],
   prefix: unknown[] = [],
 ): AiHttpError {
-  const issues = detailedIssues(error, prefix);
+  const issues: AiIssue[] = makeValidationIssues(error, prefix);
   const fields = issues.map((issue) => `${issue.path}: ${issue.message}`).join(' · ');
   return new AiHttpError(
     status,

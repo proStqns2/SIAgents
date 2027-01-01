@@ -11,9 +11,13 @@ export interface ArenaRequestOptions extends ArenaRuntimeOptions {
   timeoutMs?: number;
   /** Les appels blueprint restent en JSON ; le chat Doom demande du texte brut. */
   responseFormat?: 'json' | 'text';
+  /** Bornes d’output propres à chaque agent ; 8 000 reste le défaut historique. */
+  maxOutputTokens?: number;
+  /** MechAgent preserve les statuts 400/422/503 de l’amont pour son contrat d’erreurs. */
+  preserveUpstreamStatus?: boolean;
 }
 
-const ARENA_MAX_OUTPUT_TOKENS = 8_000;
+const DEFAULT_ARENA_MAX_OUTPUT_TOKENS = 8_000;
 
 function headers(config: ArenaConfig): Record<string, string> {
   return {
@@ -27,8 +31,12 @@ function arenaTimeout(): AiHttpError {
   return new AiHttpError(504, 'ARENA_TIMEOUT', 'Le service Arena AI a dépassé le timeout.');
 }
 
-function assertUpstreamOk(response: Response): void {
+function assertUpstreamOk(response: Response, preserveUpstreamStatus = false): void {
   if (response.ok) return;
+  if (preserveUpstreamStatus && (response.status === 400 || response.status === 422 || response.status === 503)) {
+    const code = response.status === 503 ? 'ARENA_UPSTREAM_ERROR' : 'ARENA_BAD_REQUEST';
+    throw new AiHttpError(response.status, code, `Arena AI a répondu avec le statut HTTP ${response.status}.`);
+  }
   if (response.status === 401) {
     throw new AiHttpError(401, 'ARENA_UNAUTHORIZED', 'La clé Arena AI est invalide ou non autorisée.');
   }
@@ -54,6 +62,7 @@ async function fetchJsonWithTimeout(
   init: RequestInit,
   timeoutMs: number,
   fetchImpl: typeof fetch,
+  preserveUpstreamStatus = false,
 ): Promise<unknown> {
   const controller = new AbortController();
   const delay = Number.isFinite(timeoutMs) ? Math.max(1, timeoutMs) : 10_000;
@@ -69,7 +78,7 @@ async function fetchJsonWithTimeout(
       fetchImpl(url, { ...init, signal: controller.signal }),
       timeout,
     ]);
-    assertUpstreamOk(response);
+    assertUpstreamOk(response, preserveUpstreamStatus);
     try {
       return await Promise.race([response.json() as Promise<unknown>, timeout]);
     } catch (error) {
@@ -137,7 +146,7 @@ export async function requestArenaChat(
         messages,
         stream: false,
         // Arena refuse les requêtes sans borne de coût (billing_unbounded_request).
-        max_tokens: ARENA_MAX_OUTPUT_TOKENS,
+        max_tokens: options.maxOutputTokens ?? DEFAULT_ARENA_MAX_OUTPUT_TOKENS,
         ...(options.responseFormat === 'text'
           ? { temperature: 0.2 }
           : { response_format: { type: 'json_object' }, temperature: 0.15 }),
@@ -145,6 +154,7 @@ export async function requestArenaChat(
     },
     Math.min(options.timeoutMs ?? 10_000, 25_000),
     fetchImpl,
+    options.preserveUpstreamStatus ?? false,
   );
   if (typeof payload !== 'object' || payload === null || !('choices' in payload) || !Array.isArray(payload.choices)) {
     throw new AiHttpError(502, 'ARENA_INVALID_RESPONSE', 'La réponse de chat Arena AI est invalide.');

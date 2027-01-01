@@ -11,7 +11,7 @@ test('shell vierge, CLI réelle et canari sans erreur console', async ({ page })
     if (message.type() === 'error') errors.push(message.text());
   });
 
-  await page.goto('/');
+  await page.goto('/hub');
   await expect(page.getByRole('heading', { name: 'Concevoir avec précision.' })).toBeVisible();
   await expect(page.locator('.hub-hero-signature')).toHaveAttribute('src', '/assets/theme/brand-signature.webp');
   await expect(page.locator('.hub-hero-signature')).toBeVisible();
@@ -60,7 +60,7 @@ test('shell vierge, CLI réelle et canari sans erreur console', async ({ page })
   expect(version.sha.length).toBeGreaterThan(0);
   await expect(page.locator('.build-indicator')).toContainText('build ');
 
-  await page.getByLabel('Type a command').fill('L 0,0 10,0');
+  await page.getByLabel('Saisir une commande CAO').fill('L 0,0 10,0');
   await page.getByRole('button', { name: 'Exécuter', exact: true }).click();
   await expect(page.locator('.console-entry.ok')).toContainText('LINE');
   await expect(page.locator('.status-message')).toContainText('1 entité(s)');
@@ -72,7 +72,7 @@ test('shell vierge, CLI réelle et canari sans erreur console', async ({ page })
   await page.getByRole('button', { name: 'Appliquer les modifications' }).click();
   await expect(page.locator('.property-card')).toContainText('Début (1.00');
 
-  await page.getByLabel('Type a command').fill('INSERT BLOC_ABSENT');
+  await page.getByLabel('Saisir une commande CAO').fill('INSERT BLOC_ABSENT');
   await page.getByRole('button', { name: 'Exécuter', exact: true }).click();
   await expect(page.locator('.console-entry.error')).toContainText('introuvable');
 

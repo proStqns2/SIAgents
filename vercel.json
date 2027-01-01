@@ -68,6 +68,14 @@
   ],
   "rewrites": [
     {
+      "source": "/api/cadam/generate",
+      "destination": "/api/ai/health?provider=cadam"
+    },
+    {
+      "source": "/api/mech-agent/generate",
+      "destination": "/api/ai/health?provider=mech-agent"
+    },
+    {
       "source": "/api/ai/huggingface/health",
       "destination": "/api/ai/health?provider=huggingface"
     },

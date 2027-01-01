@@ -14,6 +14,8 @@ export interface OpenRouterRequestOptions extends ArenaRuntimeOptions {
   timeoutMs?: number;
   /** La sonde de santé utilise une completion minimale. */
   probe?: boolean;
+  responseFormat?: 'json' | 'text';
+  maxOutputTokens?: number;
 }
 
 export interface OpenRouterChatResult {
@@ -140,6 +142,8 @@ export async function requestOpenRouterChat(
         messages,
         stream: false,
         ...(options.probe ? { max_tokens: 4 } : { temperature: 0.2 }),
+        ...(options.maxOutputTokens !== undefined ? { max_tokens: options.maxOutputTokens } : {}),
+        ...(options.responseFormat === 'json' ? { response_format: { type: 'json_object' } } : {}),
       }),
     },
     Math.min(options.timeoutMs ?? 10_000, 25_000),
