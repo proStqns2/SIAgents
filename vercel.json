@@ -68,6 +68,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/ai/huggingface/health",
+      "destination": "/api/ai/health?provider=huggingface"
+    },
+    {
       "source": "/((?!api/|assets/).*)",
       "destination": "/index.html"
     }
