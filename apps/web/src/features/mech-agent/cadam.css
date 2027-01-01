@@ -1,0 +1,39 @@
+/* CADAM is the primary application entry. The workspace reuses the tested
+   OpenSCAD/Three.js panels while this shell removes the account/billing UI. */
+.cadam-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface-canvas);
+}
+.cadam-shell-header {
+  display: flex;
+  align-items: baseline;
+  gap: .75rem;
+  flex: 0 0 auto;
+  padding: .65rem 1.1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-panel);
+}
+.cadam-shell-header strong {
+  color: var(--accent);
+  font: 800 .9rem var(--font-mono);
+  letter-spacing: .12em;
+}
+.cadam-shell-header span { color: var(--text-secondary); font-size: .68rem; }
+.cadam-shell-header small { margin-left: auto; color: var(--text-faint); font: .58rem var(--font-mono); }
+.cadam-shell .mech-page { flex: 1; min-height: 0; }
+.cadam-shell .mech-left { background: var(--surface-panel); }
+.cadam-shell .mech-right { background: var(--surface-panel); }
+.cadam-shell .mech-viewport-wrap { background: #080b11; }
+@media (max-width: 1000px) {
+  .cadam-shell { height: auto; min-height: 100dvh; overflow: visible; }
+  .cadam-shell .mech-page { min-height: 0; }
+  .cadam-shell-header { flex-wrap: wrap; }
+  .cadam-shell-header small { flex-basis: 100%; margin-left: 0; }
+}
+@media (max-width: 600px) {
+  .cadam-shell-header span { flex-basis: 100%; }
+}

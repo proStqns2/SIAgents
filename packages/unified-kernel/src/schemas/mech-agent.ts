@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Providers accepted by the MechAgent server route. */
-export const MechProviderSchema = z.enum(['auto', 'gemini', 'arena', 'arena-auto']);
+export const MechProviderSchema = z.enum(['auto', 'gemini', 'arena', 'arena-auto', 'openrouter', 'anthropic']);
 export type MechProvider = z.infer<typeof MechProviderSchema>;
 
 export const MechChatMessageSchema = z.object({
@@ -102,10 +102,26 @@ export const MechGenerationResultSchema = z.object({
   parameters: z.array(MechParameterSchema).max(100),
   materialDefault: z.string().trim().min(1).max(80).optional(),
   warnings: z.array(z.string().max(1_000)).max(100),
-  providerUsed: z.enum(['gemini', 'arena', 'arena-auto']),
+  providerUsed: z.enum(['gemini', 'arena', 'arena-auto', 'openrouter', 'anthropic']),
   modelUsed: z.string().trim().min(1).max(160),
 }).strict();
 export type MechGenerationResult = z.infer<typeof MechGenerationResultSchema>;
+
+/** CADAM's build_parametric_model artifact, kept independent from Supabase. */
+export const CadamArtifactSchema = z.object({
+  title: z.string().trim().min(1).max(160),
+  version: z.string().trim().min(1).max(40).default('v1'),
+  code: z.string().min(20).max(200_000),
+}).strict();
+export type CadamArtifact = z.infer<typeof CadamArtifactSchema>;
+
+export const CadamGenerationResponseSchema = z.object({
+  artifact: CadamArtifactSchema,
+  message: z.string().trim().min(1).max(4_000),
+  providerUsed: z.enum(['gemini', 'arena', 'openrouter', 'anthropic']),
+  modelUsed: z.string().trim().min(1).max(160),
+}).strict();
+export type CadamGenerationResponse = z.infer<typeof CadamGenerationResponseSchema>;
 
 /** The route returns this object directly; the client also accepts an
  * { ok: true, result } envelope for compatibility with older API wrappers. */

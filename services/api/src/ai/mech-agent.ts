@@ -21,7 +21,10 @@ export interface MechRuntimeOptions extends ArenaRuntimeOptions {
   timeoutMs?: number;
 }
 
-type MechServerProvider = Exclude<MechProvider, 'auto' | 'arena-auto'>;
+// The historical MechAgent route intentionally supports only these two
+// providers. CADAM has its own route for OpenRouter and Anthropic; keeping
+// this union explicit prevents those requests from being sent to Gemini.
+type MechServerProvider = 'gemini' | 'arena';
 
 interface ProviderChat {
   content: string;
@@ -46,6 +49,7 @@ function providerConfigured(provider: MechServerProvider, env: NodeJS.ProcessEnv
 function providerOrder(requested: MechProvider | undefined, env: NodeJS.ProcessEnv): MechServerProvider[] {
   const arenaConfigured = providerConfigured('arena', env);
   if (requested === 'arena' || requested === 'arena-auto') return arenaConfigured ? ['arena'] : [];
+  if (requested === 'openrouter' || requested === 'anthropic') return [];
   if (requested === 'gemini') return ['gemini', ...(arenaConfigured ? ['arena' as const] : [])];
   const order: MechServerProvider[] = ['gemini', 'arena'];
   return order.filter((provider) => providerConfigured(provider, env));

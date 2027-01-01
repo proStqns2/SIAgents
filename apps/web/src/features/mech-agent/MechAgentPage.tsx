@@ -1,6 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { MechParameter, MechParameterValue, MechProvider, MechRequest } from '@nexus-cad/unified-kernel';
-import { PlatformShell } from '../../components/PlatformShell';
 import { MechChatPanel, type MechChatMessage } from './MechChatPanel';
 import { MechParametersPanel, type MechMetrics } from './MechParametersPanel';
 import { MechProposalPanel } from './MechProposalPanel';
@@ -10,12 +9,17 @@ import { parseScadParameters } from './scad-parser';
 import { cancelOpenScadCompiles, compileScad, MechCompileError } from './compiler';
 import { exportMechDxf, exportMechScad, exportMechStl } from './exports';
 import { requestMechGeneration } from './mech-api';
+import { requestCadamGeneration } from './cadam-api';
 import { resolveMechMaterial, type MechMaterialId } from './materials';
 import type { MechReferenceImage } from './image';
 import type { MechGeometry } from './geometry';
 import './mech-agent.css';
+import './cadam.css';
 
 const MechViewport = lazy(() => import('./MechViewport').then((module) => ({ default: module.MechViewport })));
+// Keep account, router and sync modules out of the standalone CADAM entry.
+// The historical MechAgent route loads this shell only when it is rendered.
+const PlatformShell = lazy(() => import('../../components/PlatformShell').then((module) => ({ default: module.PlatformShell })));
 
 type RightTab = 'parameters' | 'code' | 'export';
 type CenterMode = '3d' | 'code';
@@ -36,13 +40,15 @@ function colorTuple(value: string): [number, number, number] {
   return [0, 2, 4].map((offset) => Number.parseInt(hex.slice(offset, offset + 2), 16) / 255) as [number, number, number];
 }
 
-export function MechAgentPage() {
+export function MechAgentPage({ cadam = false }: { cadam?: boolean } = {}) {
   const [code, setCode] = useState('');
   const [draft, setDraft] = useState('');
   const [parameters, setParameters] = useState<MechParameter[]>([]);
   const [values, setValues] = useState<Record<string, MechParameterValue>>({});
   const [title, setTitle] = useState('Nouveau modèle');
-  const [summary, setSummary] = useState('Décrivez une pièce ou choisissez un preset réel.');
+  const [summary, setSummary] = useState(cadam
+    ? 'Décrivez votre objet en français ou en anglais : Adam.new génère le code OpenSCAD, puis le compile dans votre navigateur.'
+    : 'Décrivez une pièce ou choisissez un preset réel.');
   const [materialId, setMaterialId] = useState<MechMaterialId>('aluminium-6061-t6');
   const [messages, setMessages] = useState<MechChatMessage[]>([]);
   const [prompt, setPrompt] = useState('');
@@ -109,19 +115,27 @@ export function MechAgentPage() {
     setRepairing(isRepair);
     setActionError('');
     try {
-      const result = await requestMechGeneration(request);
-      setProposal(result);
-      setInspecting(true);
-      setDraft(result.scadCode);
-      setRightTab('code');
-      setMessages((current) => [...current, { role: 'assistant', content: `${result.title} — proposition ${result.providerUsed}/${result.modelUsed}, en attente de validation.` }]);
+      const result = cadam ? await requestCadamGeneration(request) : await requestMechGeneration(request);
+      if (cadam) {
+        // Adam.new shows the artifact immediately and compiles it in the
+        // browser. MechAgent keeps its explicit Accept/Reject step instead.
+        loadModel(result.scadCode, result.parameters, undefined, result.title, result.summaryFr);
+        setRightTab('parameters');
+        setMessages((current) => [...current, { role: 'assistant', content: `${result.title} — ${result.providerUsed}/${result.modelUsed}. Aperçu OpenSCAD local.` }]);
+      } else {
+        setProposal(result);
+        setInspecting(true);
+        setDraft(result.scadCode);
+        setRightTab('code');
+        setMessages((current) => [...current, { role: 'assistant', content: `${result.title} — proposition ${result.providerUsed}/${result.modelUsed}, en attente de validation.` }]);
+      }
     } catch (error) {
       setActionError(errorText(error));
     } finally {
       setGenerating(false);
       setRepairing(false);
     }
-  }, []);
+  }, [cadam, loadModel]);
 
   const sendChat = useCallback(() => {
     if (generating || repairing || !prompt.trim()) return;
@@ -286,16 +300,16 @@ export function MechAgentPage() {
   const displayCode = inspecting && proposal ? proposal.scadCode : draft;
   const hasModel = Boolean(code);
 
-  return (
-    <PlatformShell active="mech" className="mech-shell">
+  const page = (
       <div className="mech-page">
         <header className="mech-page-header">
-          <div><span className="mech-eyebrow">SI AGENTS / MECHANICAL WORKSPACE</span><h1>MechAgent <span>OpenSCAD WASM</span></h1><p>{summary}</p></div>
+          <div><span className="mech-eyebrow">{cadam ? 'CADAM / ADAM.NEW · TEXT TO CAD' : 'SI AGENTS / MECHANICAL WORKSPACE'}</span><h1>{cadam ? 'CADAM' : 'MechAgent'} <span>OpenSCAD WASM</span></h1><p>{summary}</p></div>
           <div className="mech-header-status"><span className={hasModel ? 'mech-status-dot is-ready' : 'mech-status-dot'} />{hasModel ? title : 'Modèle vierge'}<small>{isCompiling ? 'Compilation…' : hasModel ? `${metrics?.triangleCount.toLocaleString('fr-FR') ?? '—'} triangles` : 'Prêt'}</small></div>
         </header>
         {actionError ? <div className="mech-action-error" role="alert">{actionError}<button type="button" onClick={() => setActionError('')} aria-label="Fermer l’erreur">×</button></div> : null}
         <div className="mech-workspace">
           <MechChatPanel
+            cadam={cadam}
             messages={messages}
             prompt={prompt}
             onPromptChange={setPrompt}
@@ -341,13 +355,30 @@ export function MechAgentPage() {
         <details className="mech-limitations">
           <summary>Ce qui ne marche pas encore</summary>
           <ul>
-            <li>Les appels Gemini et Arena réels ne sont pas validés dans cet environnement ; les tests serveur utilisent des mocks.</li>
+            <li>{cadam ? 'Les appels réels aux quatre providers IA restent à valider avec vos clés ; les tests serveur utilisent des mocks.' : 'Les appels Gemini et Arena réels ne sont pas validés dans cet environnement ; les tests serveur utilisent des mocks.'}</li>
             <li>Une compilation OpenSCAD ne certifie ni l’imprimabilité, ni les tolérances, ni la résistance des filets et engrenages.</li>
             <li>Le DXF est une projection 2D et ne remplace pas un plan de fabrication coté.</li>
             <li>Le viewport 3D dépend de WebGL ; une erreur dédiée s’affiche si le navigateur le refuse.</li>
           </ul>
         </details>
       </div>
-    </PlatformShell>
+  );
+
+  if (cadam) {
+    return (
+      <div className="mech-shell cadam-shell">
+        <header className="cadam-shell-header">
+          <strong>CADAM</strong><span>Adam.new · génération texte → OpenSCAD → 3D → exports</span>
+          <small>Session locale · aucune authentification ni facturation</small>
+        </header>
+        {page}
+      </div>
+    );
+  }
+
+  return (
+    <Suspense fallback={<div className="viewport-loading">Chargement de MechAgent…</div>}>
+      <PlatformShell active="mech" className="mech-shell">{page}</PlatformShell>
+    </Suspense>
   );
 }

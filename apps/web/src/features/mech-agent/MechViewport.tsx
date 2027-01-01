@@ -105,7 +105,7 @@ function MechScene({ geometry, material, wireframe, clipping, grid, shadows, res
 
 export function MechViewport(props: MechViewportProps) {
   if (!props.geometry) {
-    return <div className="mech-viewport-empty"><span className="mech-empty-cube">◇</span><strong>Aucun maillage actif</strong><p>Sélectionnez un preset ou générez une proposition OpenSCAD, puis acceptez-la pour la compiler.</p></div>;
+    return <div className="mech-viewport-empty"><span className="mech-empty-cube">◇</span><strong>Aucun maillage actif</strong><p>Générez un modèle ou sélectionnez un preset OpenSCAD pour le compiler dans le viewport.</p></div>;
   }
   return (
     <WebGLBoundary>

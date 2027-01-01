@@ -11,11 +11,13 @@ export interface ArenaRequestOptions extends ArenaRuntimeOptions {
   timeoutMs?: number;
   /** Les appels blueprint restent en JSON ; le chat Doom demande du texte brut. */
   responseFormat?: 'json' | 'text';
+  /** Bornes d’output propres à chaque agent ; 8 000 reste le défaut historique. */
+  maxOutputTokens?: number;
   /** MechAgent preserve les statuts 400/422/503 de l’amont pour son contrat d’erreurs. */
   preserveUpstreamStatus?: boolean;
 }
 
-const ARENA_MAX_OUTPUT_TOKENS = 8_000;
+const DEFAULT_ARENA_MAX_OUTPUT_TOKENS = 8_000;
 
 function headers(config: ArenaConfig): Record<string, string> {
   return {
@@ -144,7 +146,7 @@ export async function requestArenaChat(
         messages,
         stream: false,
         // Arena refuse les requêtes sans borne de coût (billing_unbounded_request).
-        max_tokens: ARENA_MAX_OUTPUT_TOKENS,
+        max_tokens: options.maxOutputTokens ?? DEFAULT_ARENA_MAX_OUTPUT_TOKENS,
         ...(options.responseFormat === 'text'
           ? { temperature: 0.2 }
           : { response_format: { type: 'json_object' }, temperature: 0.15 }),
