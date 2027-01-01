@@ -41,6 +41,60 @@ test('Doom expose les domaines et envoie une vraie requête au fournisseur confi
   expect(errors).toEqual([]);
 });
 
+test('la page dédiée Doom Agent navigue par domaine et conserve le chat serveur', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.addInitScript(() => window.sessionStorage.setItem('ryad.doom-solutions.intro.v1', 'seen'));
+  await page.route('**/api/doom/health*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        providers: ['arena', 'huggingface', 'gemini', 'openrouter'].map((provider) => ({
+          provider,
+          configured: true,
+          reachable: true,
+          model: `${provider}-test`,
+        })),
+      }),
+    });
+  });
+  await page.route('**/api/doom/ask', async (route) => {
+    const body = route.request().postDataJSON() as { domain: string; provider: string };
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        answer: `Réponse dédiée pour ${body.domain}`,
+        modelUsed: 'doom-page-model',
+        latencyMs: 18,
+        provider: body.provider,
+        domain: body.domain,
+      }),
+    });
+  });
+
+  await page.goto('/doom-solutions/doom-agent?domain=electronics');
+  await expect(page.locator('main[data-page="doom-agent"]')).toBeVisible();
+  await expect(page.locator('#doom-agent-console')).toBeVisible();
+  await expect(page.getByRole('tab', { name: /Électronique/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByLabel('Question pour Électronique')).toBeVisible();
+
+  await page.locator('.doom-agent-catalog-card[data-domain="civil"]').click();
+  await expect(page).toHaveURL(/domain=civil/);
+  await expect(page.getByRole('tab', { name: /Génie civil/ })).toHaveAttribute('aria-selected', 'true');
+  await page.locator('#doom-ai-provider').selectOption('openrouter');
+  await page.getByLabel('Question pour Génie civil').fill('Vérifier la poutre');
+  await page.getByRole('button', { name: 'Envoyer à l’agent' }).click();
+  await expect(page.getByText('Réponse dédiée pour civil', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('doom-response-meta')).toContainText('doom-page-model');
+
+  await page.getByRole('link', { name: 'Vue d’ensemble', exact: true }).click();
+  await expect(page.locator('#doom-agents')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('le teaser affiche Ryad et l’intro occupe toute la viewport', async ({ page, browser }) => {
   await page.addInitScript(() => window.sessionStorage.setItem('ryad.doom-solutions.intro.v1', 'seen'));
   await page.goto('/robotics');

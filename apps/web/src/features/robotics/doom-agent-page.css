@@ -1,0 +1,120 @@
+.doom-agent-page {
+  height: 100dvh;
+  min-height: 38rem;
+  overflow: auto;
+}
+.doom-agent-page::before {
+  background-image: linear-gradient(110deg, rgb(8 10 7 / 98%) 0%, rgb(8 10 7 / 88%) 48%, rgb(8 10 7 / 68%) 100%), url('/home/dr-doom.webp');
+  background-position: center;
+  filter: saturate(.6) contrast(1.1);
+}
+.doom-agent-page .doom-header { position: sticky; top: 0; }
+.doom-agent-hero {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(18rem, .85fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  width: min(100%, 1440px);
+  min-height: calc(100dvh - 5.25rem);
+  margin: 0 auto;
+  padding: clamp(3rem, 7vw, 7rem) clamp(1.25rem, 5vw, 5rem);
+}
+.doom-agent-hero-copy { max-width: 48rem; }
+.doom-agent-hero h1 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 1.4rem 0 1.7rem;
+  color: var(--doom-text);
+  font-size: clamp(4.5rem, 9vw, 9rem);
+  font-weight: 850;
+  letter-spacing: -.1em;
+  line-height: .78;
+}
+.doom-agent-hero h1 span { margin-left: .08em; font-size: .43em; font-weight: 350; letter-spacing: .12em; line-height: 1; }
+.doom-agent-hero h1 strong { color: var(--doom-acid); font-size: .72em; font-weight: 850; letter-spacing: -.08em; text-shadow: 0 0 42px rgb(196 255 99 / 12%); }
+.doom-agent-hero .doom-lead { max-width: 38rem; }
+.doom-agent-brief {
+  position: relative;
+  overflow: hidden;
+  padding: 1.25rem;
+  border: 1px solid var(--doom-line-strong);
+  border-radius: .25rem;
+  background: rgb(17 21 16 / 88%);
+  box-shadow: 0 25px 90px rgb(0 0 0 / 35%), 0 0 60px rgb(196 255 99 / 6%);
+  backdrop-filter: blur(16px);
+}
+.doom-agent-brief::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(135deg, rgb(196 255 99 / 7%), transparent 45%); }
+.doom-agent-brief > * { position: relative; }
+.doom-agent-brief-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-bottom: 1rem; border-bottom: 1px solid var(--doom-line); color: var(--doom-acid); font: 600 .54rem var(--font-mono); letter-spacing: .1em; }
+.doom-agent-brief-top > span:first-child, .doom-agent-brief-status { display: inline-flex; align-items: center; gap: .4rem; }
+.doom-agent-brief-status { color: var(--doom-faint); font-size: .46rem; white-space: nowrap; }
+.doom-agent-brief-status i { width: .35rem; height: .35rem; border-radius: 50%; background: var(--doom-acid); box-shadow: 0 0 9px var(--doom-acid); }
+.doom-agent-brief-identity { display: flex; align-items: center; gap: .8rem; margin-top: 1.4rem; }
+.doom-agent-brief-identity > div { min-width: 0; }
+.doom-agent-brief-identity p { margin: 0 0 .35rem; color: var(--doom-acid); font: 600 .52rem var(--font-mono); letter-spacing: .1em; }
+.doom-agent-brief-identity h2 { margin: 0; color: var(--doom-text); font-size: 1.45rem; font-weight: 550; letter-spacing: -.04em; }
+.doom-agent-brief > p { margin: 1.2rem 0 .9rem; color: var(--doom-muted); font-size: .76rem; line-height: 1.7; }
+.doom-agent-brief ul { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.doom-agent-brief li { display: flex; align-items: center; gap: .45rem; color: var(--doom-muted); font-size: .68rem; }
+.doom-agent-brief li svg { flex: 0 0 auto; color: var(--doom-acid); }
+.doom-agent-brief-tool, .doom-agent-brief-action { display: inline-flex; align-items: center; gap: .4rem; margin-top: 1.25rem; color: var(--doom-acid); font-size: .65rem; text-decoration: none; }
+.doom-agent-brief-tool:hover, .doom-agent-brief-action:hover { color: var(--doom-acid-soft); }
+.doom-agent-brief-action { display: flex; justify-content: space-between; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--doom-line); }
+.doom-agent-catalog, .doom-agent-principles { position: relative; z-index: 1; width: min(100%, 1440px); margin: 0 auto; padding: 1rem clamp(1.25rem, 5vw, 5rem) 3rem; }
+.doom-agent-catalog-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .65rem; }
+.doom-agent-catalog-card { display: flex; flex-direction: column; min-width: 0; min-height: 12rem; padding: 1rem; border: 1px solid var(--doom-line); border-radius: .2rem; color: var(--doom-text); background: rgb(17 21 16 / 78%); text-decoration: none; transition: border-color 160ms ease, transform 160ms ease, background 160ms ease; }
+.doom-agent-catalog-card:hover, .doom-agent-catalog-card[aria-current='true'] { transform: translateY(-3px); border-color: var(--doom-acid); background: rgb(28 35 22 / 92%); }
+.doom-agent-catalog-card-top { display: flex; align-items: center; justify-content: space-between; color: var(--doom-acid); }
+.doom-agent-catalog-card-top > span { color: var(--doom-faint); font: 500 .58rem var(--font-mono); }
+.doom-agent-catalog-card > p { margin: 1.3rem 0 .4rem; color: var(--doom-faint); font: 550 .5rem var(--font-mono); letter-spacing: .08em; }
+.doom-agent-catalog-card h3 { margin: 0; font-size: 1rem; font-weight: 550; }
+.doom-agent-catalog-card > span { display: inline-flex; align-items: center; gap: .35rem; margin-top: auto; padding-top: 1rem; color: var(--doom-acid); font-size: .6rem; }
+.doom-agent-workspace.is-standalone { padding-top: 2rem; padding-bottom: 4rem; scroll-margin-top: 6rem; }
+.doom-agent-workspace.is-standalone .doom-agent-chat { min-height: 32rem; }
+.doom-agent-workspace.is-standalone .doom-chat-messages { min-height: 16rem; max-height: 32rem; }
+.doom-agent-principles { padding-bottom: 4rem; }
+.doom-agent-principles .doom-section-heading > svg { color: var(--doom-acid); }
+.doom-agent-principles-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.doom-agent-principles-grid article { min-height: 10rem; padding: 1.1rem; border: 1px solid var(--doom-line); border-radius: .2rem; background: rgb(17 21 16 / 72%); }
+.doom-agent-principles-grid article > svg { color: var(--doom-acid); }
+.doom-agent-principles-grid h3 { margin: 1rem 0 .5rem; color: var(--doom-text); font-size: .9rem; font-weight: 550; }
+.doom-agent-principles-grid p { margin: 0; color: var(--doom-muted); font-size: .7rem; line-height: 1.65; }
+.doom-agent-page .doom-footer { position: relative; z-index: 1; width: min(100%, 1440px); margin: 0 auto; }
+
+@media (max-width: 1100px) {
+  .doom-agent-hero { grid-template-columns: minmax(0, 1fr) minmax(16rem, .8fr); gap: 2rem; }
+  .doom-agent-catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .doom-agent-page .doom-header { position: relative; flex-wrap: wrap; }
+  .doom-agent-page .doom-nav { order: 3; width: 100%; justify-content: space-between; gap: .75rem; margin-left: 0; }
+  .doom-agent-page .doom-header-cta { margin-left: auto; }
+  .doom-agent-hero { grid-template-columns: 1fr; min-height: auto; padding-top: 3rem; }
+  .doom-agent-brief { max-width: 36rem; }
+  .doom-agent-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .doom-agent-principles-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .doom-agent-page .doom-brand-logo { width: 8rem; }
+  .doom-agent-page .doom-brand > span { display: none; }
+  .doom-agent-page .doom-nav { flex-wrap: wrap; justify-content: flex-start; gap: .8rem 1rem; }
+  .doom-agent-page .doom-header-cta { min-height: 2.35rem; padding: .55rem .7rem; }
+  .doom-agent-hero h1 { font-size: clamp(4rem, 22vw, 6rem); }
+  .doom-agent-hero .doom-hero-ctas { align-items: stretch; flex-direction: column; }
+  .doom-agent-hero .doom-secondary-cta { justify-content: center; }
+  .doom-agent-brief { padding: 1rem; }
+  .doom-agent-brief-top { align-items: flex-start; flex-direction: column; }
+  .doom-agent-catalog-grid { grid-template-columns: 1fr; }
+  .doom-agent-catalog-card { min-height: 10rem; }
+  .doom-agent-workspace.is-standalone { padding-inline: 1rem; }
+  .doom-agent-page .doom-section-heading { align-items: flex-start; flex-direction: column; }
+  .doom-agent-page .doom-section-heading > span { white-space: normal; }
+  .doom-agent-page .doom-footer { align-items: flex-start; flex-direction: column; gap: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .doom-agent-catalog-card { transition: none; }
+  .doom-agent-catalog-card:hover, .doom-agent-catalog-card[aria-current='true'] { transform: none; }
+}

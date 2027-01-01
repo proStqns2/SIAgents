@@ -1,9 +1,11 @@
+import type { DoomDomain } from '@nexus-cad/unified-kernel';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRootRoute, createRoute, createRouter, Outlet, RouterProvider, useLocation } from '@tanstack/react-router';
 import { lazy, StrictMode, Suspense, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AtelierRoute } from './features/engineering/AtelierRoute';
 import { THEME_NAMES, useUiStore } from './store/ui-store';
+import { parseDoomAgentDomain } from './features/robotics/doom-agent-catalog';
 import './lib/sync';
 import './styles.css';
 
@@ -20,6 +22,7 @@ const Godot = lazy(() => import('./features/engines/Godot').then((module) => ({ 
 const Unreal = lazy(() => import('./features/engines/Unreal').then((module) => ({ default: module.Unreal })));
 const RobotBuilder = lazy(() => import('./features/robot-builder/RobotBuilder').then((module) => ({ default: module.RobotBuilder })));
 const RoboticsIntro = lazy(() => import('./features/robotics/RoboticsIntro').then((module) => ({ default: module.RoboticsIntro })));
+const DoomAgent = lazy(() => import('./features/robotics/DoomAgentPage').then((module) => ({ default: module.DoomAgentPage })));
 const MechanicsLab = lazy(() => import('./labs/mechanics/MechanicsLab').then((module) => ({ default: module.MechanicsLab })));
 const AuthPage = lazy(() => import('./features/account/AuthPage').then((module) => ({ default: module.AuthPage })));
 const SettingsPage = lazy(() => import('./features/account/SettingsPage').then((module) => ({ default: module.SettingsPage })));
@@ -56,6 +59,9 @@ function RobotBuilderRoute() {
 }
 function RoboticsIntroRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement de Doom Solutions…</div>}><RoboticsIntro /></Suspense>;
+}
+function DoomAgentRoute() {
+  return <Suspense fallback={<div className="viewport-loading">Chargement de Doom Agent…</div>}><DoomAgent /></Suspense>;
 }
 function MechanicsLabRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement du laboratoire de mécanique…</div>}><MechanicsLab /></Suspense>;
@@ -107,6 +113,14 @@ const atelierRoute = createRoute({
 const robotBuilderRoute = createRoute({ getParentRoute: () => rootRoute, path: '/studio/robot-builder', component: RobotBuilderRoute });
 const roboticsIntroRoute = createRoute({ getParentRoute: () => rootRoute, path: '/robotics', component: RoboticsIntroRoute });
 const doomSolutionsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/doom-solutions', component: RoboticsIntroRoute });
+const doomAgentRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/doom-solutions/doom-agent',
+  component: DoomAgentRoute,
+  validateSearch: (search: Record<string, unknown>): { domain?: DoomDomain } => ({
+    domain: parseDoomAgentDomain(search.domain),
+  }),
+});
 const mechanicsLabRoute = createRoute({ getParentRoute: () => rootRoute, path: '/studio/mechanics-lab', component: MechanicsLabRoute });
 const authRoute = createRoute({ getParentRoute: () => rootRoute, path: '/auth', component: AuthRoute });
 const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/settings', component: SettingsRoute });
@@ -115,7 +129,7 @@ const enginesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engi
 const blenderRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/blender', component: BlenderRoute });
 const godotRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/godot', component: GodotRoute });
 const unrealRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/unreal', component: UnrealRoute });
-const routeTree = rootRoute.addChildren([indexRoute, hubRoute, mechAgentRoute, cad2dRoute, atelierRoute, robotBuilderRoute, roboticsIntroRoute, doomSolutionsRoute, mechanicsLabRoute, authRoute, settingsRoute, workflowRoute, enginesRoute, blenderRoute, godotRoute, unrealRoute]);
+const routeTree = rootRoute.addChildren([indexRoute, hubRoute, mechAgentRoute, cad2dRoute, atelierRoute, robotBuilderRoute, roboticsIntroRoute, doomSolutionsRoute, doomAgentRoute, mechanicsLabRoute, authRoute, settingsRoute, workflowRoute, enginesRoute, blenderRoute, godotRoute, unrealRoute]);
 const router = createRouter({ routeTree });
 
 declare module '@tanstack/react-router' {

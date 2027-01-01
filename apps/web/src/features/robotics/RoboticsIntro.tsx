@@ -210,6 +210,7 @@ export function RoboticsIntro() {
         </Link>
         <nav className="doom-nav" aria-label="Navigation Doom Solutions">
           <Link to="/studio/robot-builder">Atelier</Link>
+          <Link to="/doom-solutions/doom-agent">Doom Agent</Link>
           <Link to="/engines">Moteurs</Link>
           <a href="#doom-environments">Advanced pages</a>
           <Link to="/">Hub</Link>
@@ -224,6 +225,7 @@ export function RoboticsIntro() {
           <p className="doom-lead">Des agents d’ingénierie pour la mécanique, l’électronique, le génie civil et l’informatique. Des réponses du serveur IA, des outils déterministes et des hypothèses toujours explicites.</p>
           <div className="doom-hero-ctas">
             <a href="#doom-agents" className="doom-primary-cta">Explorer les agents <ArrowRight size={17} aria-hidden="true" /></a>
+            <Link to="/doom-solutions/doom-agent" className="doom-secondary-cta">Ouvrir la page Doom Agent <ArrowRight size={15} aria-hidden="true" /></Link>
           </div>
           <div className="doom-hero-meta" aria-label="Capacités du laboratoire">
             <span>DESIGN 3D</span><span>ELECTRONICS</span><span>CODE</span><span>SIMULATE</span>
