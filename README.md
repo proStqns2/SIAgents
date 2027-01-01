@@ -1,6 +1,6 @@
 # CADAM · RYAD INDUSTRIES
 
-Application principale **CADAM / Adam.new** : prompt IA → OpenSCAD → aperçu 3D → paramètres → exports STL/SCAD/DXF. Les ateliers d’ingénierie, de simulation et les routes Doom historiques sont conservés dans le monorepo, mais l’ancien routeur n’est plus l’entrée du site.
+Application principale **CADAM / Adam.new** sur `/` : prompt IA → OpenSCAD → aperçu 3D → paramètres → exports STL/SCAD/DXF. Le routeur historique reste actif pour les ateliers d’ingénierie, de simulation et les routes Doom ; l’ancien Hub est disponible sur `/hub`.
 
 ## Démarrage
 
@@ -21,6 +21,7 @@ pnpm dev
 | Route | Contenu |
 | --- | --- |
 | `/` | **CADAM / Adam.new**, génération texte → OpenSCAD → 3D → exports |
+| `/hub` | Ancien Hub RYAD INDUSTRIES et navigation historique |
 | `/robotics`, `/doom-solutions` | Routes Doom historiques conservées dans le code source |
 | `/studio/cad-2d` | Shell CAD 2D déterministe |
 | `/studio/engineering` | Génération IA, aperçu 3D, HITL, maillage et exports |

@@ -26,7 +26,7 @@
     {
       "name": "initial-javascript",
       "path": [
-        "apps/web/dist/assets/index-*.js",
+        "apps/web/dist/assets/cadam-*.js",
         "apps/web/dist/assets/react-*.js"
       ],
       "limit": "170 kB",

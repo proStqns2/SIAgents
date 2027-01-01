@@ -1,13 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createRootRoute, createRoute, createRouter, Outlet, RouterProvider } from '@tanstack/react-router';
+import { createRootRoute, createRoute, createRouter, Outlet, RouterProvider, useLocation } from '@tanstack/react-router';
 import { lazy, StrictMode, Suspense, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AtelierRoute } from './features/engineering/AtelierRoute';
 import { THEME_NAMES, useUiStore } from './store/ui-store';
-import { AuthProvider } from './lib/auth';
 import './lib/sync';
 import './styles.css';
 
+// CADAM at `/` deliberately has no account provider. Historical routes load
+// the existing auth provider only when they are actually visited.
+const AuthProvider = lazy(() => import('./lib/auth').then((module) => ({ default: module.AuthProvider })));
 const CadApp = lazy(() => import('./App').then((module) => ({ default: module.App })));
 const Hub = lazy(() => import('./features/hub/Hub').then((module) => ({ default: module.Hub })));
 const MechAgent = lazy(() => import('./features/mech-agent/MechAgentPage').then((module) => ({ default: module.MechAgentPage })));
@@ -27,6 +29,9 @@ function CadAppRoute() {
 }
 function HubRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement du Hub…</div>}><Hub /></Suspense>;
+}
+function CadamRoute() {
+  return <Suspense fallback={<div className="viewport-loading">Chargement de CADAM…</div>}><MechAgent cadam /></Suspense>;
 }
 function MechAgentRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement de MechAgent…</div>}><MechAgent /></Suspense>;
@@ -68,16 +73,27 @@ const queryClient = new QueryClient({
 
 function RootLayout() {
   const theme = useUiStore((state) => state.theme);
+  const location = useLocation();
+  const isCadam = location.pathname === '/';
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.classList.remove(...THEME_NAMES.map((name) => `theme-${name}`));
     document.documentElement.classList.add(`theme-${theme}`);
   }, [theme]);
-  return <QueryClientProvider client={queryClient}><AuthProvider><Outlet /></AuthProvider></QueryClientProvider>;
+  return (
+    <QueryClientProvider client={queryClient}>
+      {isCadam ? <Outlet /> : (
+        <Suspense fallback={<div className="viewport-loading">Chargement du compte…</div>}>
+          <AuthProvider><Outlet /></AuthProvider>
+        </Suspense>
+      )}
+    </QueryClientProvider>
+  );
 }
 
 const rootRoute = createRootRoute({ component: RootLayout });
-const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: HubRoute });
+const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: CadamRoute });
+const hubRoute = createRoute({ getParentRoute: () => rootRoute, path: '/hub', component: HubRoute });
 const mechAgentRoute = createRoute({ getParentRoute: () => rootRoute, path: '/mech-agent', component: MechAgentRoute });
 const cad2dRoute = createRoute({ getParentRoute: () => rootRoute, path: '/studio/cad-2d', component: CadAppRoute });
 const atelierRoute = createRoute({
@@ -99,7 +115,7 @@ const enginesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engi
 const blenderRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/blender', component: BlenderRoute });
 const godotRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/godot', component: GodotRoute });
 const unrealRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/unreal', component: UnrealRoute });
-const routeTree = rootRoute.addChildren([indexRoute, mechAgentRoute, cad2dRoute, atelierRoute, robotBuilderRoute, roboticsIntroRoute, doomSolutionsRoute, mechanicsLabRoute, authRoute, settingsRoute, workflowRoute, enginesRoute, blenderRoute, godotRoute, unrealRoute]);
+const routeTree = rootRoute.addChildren([indexRoute, hubRoute, mechAgentRoute, cad2dRoute, atelierRoute, robotBuilderRoute, roboticsIntroRoute, doomSolutionsRoute, mechanicsLabRoute, authRoute, settingsRoute, workflowRoute, enginesRoute, blenderRoute, godotRoute, unrealRoute]);
 const router = createRouter({ routeTree });
 
 declare module '@tanstack/react-router' {

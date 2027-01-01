@@ -93,6 +93,9 @@ export default defineConfig({
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
       output: {
+        // Keep the HTML entry distinct from dynamically imported `index-*`
+        // chunks so the bundle budget measures the initial CADAM shell only.
+        entryFileNames: 'assets/cadam-[hash].js',
         manualChunks: {
           react: ['react', 'react-dom'],
         },

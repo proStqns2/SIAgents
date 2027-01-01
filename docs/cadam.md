@@ -1,6 +1,6 @@
 # CADAM · application principale
 
-CADAM / Adam.new est maintenant l’entrée principale de `apps/web` (`src/cadam-main.tsx`). L’ancien routeur `src/main.tsx` est conservé dans le monorepo pour les routes historiques et les travaux Doom locaux, mais il n’est plus chargé par `index.html`.
+CADAM / Adam.new est la route principale `/` de `apps/web` (`src/cadam-main.tsx` → `src/main.tsx`). Le routeur historique reste actif pour les routes MechAgent, Doom et d’ingénierie ; l’ancien Hub est accessible sur `/hub`. La route CADAM ne monte pas le provider d’authentification, tandis que les routes historiques chargent celui-ci à la demande.
 
 ## Chaîne de génération
 

@@ -5,7 +5,7 @@ test('Hub groupe Doom Solutions et les runtimes dans Advanced pages', async ({ p
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.addInitScript(() => window.sessionStorage.setItem('ryad.doom-solutions.intro.v1', 'seen'));
-  await page.goto('/');
+  await page.goto('/hub');
   const advanced = page.locator('#advanced-pages');
   await expect(advanced).toBeVisible();
   await expect(advanced.locator('.hub-advanced-card')).toHaveCount(4);

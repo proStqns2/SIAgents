@@ -61,7 +61,7 @@ export function TopBar() {
 
   return (
     <header className="top-bar">
-      <Link to="/" className="top-brand" aria-label="SI Agents · retour au Hub">
+      <Link to="/hub" className="top-brand" aria-label="SI Agents · retour au Hub">
         <img className="top-brand-logo" src="/home/ryad-industries.webp" width="1600" height="206" alt="RYAD INDUSTRIES" />
         <span><strong>SI AGENTS</strong><small>CINEMATICS INDUSTRIES</small></span>
       </Link>

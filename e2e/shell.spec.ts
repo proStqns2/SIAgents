@@ -11,7 +11,7 @@ test('shell vierge, CLI réelle et canari sans erreur console', async ({ page })
     if (message.type() === 'error') errors.push(message.text());
   });
 
-  await page.goto('/');
+  await page.goto('/hub');
   await expect(page.getByRole('heading', { name: 'Concevoir avec précision.' })).toBeVisible();
   await expect(page.locator('.hub-hero-signature')).toHaveAttribute('src', '/assets/theme/brand-signature.webp');
   await expect(page.locator('.hub-hero-signature')).toBeVisible();
