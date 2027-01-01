@@ -128,7 +128,7 @@ test('résolution MNA DC d’une netlist importée', async ({ page }) => {
 
 test('prompt vide et JSON invalide ne créent aucun fallback', async ({ page }) => {
   await page.goto('/studio/engineering');
-  await page.getByRole('button', { name: 'Générer la 3D avec IA', exact: true }).click();
+  await page.getByRole('button', { name: /^Générer (la 3D avec IA|avec Make Agents)/ }).click();
   await expect(page.locator('.console')).toContainText('Décrivez le problème');
   await expect(page.getByText('Votre espace est vide', { exact: true })).toBeVisible();
 });

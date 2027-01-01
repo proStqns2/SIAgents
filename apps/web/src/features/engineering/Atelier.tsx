@@ -381,7 +381,7 @@ export function Atelier() {
       setProposalJson('');
       setTab('summary');
       revealWorkspace();
-      void loadServerArtifacts(acceptedProposal);
+      if (acceptedProposal.cad3d) void loadServerArtifacts(acceptedProposal);
     }
   }
 

@@ -8,12 +8,14 @@ test('Hub groupe Doom Solutions et les runtimes dans Advanced pages', async ({ p
   await page.goto('/hub');
   const advanced = page.locator('#advanced-pages');
   await expect(advanced).toBeVisible();
-  await expect(advanced.locator('.hub-advanced-card')).toHaveCount(4);
+  await expect(advanced.locator('.hub-advanced-card')).toHaveCount(5);
+  await expect(advanced.getByRole('link', { name: /MechAgent/ })).toBeVisible();
   await expect(advanced.getByRole('link', { name: /Doom Solutions/ })).toBeVisible();
   await expect(advanced.getByRole('link', { name: /Blender/ })).toBeVisible();
   await expect(advanced.getByRole('link', { name: /Godot/ })).toBeVisible();
   await expect(advanced.getByRole('link', { name: /Unreal Engine/ })).toBeVisible();
   for (const [name, route] of [
+    ['MechAgent', '/mech-agent'],
     ['Doom Solutions', '/robotics'],
     ['Blender', '/engines/blender'],
     ['Godot', '/engines/godot'],
