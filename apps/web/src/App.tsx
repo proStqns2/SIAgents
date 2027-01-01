@@ -8,7 +8,7 @@ import { TopBar } from './components/TopBar';
 import { useUiStore } from './store/ui-store';
 import { COMMAND_REGISTRY } from './lib/command-registry';
 import { executeCommand } from './lib/command-handler';
-import { toggleTheme } from './lib/theme';
+import { themeToggleLabel, toggleTheme } from './lib/theme';
 
 const Viewport = lazy(() =>
   import('./components/Viewport').then((module) => ({ default: module.Viewport })),
@@ -52,7 +52,7 @@ export function App() {
     {
       id: 'theme-toggle',
       label: 'Basculer le thème',
-      description: theme === 'dark' ? 'Activer Blueprint' : 'Activer le thème sombre',
+      description: themeToggleLabel(theme),
       onSelect: toggleTheme,
     },
     {

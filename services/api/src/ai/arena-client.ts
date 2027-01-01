@@ -9,6 +9,8 @@ export interface ArenaChatResult {
 
 export interface ArenaRequestOptions extends ArenaRuntimeOptions {
   timeoutMs?: number;
+  /** Les appels blueprint restent en JSON ; le chat Doom demande du texte brut. */
+  responseFormat?: 'json' | 'text';
 }
 
 function headers(config: ArenaConfig): Record<string, string> {
@@ -120,8 +122,9 @@ export async function requestArenaChat(
       body: JSON.stringify({
         model,
         messages,
-        response_format: { type: 'json_object' },
-        temperature: 0.15,
+        ...(options.responseFormat === 'text'
+          ? { temperature: 0.2 }
+          : { response_format: { type: 'json_object' }, temperature: 0.15 }),
       }),
     },
     Math.min(options.timeoutMs ?? 10_000, 25_000),

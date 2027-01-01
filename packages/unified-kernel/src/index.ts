@@ -5,5 +5,7 @@ export * from './geometry/intersections.js';
 export * from './geometry/entities.js';
 export * from './constants/layers.js';
 export * from './schemas.js';
+export * from './mechanics-patch.js';
 export * from './document.js';
 export * from './format.js';
+export * from './engineering/hydraulic.js';

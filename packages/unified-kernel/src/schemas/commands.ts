@@ -43,6 +43,9 @@ export const CommandNameSchema = z.enum([
   'EXPORT',
   'IMPORT',
   'AI',
+  'HELP',
+  'FIT',
+  'CLEAR',
 ]);
 export type CommandName = z.infer<typeof CommandNameSchema>;
 

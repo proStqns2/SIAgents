@@ -14,11 +14,11 @@ interface Entry {
 }
 
 const TABS: Array<{ id: TabName; label: string }> = [
-  { id: 'draw', label: 'Draw' },
-  { id: 'annotate', label: 'Annotate' },
-  { id: 'modify', label: 'Modify' },
-  { id: 'simulate', label: 'Simulate' },
-  { id: 'ai', label: 'AI Assist' },
+  { id: 'draw', label: 'Dessin' },
+  { id: 'annotate', label: 'Annotation' },
+  { id: 'modify', label: 'Modification' },
+  { id: 'simulate', label: 'Simulation' },
+  { id: 'ai', label: 'Assistant IA' },
 ];
 
 export function CommandConsole() {
@@ -27,7 +27,7 @@ export function CommandConsole() {
   const [input, setInput] = useState('');
   const [tab, setTab] = useState<TabName>('draw');
   const [entries, setEntries] = useState<Entry[]>([
-    { id: 1, kind: 'system', text: 'NEXUS CLI prêt. Tapez L pour LINE, LA pour LAYER ou ? pour les suggestions.' },
+    { id: 1, kind: 'system', text: 'CLI SI Agents prêt. Tapez ? ou HELP pour afficher toutes les commandes.' },
   ]);
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
@@ -130,8 +130,8 @@ export function CommandConsole() {
           ))}
         </div>
         <div className="model-tabs">
-          <button type="button" className="active" onClick={() => setDrawerMode('agents')}>Model</button>
-          <button type="button" onClick={() => setDrawerMode('layers')}>Layout</button>
+          <button type="button" onClick={() => setDrawerMode('agents')}>Modèle</button>
+          <button type="button" onClick={() => setDrawerMode('layers')}>Disposition</button>
         </div>
       </div>
       <div className="console-body">
@@ -139,7 +139,7 @@ export function CommandConsole() {
           {entries.map((entry) => (
             <div key={entry.id} className={`console-entry ${entry.kind} ${entry.status ?? ''}`}>
               {entry.kind === 'command' && <span className="prompt">›</span>}
-              <span>{entry.text}</span>
+              <span className="console-entry-text">{entry.text}</span>
               {entry.status && <span className={`result-status ${entry.status}`}>{entry.status}</span>}
             </div>
           ))}
@@ -151,8 +151,8 @@ export function CommandConsole() {
             value={input}
             onChange={(event) => { setInput(event.target.value); setActiveSuggestion(0); }}
             onKeyDown={onKeyDown}
-            placeholder="Type a command — L pour LINE, LA pour LAYER"
-            aria-label="Type a command"
+            placeholder="Saisir une commande — ? pour afficher l’aide"
+            aria-label="Saisir une commande CAO"
             autoComplete="off"
           />
           <button type="button" className="small-button" onClick={() => setShowHistory((value) => !value)}>Historique</button>

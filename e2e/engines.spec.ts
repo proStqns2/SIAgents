@@ -69,6 +69,39 @@ test('Engines HF impose le refus ou l’acceptation avant les exports JSCAD', as
   expect(errors).toEqual([]);
 });
 
+test('Doom Solutions relie chaque environnement à sa page dédiée', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  // La première visite affiche volontairement une intro modale ; ce scénario
+  // teste la navigation des environnements, pas la lecture du teaser.
+  await page.addInitScript(() => window.sessionStorage.setItem('ryad.doom-solutions.intro.v1', 'seen'));
+  await page.goto('/robotics');
+  const environments = page.locator('#doom-environments');
+  await expect(environments).toBeVisible();
+  await expect(environments.locator('.doom-environment-card')).toHaveCount(3);
+
+  for (const [environment, name, route] of [
+    ['blender', 'Blender', '/engines/blender'],
+    ['godot', 'Godot', '/engines/godot'],
+    ['unreal', 'Unreal Engine', '/engines/unreal'],
+  ] as const) {
+    await environments.locator(`[data-environment="${environment}"]`).click();
+    await expect(page).toHaveURL(route);
+    await expect(page.getByRole('heading', { name, exact: true, level: 1 })).toBeVisible();
+    await page.getByRole('main').getByRole('link', { name: 'Doom Solutions', exact: true }).click();
+    await expect(page).toHaveURL('/robotics');
+    await expect(environments).toBeVisible();
+  }
+
+  await page.goto('/doom-solutions');
+  await expect(page.locator('#doom-environments')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+  expect(errors).toEqual([]);
+});
+
 test('la configuration runtime est persistée sans annoncer une connexion', async ({ page }) => {
   await page.goto('/engines/godot');
   await page.getByRole('button', { name: 'Runtime', exact: true }).click();

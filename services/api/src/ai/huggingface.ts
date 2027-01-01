@@ -18,6 +18,8 @@ export interface HuggingFaceRequestOptions extends ArenaRuntimeOptions {
   timeoutMs?: number;
   /** La sonde de santé utilise une completion minimale, sans format JSON imposé. */
   probe?: boolean;
+  /** Les appels blueprint restent en JSON ; le chat Doom demande du texte brut. */
+  responseFormat?: 'json' | 'text';
 }
 
 export interface HuggingFaceChatResult {
@@ -134,7 +136,9 @@ export async function requestHuggingFaceChat(
     model: config.model,
     messages,
     stream: false,
-    ...(options.probe ? { max_tokens: 4 } : {
+    ...(options.probe ? { max_tokens: 4 } : options.responseFormat === 'text' ? {
+      temperature: 0.2,
+    } : {
       response_format: { type: 'json_object' },
       temperature: 0.15,
     }),

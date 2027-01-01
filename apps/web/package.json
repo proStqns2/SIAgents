@@ -34,6 +34,7 @@
     "@tanstack/react-router": "^1.172.1",
     "@xyflow/react": "^12.9.2",
     "immer": "^10.1.1",
+    "katex": "^0.16.47",
     "lucide-react": "^0.577.0",
     "monaco-editor": "^0.52.2",
     "react": "^19.1.0",
@@ -46,6 +47,7 @@
     "zustand": "^5.0.5"
   },
   "devDependencies": {
+    "@types/katex": "^0.16.8",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@types/three": "^0.180.0",

@@ -4,14 +4,15 @@ import { ArenaHealthSchema } from '@nexus-cad/unified-kernel';
 import { useDocumentStore } from '../store/document-store';
 import { useUiStore } from '../store/ui-store';
 import { downloadDocument, readDocumentFile, saveDocumentLocally } from '../lib/persistence';
-import { toggleTheme } from '../lib/theme';
+import { isLightTheme, themeToggleLabel, toggleTheme } from '../lib/theme';
 import { Moon, Sun } from '@nexus-cad/icons';
 import { SiteIcon } from './SiteIcon';
 import { AccountButton } from './AccountButton';
 
 const LABS = [
   { id: 'general', label: 'Général · 2D', to: '/studio/cad-2d' as const },
-  { id: 'mechanical', label: 'Mécanique', to: '/studio/engineering' as const, domain: 'mechanical' as const },
+  { id: 'mechanical', label: 'Mécanique · CAO', to: '/studio/engineering' as const, domain: 'mechanical' as const },
+  { id: 'mechanics-lab', label: 'Mécanique Lab', to: '/studio/mechanics-lab' as const },
   { id: 'electronics', label: 'Électronique', to: '/studio/engineering' as const, domain: 'electronics' as const },
   { id: 'aerospace', label: 'Aérospatiale · multi', to: '/studio/engineering' as const, domain: 'multi' as const },
   { id: 'generative', label: '3D générative', to: '/studio/engineering' as const, domain: 'cad3d' as const },
@@ -74,7 +75,7 @@ export function TopBar() {
           setLab(nextLab);
           const selected = LABS.find((item) => item.id === nextLab);
           if (!selected) return;
-          if (selected.to === '/studio/cad-2d') void navigate({ to: selected.to });
+          if (selected.to === '/studio/cad-2d' || selected.to === '/studio/mechanics-lab') void navigate({ to: selected.to });
           else void navigate({ to: selected.to, search: { domain: 'domain' in selected ? selected.domain : 'cad3d' } });
         }}>
           {LABS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
@@ -97,8 +98,8 @@ export function TopBar() {
         <div className="top-action-group top-action-utilities">
           <button type="button" onClick={() => void checkAiHealth()} title="Tester la connexion Arena AI">Arena AI</button>
           <button type="button" className="icon-action" data-guide-id="command-palette" onClick={() => setCommandPaletteOpen(true)} title="Palette de commandes — Ctrl+K" aria-label="Ouvrir la palette de commandes">⌘K</button>
-          <button type="button" className="icon-action" onClick={toggleTheme} title={theme === 'dark' ? 'Activer le thème Blueprint' : 'Activer le thème Obsidian'} aria-label={theme === 'dark' ? 'Activer le thème Blueprint' : 'Activer le thème Obsidian'}>
-            {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+          <button type="button" className="icon-action" onClick={toggleTheme} title={themeToggleLabel(theme)} aria-label={themeToggleLabel(theme)}>
+            {isLightTheme(theme) ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
           </button>
           <Link to="/settings" className="atelier-link settings-top-link" title="Ouvrir les Paramètres"><SiteIcon name="settings" size={16} /><span>Paramètres</span></Link>
           <AccountButton compact />

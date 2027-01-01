@@ -16,9 +16,11 @@
   },
   "dependencies": {
     "@fastify/cors": "^11.0.1",
+    "@nexus-cad/cad-kernel": "workspace:*",
     "@nexus-cad/unified-kernel": "workspace:*",
     "@supabase/supabase-js": "^2.121.0",
     "fastify": "^5.3.2",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

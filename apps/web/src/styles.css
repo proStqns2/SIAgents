@@ -31,7 +31,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
   color: var(--text);
   background: var(--bg);
 }
-.app-shell.theme-blueprint { color-scheme: light; }
+.app-shell:is(.theme-blueprint, .theme-cathedral) { color-scheme: light; }
 
 .sr-only {
   position: absolute;
@@ -68,7 +68,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
   padding: 1px 4px;
   white-space: nowrap;
 }
-.theme-blueprint .soon-badge, .theme-blueprint .status-soon, .theme-blueprint .rail-soon {
+:is(.theme-blueprint, .theme-cathedral) .soon-badge, :is(.theme-blueprint, .theme-cathedral) .status-soon, :is(.theme-blueprint, .theme-cathedral) .rail-soon {
   color: var(--warning);
   background: var(--surface-soft);
   border-color: var(--warning);
@@ -135,7 +135,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
   color: var(--accent-contrast);
   background: var(--accent-strong);
 }
-.theme-blueprint .top-actions .primary-action, .theme-blueprint .small-button.primary-action { color: var(--accent-contrast); background: var(--accent-strong); }
+:is(.theme-blueprint, .theme-cathedral) .top-actions .primary-action, :is(.theme-blueprint, .theme-cathedral) .small-button.primary-action { color: var(--accent-contrast); background: var(--accent-strong); }
 .top-actions .icon-action { width: 30px; padding-inline: 0; font-size: 16px; }
 .top-actions .atelier-link { display: inline-flex; align-items: center; gap: 4px; color: var(--text); font-size: 10px; text-decoration: none; white-space: nowrap; }
 .top-actions .atelier-link:hover { color: var(--accent); }
@@ -280,7 +280,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
 /* Zone 4 — viewport central */
 .center-column { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
 .viewport { position: relative; flex: 1; min-height: 220px; overflow: hidden; border-bottom: 1px solid var(--border-strong); background: var(--surface-deep); }
-.theme-blueprint .viewport { background: var(--surface-canvas); }
+:is(.theme-blueprint, .theme-cathedral) .viewport { background: var(--surface-canvas); }
 .cad-canvas { position: absolute; inset: 0; display: block; cursor: crosshair; outline: none; touch-action: none; }
 .cad-toolbar {
   position: absolute;
@@ -318,31 +318,31 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
 .viewport-toolbar { position: absolute; z-index: var(--z-raised); top: 10px; left: 12px; right: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
 .viewport-toolbar > * { pointer-events: auto; }
 .mode-switch { display: flex; overflow: hidden; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--surface-panel); }
-.theme-blueprint .mode-switch { border-color: var(--border); background: var(--surface-panel); }
+:is(.theme-blueprint, .theme-cathedral) .mode-switch { border-color: var(--border); background: var(--surface-panel); }
 .mode-switch button { border: 0; border-right: 1px solid var(--border-strong); padding: 6px 9px; color: var(--text-muted); background: transparent; font-size: 10px; }
-.theme-blueprint .mode-switch button { border-color: var(--border); color: var(--text-muted); }
+:is(.theme-blueprint, .theme-cathedral) .mode-switch button { border-color: var(--border); color: var(--text-muted); }
 .mode-switch button.active { color: var(--text-primary); background: var(--accent-strong); }
-.theme-blueprint .mode-switch button.active { color: var(--accent-contrast); background: var(--accent-strong); }
+:is(.theme-blueprint, .theme-cathedral) .mode-switch button.active { color: var(--accent-contrast); background: var(--accent-strong); }
 .mode-switch button:last-child { border-right: 0; }
 .mode-switch .soon-badge { margin-left: 4px; }
 .viewport-actions { display: flex; align-items: center; gap: 7px; }
 .viewport-actions .small-button { color: var(--text-primary); background: var(--surface-panel); border-color: var(--border-strong); }
-.theme-blueprint .viewport-actions .small-button { color: var(--text-primary); background: var(--surface-panel); border-color: var(--border); }
+:is(.theme-blueprint, .theme-cathedral) .viewport-actions .small-button { color: var(--text-primary); background: var(--surface-panel); border-color: var(--border); }
 .viewport-tool-label { padding: 5px 7px; border-radius: 3px; color: var(--text-muted); background: var(--surface-panel); font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: .08em; }
-.theme-blueprint .viewport-tool-label { color: var(--text-muted); background: var(--surface-panel); }
+:is(.theme-blueprint, .theme-cathedral) .viewport-tool-label { color: var(--text-muted); background: var(--surface-panel); }
 .text-input { width: 180px; }
 .viewport-empty { position: absolute; top: 50%; left: 50%; display: flex; flex-direction: column; gap: 8px; width: min(360px, 70%); transform: translate(-50%, -50%); color: var(--text-muted); text-align: center; pointer-events: none; }
-.theme-blueprint .viewport-empty { color: var(--text-muted); }
+:is(.theme-blueprint, .theme-cathedral) .viewport-empty { color: var(--text-muted); }
 .viewport-empty strong { color: var(--text-primary); font-size: 16px; font-weight: 550; }
-.theme-blueprint .viewport-empty strong { color: var(--text-primary); }
+:is(.theme-blueprint, .theme-cathedral) .viewport-empty strong { color: var(--text-primary); }
 .viewport-empty span { font-size: 11px; line-height: 1.6; }
 .viewport-hint { position: absolute; right: 12px; bottom: 9px; color: var(--text-faint); font-size: 9px; pointer-events: none; }
-.theme-blueprint .viewport-hint { color: var(--text-faint); }
+:is(.theme-blueprint, .theme-cathedral) .viewport-hint { color: var(--text-faint); }
 .view-cube { position: absolute; top: 108px; right: 13px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; color: var(--text-muted); font-size: 9px; }
 .view-cube > span { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font-weight: 800; }
 .view-cube > div { display: flex; gap: 2px; }
 .view-cube button { border: 1px solid var(--border-strong); padding: 3px 4px; color: var(--text-muted); background: var(--surface-panel); font-size: 8px; }
-.theme-blueprint .view-cube button { color: var(--text-muted); background: var(--surface-panel); border-color: var(--border); }
+:is(.theme-blueprint, .theme-cathedral) .view-cube button { color: var(--text-muted); background: var(--surface-panel); border-color: var(--border); }
 .dynamic-input { position: absolute; z-index: var(--z-raised); display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 214px; padding: 8px; border: 1px solid var(--accent); border-radius: 4px; background: var(--surface-input); box-shadow: 0 5px 18px rgb(0 0 0 / 35%); color: var(--text-primary); }
 .dynamic-input > span { grid-column: 1 / -1; color: var(--accent); font-size: 8px; font-weight: 800; letter-spacing: .1em; }
 .dynamic-input label { display: flex; flex-direction: column; gap: 3px; color: var(--text-muted); font-size: 8px; }
@@ -350,11 +350,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
 .dynamic-input small { grid-column: 1 / -1; color: var(--text-muted); font-size: 8px; }
 .zoom-rectangle { position: absolute; z-index: var(--z-raised); border: 1px solid var(--accent); background: rgb(78 161 255 / 12%); pointer-events: none; }
 .osnap-menu { position: absolute; z-index: var(--z-popover); width: 244px; padding: 6px; border: 1px solid var(--border-strong); border-radius: 5px; background: var(--surface-panel); box-shadow: 0 10px 30px rgb(0 0 0 / 40%); }
-.theme-blueprint .osnap-menu { background: var(--surface-panel); border-color: var(--border-strong); }
+:is(.theme-blueprint, .theme-cathedral) .osnap-menu { background: var(--surface-panel); border-color: var(--border-strong); }
 .osnap-menu-title { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 7px; color: var(--accent); font-size: 10px; letter-spacing: .1em; }
 .osnap-menu-title button { border: 0; color: var(--text-muted); background: transparent; font-size: 16px; }
 .osnap-menu label { display: flex; align-items: center; gap: 7px; padding: 5px 6px; border-radius: 3px; color: var(--text-primary); font-size: 10px; cursor: pointer; }
-.theme-blueprint .osnap-menu label { color: var(--text-primary); }
+:is(.theme-blueprint, .theme-cathedral) .osnap-menu label { color: var(--text-primary); }
 .osnap-menu label:hover { background: var(--accent-strong); color: var(--accent-contrast); }
 .osnap-menu input { accent-color: var(--accent); }
 .osnap-menu small { margin-left: auto; color: var(--text-muted); font-size: 8px; }
@@ -513,7 +513,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
 .top-actions .icon-action { width: 32px; min-height: 30px; padding-inline: 0; }
 .account-entry-link { width: 32px; padding-inline: 0; }
 .settings-entry-link .site-icon, .top-actions .atelier-link .site-icon { opacity: .85; }
-.theme-blueprint .top-brand-logo, .theme-blueprint .platform-brand-logo { filter: invert(1); mix-blend-mode: multiply; }
+:is(.theme-blueprint, .theme-cathedral) .top-brand-logo, :is(.theme-blueprint, .theme-cathedral) .platform-brand-logo { filter: invert(1); mix-blend-mode: multiply; }
 .platform-brand img.platform-brand-logo { width: 142px; height: 29px; object-fit: contain; object-position: left center; mix-blend-mode: screen; }
 .platform-brand strong { font-size: .68rem; letter-spacing: .12em; }
 .platform-brand small { font-size: .47rem; letter-spacing: .1em; }
@@ -557,6 +557,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
 @media (prefers-reduced-motion: reduce) {
   .top-actions .atelier-link, .account-entry-link, .settings-entry-link { transition: none; }
   .top-actions .atelier-link:hover, .account-entry-link:hover, .settings-entry-link:hover { transform: none; }
+}
+
+/* Le logo est blanc sur fond noir : l’inversion doit survivre aux styles de header. */
+:is(.theme-blueprint, .theme-cathedral) img[alt='RYAD INDUSTRIES'] {
+  filter: invert(1);
+  mix-blend-mode: multiply;
 }
 
 /* Contrôles des panneaux fonctionnels du CAD. */

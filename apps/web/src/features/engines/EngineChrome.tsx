@@ -11,7 +11,10 @@ export function EnginePageHeader({ engine, children }: {
   return (
     <header className="engine-page-header">
       <div className="engine-page-heading">
-        <Link to="/engines" className="engine-back-link"><ArrowLeft size={14} /> Tous les moteurs</Link>
+        <div className="engine-navigation-links">
+          <Link to="/engines" className="engine-back-link"><ArrowLeft size={14} /> Tous les moteurs</Link>
+          <Link to="/robotics" className="engine-back-link">Doom Solutions</Link>
+        </div>
         <p className="eyebrow">{engine.eyebrow}</p>
         <h1>{engine.name}</h1>
         <p>{engine.description}</p>

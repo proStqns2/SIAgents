@@ -52,7 +52,19 @@ export const COMMAND_REGISTRY: CommandMeta[] = [
   define('EXPORT', ['EXP'], 'Exporter le document', 'EXP — télécharge le JSON local validé', 'io'),
   define('IMPORT', ['IMP'], 'Importer un fichier', 'IMP — ouvre l’import JSON local', 'io'),
   define('AI', ['IA'], 'Agents IA neuro-symboliques', 'IA — ouvre l’Atelier avec HITL', 'ai'),
+  define('HELP', ['?'], 'Afficher l’aide du CLI', '? ou HELP — liste les commandes disponibles', 'view'),
+  define('FIT', ['FT'], 'Cadrer le document', 'FIT — ajuste la vue sur toutes les entités', 'view'),
+  define('CLEAR', ['CLR'], 'Effacer le document', 'CLEAR — efface toutes les entités déverrouillées', 'modify'),
 ];
+
+export function commandHelpText(): string {
+  const commands = COMMAND_REGISTRY.filter((command) => command.available);
+  return [
+    'Commandes disponibles :',
+    ...commands.map((command) => `${command.name}${command.aliases.length ? ` (${command.aliases.join(', ')})` : ''} — ${command.summary}`),
+    'Astuce : les coordonnées utilisent le format x,y. Tapez ? ou HELP à tout moment.',
+  ].join('\n');
+}
 
 export const COMMAND_BY_NAME = new Map<CommandName, CommandMeta>(
   COMMAND_REGISTRY.map((command) => [command.name, command]),

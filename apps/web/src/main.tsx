@@ -2,13 +2,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRootRoute, createRoute, createRouter, Outlet, RouterProvider } from '@tanstack/react-router';
 import { lazy, StrictMode, Suspense, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App';
 import { AtelierRoute } from './features/engineering/AtelierRoute';
-import { useUiStore } from './store/ui-store';
+import { THEME_NAMES, useUiStore } from './store/ui-store';
 import { AuthProvider } from './lib/auth';
 import './lib/sync';
 import './styles.css';
 
+const CadApp = lazy(() => import('./App').then((module) => ({ default: module.App })));
 const Hub = lazy(() => import('./features/hub/Hub').then((module) => ({ default: module.Hub })));
 const Workflow = lazy(() => import('./features/workflow/Workflow').then((module) => ({ default: module.Workflow })));
 const Engines = lazy(() => import('./features/engines/Engines').then((module) => ({ default: module.Engines })));
@@ -17,9 +17,13 @@ const Godot = lazy(() => import('./features/engines/Godot').then((module) => ({ 
 const Unreal = lazy(() => import('./features/engines/Unreal').then((module) => ({ default: module.Unreal })));
 const RobotBuilder = lazy(() => import('./features/robot-builder/RobotBuilder').then((module) => ({ default: module.RobotBuilder })));
 const RoboticsIntro = lazy(() => import('./features/robotics/RoboticsIntro').then((module) => ({ default: module.RoboticsIntro })));
+const MechanicsLab = lazy(() => import('./labs/mechanics/MechanicsLab').then((module) => ({ default: module.MechanicsLab })));
 const AuthPage = lazy(() => import('./features/account/AuthPage').then((module) => ({ default: module.AuthPage })));
 const SettingsPage = lazy(() => import('./features/account/SettingsPage').then((module) => ({ default: module.SettingsPage })));
 
+function CadAppRoute() {
+  return <Suspense fallback={<div className="viewport-loading">Chargement de l’atelier CAO…</div>}><CadApp /></Suspense>;
+}
 function HubRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement du Hub…</div>}><Hub /></Suspense>;
 }
@@ -44,6 +48,9 @@ function RobotBuilderRoute() {
 function RoboticsIntroRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement de Doom Solutions…</div>}><RoboticsIntro /></Suspense>;
 }
+function MechanicsLabRoute() {
+  return <Suspense fallback={<div className="viewport-loading">Chargement du laboratoire de mécanique…</div>}><MechanicsLab /></Suspense>;
+}
 function AuthRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement de la connexion…</div>}><AuthPage /></Suspense>;
 }
@@ -59,7 +66,7 @@ function RootLayout() {
   const theme = useUiStore((state) => state.theme);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.documentElement.classList.remove('theme-dark', 'theme-blueprint');
+    document.documentElement.classList.remove(...THEME_NAMES.map((name) => `theme-${name}`));
     document.documentElement.classList.add(`theme-${theme}`);
   }, [theme]);
   return <QueryClientProvider client={queryClient}><AuthProvider><Outlet /></AuthProvider></QueryClientProvider>;
@@ -67,7 +74,7 @@ function RootLayout() {
 
 const rootRoute = createRootRoute({ component: RootLayout });
 const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: HubRoute });
-const cad2dRoute = createRoute({ getParentRoute: () => rootRoute, path: '/studio/cad-2d', component: App });
+const cad2dRoute = createRoute({ getParentRoute: () => rootRoute, path: '/studio/cad-2d', component: CadAppRoute });
 const atelierRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/studio/engineering',
@@ -79,6 +86,7 @@ const atelierRoute = createRoute({
 const robotBuilderRoute = createRoute({ getParentRoute: () => rootRoute, path: '/studio/robot-builder', component: RobotBuilderRoute });
 const roboticsIntroRoute = createRoute({ getParentRoute: () => rootRoute, path: '/robotics', component: RoboticsIntroRoute });
 const doomSolutionsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/doom-solutions', component: RoboticsIntroRoute });
+const mechanicsLabRoute = createRoute({ getParentRoute: () => rootRoute, path: '/studio/mechanics-lab', component: MechanicsLabRoute });
 const authRoute = createRoute({ getParentRoute: () => rootRoute, path: '/auth', component: AuthRoute });
 const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/settings', component: SettingsRoute });
 const workflowRoute = createRoute({ getParentRoute: () => rootRoute, path: '/workflow', component: WorkflowRoute });
@@ -86,7 +94,7 @@ const enginesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engi
 const blenderRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/blender', component: BlenderRoute });
 const godotRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/godot', component: GodotRoute });
 const unrealRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/unreal', component: UnrealRoute });
-const routeTree = rootRoute.addChildren([indexRoute, cad2dRoute, atelierRoute, robotBuilderRoute, roboticsIntroRoute, doomSolutionsRoute, authRoute, settingsRoute, workflowRoute, enginesRoute, blenderRoute, godotRoute, unrealRoute]);
+const routeTree = rootRoute.addChildren([indexRoute, cad2dRoute, atelierRoute, robotBuilderRoute, roboticsIntroRoute, doomSolutionsRoute, mechanicsLabRoute, authRoute, settingsRoute, workflowRoute, enginesRoute, blenderRoute, godotRoute, unrealRoute]);
 const router = createRouter({ routeTree });
 
 declare module '@tanstack/react-router' {
