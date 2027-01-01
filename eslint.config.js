@@ -8,6 +8,9 @@ export default tseslint.config(
       '**/dist/**',
       '**/.turbo/**',
       '**/coverage/**',
+      // Generated third-party Emscripten wrapper; its license is preserved
+      // alongside the unmodified OpenSCAD WASM binary.
+      '**/src/vendor/**',
       'pnpm-lock.yaml',
     ],
   },

@@ -10,6 +10,7 @@ import './styles.css';
 
 const CadApp = lazy(() => import('./App').then((module) => ({ default: module.App })));
 const Hub = lazy(() => import('./features/hub/Hub').then((module) => ({ default: module.Hub })));
+const MechAgent = lazy(() => import('./features/mech-agent/MechAgentPage').then((module) => ({ default: module.MechAgentPage })));
 const Workflow = lazy(() => import('./features/workflow/Workflow').then((module) => ({ default: module.Workflow })));
 const Engines = lazy(() => import('./features/engines/Engines').then((module) => ({ default: module.Engines })));
 const Blender = lazy(() => import('./features/engines/Blender').then((module) => ({ default: module.Blender })));
@@ -26,6 +27,9 @@ function CadAppRoute() {
 }
 function HubRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement du Hub…</div>}><Hub /></Suspense>;
+}
+function MechAgentRoute() {
+  return <Suspense fallback={<div className="viewport-loading">Chargement de MechAgent…</div>}><MechAgent /></Suspense>;
 }
 function WorkflowRoute() {
   return <Suspense fallback={<div className="viewport-loading">Chargement du Workflow…</div>}><Workflow /></Suspense>;
@@ -74,6 +78,7 @@ function RootLayout() {
 
 const rootRoute = createRootRoute({ component: RootLayout });
 const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: HubRoute });
+const mechAgentRoute = createRoute({ getParentRoute: () => rootRoute, path: '/mech-agent', component: MechAgentRoute });
 const cad2dRoute = createRoute({ getParentRoute: () => rootRoute, path: '/studio/cad-2d', component: CadAppRoute });
 const atelierRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -94,7 +99,7 @@ const enginesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engi
 const blenderRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/blender', component: BlenderRoute });
 const godotRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/godot', component: GodotRoute });
 const unrealRoute = createRoute({ getParentRoute: () => rootRoute, path: '/engines/unreal', component: UnrealRoute });
-const routeTree = rootRoute.addChildren([indexRoute, cad2dRoute, atelierRoute, robotBuilderRoute, roboticsIntroRoute, doomSolutionsRoute, mechanicsLabRoute, authRoute, settingsRoute, workflowRoute, enginesRoute, blenderRoute, godotRoute, unrealRoute]);
+const routeTree = rootRoute.addChildren([indexRoute, mechAgentRoute, cad2dRoute, atelierRoute, robotBuilderRoute, roboticsIntroRoute, doomSolutionsRoute, mechanicsLabRoute, authRoute, settingsRoute, workflowRoute, enginesRoute, blenderRoute, godotRoute, unrealRoute]);
 const router = createRouter({ routeTree });
 
 declare module '@tanstack/react-router' {

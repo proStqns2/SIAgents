@@ -36,6 +36,7 @@
     "@tanstack/react-query": "^5.109.0",
     "@tanstack/react-router": "^1.172.1",
     "@xyflow/react": "^12.9.2",
+    "fflate": "0.8.4",
     "immer": "^10.1.1",
     "katex": "^0.16.47",
     "lucide-react": "^0.577.0",

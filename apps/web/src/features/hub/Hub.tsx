@@ -59,6 +59,12 @@ const WORKSPACES = [
 
 const ADVANCED_PAGES = [
   {
+    to: '/mech-agent',
+    title: 'MechAgent',
+    detail: 'OpenSCAD WASM, paramétrique et exports mécaniques.',
+    icon: 'cad-3d' as const,
+  },
+  {
     to: '/robotics',
     title: 'Doom Solutions',
     detail: 'Robotique, électronique, code et simulation physique.',

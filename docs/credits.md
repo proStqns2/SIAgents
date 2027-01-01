@@ -26,3 +26,13 @@ Les dépendances sont déclarées dans les manifestes pnpm et leurs licences off
 | PixelStreamingInfrastructure | Specs publiques et serveur de signalisation externe | MIT |
 
 Les patterns d’architecture Cursor, Void, Godot et Unreal sont documentés comme références UX uniquement. Leur code source n’est pas copié.
+
+## MechAgent — OpenSCAD et bibliothèques
+
+- **OpenSCAD WASM 2025.03.25.wasm24456** : binaires non modifiés repris des assets CADAM, avec le wrapper Emscripten associé. Licence GNU GPLv2 ou ultérieure ; le travail combiné MechAgent est distribué sous **GPLv3**. Le texte complet est conservé dans `apps/web/src/vendor/openscad-wasm/LICENSE` et l’offre de source d’origine dans `apps/web/src/vendor/openscad-wasm/SOURCE-OFFER.txt`. Sources amont : https://github.com/openscad/openscad et https://github.com/openscad/openscad-wasm.
+- **CADAM / Adam-CAD** : assets de bibliothèques et référence d’architecture, sans reprise de l’interface CADAM. CADAM est sous GPLv3 ; sa licence est conservée dans `apps/web/src/vendor/openscad-wasm/LICENSE`. Projet : https://github.com/Adam-CAD/CADAM.
+- **BOSL et BOSL2** : BSD 2-Clause, licences dans `apps/web/public/libraries/licenses/BOSL-LICENSE.txt` et `BOSL2-LICENSE.txt`. Sources : https://github.com/revarbat/BOSL et https://github.com/BelfrySCAD/BOSL2.
+- **MCAD** : LGPL 2.1 pour les fichiers concernés, licence et notice dans `apps/web/public/libraries/licenses/MCAD-LGPL-2.1.txt` et `MCAD-README.markdown`. Source : https://github.com/openscad/MCAD.
+- **fflate 0.8.4** : décompression locale des archives de bibliothèques, licence MIT dans le paquet npm.
+
+Les assets OpenSCAD sont chargées depuis les assets du site et mis en cache IndexedDB ; aucune clé ou aucun service distant n’est nécessaire pour compiler un modèle.

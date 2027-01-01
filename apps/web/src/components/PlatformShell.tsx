@@ -12,12 +12,13 @@ const CommandPalette = lazy(() =>
   import('@nexus-cad/ui/command-palette').then((module) => ({ default: module.CommandPalette })),
 );
 
-export type PlatformSection = 'hub' | 'cad2d' | 'engineering' | 'mechanics' | 'workflow' | 'engines' | 'robotics' | 'settings' | 'auth';
+export type PlatformSection = 'hub' | 'cad2d' | 'engineering' | 'mech' | 'mechanics' | 'workflow' | 'engines' | 'robotics' | 'settings' | 'auth';
 
 const NAVIGATION = [
   { to: '/', id: 'hub', label: 'Hub', icon: 'agents' },
   { to: '/studio/cad-2d', id: 'cad2d', label: 'CAD 2D', icon: 'cad-2d' },
   { to: '/studio/engineering', id: 'engineering', label: 'Atelier 3D', icon: 'cad-3d' },
+  { to: '/mech-agent', id: 'mech', label: 'MechAgent', icon: 'cad-3d' },
   { to: '/studio/mechanics-lab', id: 'mechanics', label: 'Mécanique', icon: 'simulation' },
   { to: '/workflow', id: 'workflow', label: 'Workflow', icon: 'workflow' },
   { to: '/engines', id: 'engines', label: 'Engines', icon: 'simulation' },

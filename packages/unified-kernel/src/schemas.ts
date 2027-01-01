@@ -15,6 +15,7 @@ export * from './schemas/layer.js';
 export * from './schemas/primitives.js';
 export * from './schemas/json.js';
 export * from './schemas/make.js';
+export * from './schemas/mech-agent.js';
 export * from './schemas/sync.js';
 
 export const Vec3Schema = z.object({
