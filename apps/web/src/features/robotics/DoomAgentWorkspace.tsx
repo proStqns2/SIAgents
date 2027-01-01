@@ -15,62 +15,9 @@ import type {
   DoomProvider,
 } from '@nexus-cad/unified-kernel';
 import { requestDoomAsk, requestDoomHealth } from './doom-api';
+import { DOOM_AGENT_DOMAINS } from './doom-agent-catalog';
 import { DoomDomainMark } from './DoomDomainMark';
 import './doom-agent.css';
-
-interface DomainDefinition {
-  id: DoomDomain;
-  label: string;
-  eyebrow: string;
-  description: string;
-  capabilities: string[];
-  toolHref?: string;
-  toolLabel?: string;
-}
-
-const DOMAINS: readonly DomainDefinition[] = [
-  {
-    id: 'mechanical',
-    label: 'Mécanique',
-    eyebrow: 'AGENT MÉCANIQUE',
-    description: 'Cinématique, statique, dynamique et dimensionnement avec hypothèses explicites.',
-    capabilities: ['Bilan des forces', 'Équations du mouvement', 'Vérification des unités'],
-    toolHref: '/studio/mechanics-lab',
-    toolLabel: 'Ouvrir Mécanique Lab',
-  },
-  {
-    id: 'electronics',
-    label: 'Électronique',
-    eyebrow: 'AGENT ÉLECTRONIQUE',
-    description: 'Analyse de circuits, netlists, capteurs et instrumentation sans solver fictif.',
-    capabilities: ['Analyse DC / AC', 'Conditions initiales', 'Diagnostic de netlist'],
-    toolHref: '/studio/engineering?domain=electronics',
-    toolLabel: 'Ouvrir l’atelier électronique',
-  },
-  {
-    id: 'civil',
-    label: 'Génie civil',
-    eyebrow: 'AGENT STRUCTURES',
-    description: 'Structures, béton, acier et géotechnique avec réserves de validation humaine.',
-    capabilities: ['Hypothèses de calcul', 'Normes à vérifier', 'Checklist de dimensionnement'],
-  },
-  {
-    id: 'computing',
-    label: 'Informatique',
-    eyebrow: 'AGENT LOGICIEL',
-    description: 'Algorithmique, architectures, code et traitement de données exploitables.',
-    capabilities: ['Conception d’algorithme', 'Code et dépendances', 'Revue de code'],
-  },
-  {
-    id: 'multi',
-    label: 'Multi-domaines',
-    eyebrow: 'COORDINATEUR IA',
-    description: 'Coordination des dépendances entre mécanique, électronique, structures et logiciel.',
-    capabilities: ['Plan multi-agents', 'Interfaces et données', 'Validation croisée'],
-    toolHref: '/studio/engineering?domain=multi',
-    toolLabel: 'Ouvrir l’atelier multi-domaines',
-  },
-];
 
 const EMPTY_HISTORIES: Record<DoomDomain, DoomChatMessage[]> = {
   mechanical: [],
@@ -97,8 +44,17 @@ function healthLabel(configured: boolean, reachable: boolean | null): string {
   return reachable ? 'Connecté' : 'Injoignable';
 }
 
-export function DoomAgentWorkspace() {
-  const [activeDomain, setActiveDomain] = useState<DoomDomain>('mechanical');
+interface DoomAgentWorkspaceProps {
+  /** Mode page dédiée : change l’ancre et le titre sans dupliquer le workspace. */
+  standalone?: boolean;
+  /** Domaine contrôlé par la page parente ; utile pour les raccourcis de domaine. */
+  domain?: DoomDomain;
+  onDomainChange?: (domain: DoomDomain) => void;
+}
+
+export function DoomAgentWorkspace({ standalone = false, domain: controlledDomain, onDomainChange }: DoomAgentWorkspaceProps = {}) {
+  const [internalDomain, setInternalDomain] = useState<DoomDomain>('mechanical');
+  const activeDomain = controlledDomain ?? internalDomain;
   const [provider, setProvider] = useState<DoomProvider>('arena');
   const [histories, setHistories] = useState<Record<DoomDomain, DoomChatMessage[]>>(() => ({
     ...EMPTY_HISTORIES,
@@ -116,7 +72,7 @@ export function DoomAgentWorkspace() {
   const [healthError, setHealthError] = useState<string | null>(null);
   const [lastResponse, setLastResponse] = useState<{ modelUsed: string; latencyMs: number } | null>(null);
 
-  const domain = DOMAINS.find((item) => item.id === activeDomain) ?? DOMAINS[0]!;
+  const domain = DOOM_AGENT_DOMAINS.find((item) => item.id === activeDomain) ?? DOOM_AGENT_DOMAINS[0]!;
   const messages = histories[activeDomain];
   const selectedHealth = health?.providers.find((item) => item.provider === provider);
 
@@ -134,9 +90,15 @@ export function DoomAgentWorkspace() {
 
   useEffect(() => { void loadHealth(false); }, [loadHealth]);
 
+  useEffect(() => {
+    setError(null);
+    setLastResponse(null);
+  }, [activeDomain]);
+
   const selectDomain = (next: DoomDomain) => {
     if (isSending) return;
-    setActiveDomain(next);
+    setInternalDomain(next);
+    onDomainChange?.(next);
     setError(null);
     setLastResponse(null);
   };
@@ -180,12 +142,12 @@ export function DoomAgentWorkspace() {
     }
   };
 
-  return <section className="doom-agent-workspace" id="doom-agents" aria-labelledby="doom-agents-title">
-    <div className="doom-section-heading"><div><p className="doom-eyebrow">DOOM AGENTS / WORKSPACE UNIQUE</p><h2 id="doom-agents-title">Des agents d’ingénierie. Des outils réels.</h2></div><span><Sparkles size={14} /> CHAT SERVEUR · AUCUNE DÉMO</span></div>
+  return <section className={`doom-agent-workspace${standalone ? ' is-standalone' : ''}`} id={standalone ? 'doom-agent-console' : 'doom-agents'} aria-labelledby={standalone ? 'doom-agent-console-title' : 'doom-agents-title'} data-standalone={standalone ? 'true' : undefined}>
+    <div className="doom-section-heading"><div><p className="doom-eyebrow">{standalone ? 'DOOM AGENT / CONSOLE DEDIEE' : 'DOOM AGENTS / WORKSPACE UNIQUE'}</p><h2 id={standalone ? 'doom-agent-console-title' : 'doom-agents-title'}>{standalone ? 'Console des agents d’ingénierie.' : 'Des agents d’ingénierie. Des outils réels.'}</h2></div><span><Sparkles size={14} /> {standalone ? 'PAGE DEDIEE · CHAT SERVEUR' : 'CHAT SERVEUR · AUCUNE DÉMO'}</span></div>
     <div className="doom-agent-layout">
       <div className="doom-domain-column">
         <div className="doom-domain-tabs" role="tablist" aria-label="Domaines d’ingénierie">
-          {DOMAINS.map((item) => <button key={item.id} type="button" role="tab" aria-selected={item.id === activeDomain} aria-controls="doom-agent-panel" data-domain={item.id} disabled={isSending} onClick={() => selectDomain(item.id)}>
+          {DOOM_AGENT_DOMAINS.map((item) => <button key={item.id} type="button" role="tab" aria-selected={item.id === activeDomain} aria-controls="doom-agent-panel" data-domain={item.id} disabled={isSending} onClick={() => selectDomain(item.id)}>
             <DoomDomainMark domain={item.id} size={18} /><span><strong>{item.label}</strong><small>{item.eyebrow}</small></span>
           </button>)}
         </div>
