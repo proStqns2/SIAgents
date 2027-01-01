@@ -5,6 +5,7 @@ import {
   EngineeringGenerationResultSchema,
   MakeGenerationResultSchema,
   MakeHealthSchema,
+  makeValidationIssues,
   JobAcceptedSchema,
   JobStatusResponseSchema,
   type ArenaHealth,
@@ -209,8 +210,10 @@ export async function requestMakeGeneration(input: MakeRequest): Promise<MakeGen
   if (!response.ok) throw new Error(makeErrorMessage(payload, response.status));
   const result = MakeGenerationResultSchema.safeParse(payload);
   if (!result.success) {
-    const issue = result.error.issues[0];
-    throw new Error(`Réponse Make invalide${issue ? ` (${issue.path.join('.') || 'racine'}: ${issue.message})` : '.'}`);
+    const locations = makeValidationIssues(result.error)
+      .map((issue) => `${issue.path}: ${issue.message}`)
+      .join(' · ');
+    throw new Error(`Réponse Make invalide${locations ? ` — ${locations}` : '.'}`);
   }
   return result.data;
 }

@@ -220,9 +220,34 @@ class JscadInterpreter {
         const declarations = Array.isArray(data.declarations) ? data.declarations : [];
         for (const declaration of declarations) {
           if (!isNode(declaration)) fail(node, 'Déclaration de variable invalide.');
-          const name = identifier(isNode(fields(declaration).id) ? fields(declaration).id as Node : undefined, 'variable');
-          const initialValue = fields(declaration).init;
-          environment.define(name, isNode(initialValue) ? this.evaluate(initialValue, environment) : undefined);
+          const declarationData = fields(declaration);
+          const target = declarationData.id;
+          const initialValue = declarationData.init;
+          const value = isNode(initialValue) ? this.evaluate(initialValue, environment) : undefined;
+          if (isNode(target) && target.type === 'Identifier') {
+            environment.define(identifier(target, 'variable'), value);
+            continue;
+          }
+          if (!isNode(target) || target.type !== 'ObjectPattern') fail(node, 'Cible de variable invalide.');
+          if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+            fail(declaration, 'La déstructuration JSCAD exige un objet.');
+          }
+          const source = value as Record<string, unknown>;
+          const properties = Array.isArray(fields(target).properties) ? fields(target).properties as Node[] : [];
+          for (const property of properties) {
+            if (!isNode(property) || property.type !== 'Property') fail(property, 'Propriété de déstructuration invalide.');
+            const propertyData = fields(property);
+            if (!isNode(propertyData.key) || propertyData.key.type !== 'Identifier'
+              || !isNode(propertyData.value) || propertyData.value.type !== 'Identifier') {
+              fail(property, 'Déstructuration JSCAD invalide.');
+            }
+            const key = identifier(propertyData.key, 'clé de déstructuration');
+            const name = identifier(propertyData.value, 'variable déstructurée');
+            if (!Object.prototype.hasOwnProperty.call(source, key)) {
+              fail(property, `Propriété JSCAD « ${key} » indisponible.`);
+            }
+            environment.define(name, source[key]);
+          }
         }
         return;
       }
@@ -440,7 +465,14 @@ class JscadInterpreter {
       const name = identifier(data.callee, 'fonction appelée');
       const userFunction = this.functions.get(name);
       if (userFunction) return this.invoke(userFunction, args);
-      const fn = this.api[name];
+      let fn: unknown;
+      try {
+        // Une déstructuration comme const { cuboid } = jscad.primitives
+        // doit pouvoir shadower l’API directe avec la même fonction locale.
+        fn = environment.get(name);
+      } catch {
+        fn = undefined;
+      }
       if (typeof fn === 'function') return this.callTrusted(fn as (...args: unknown[]) => unknown, undefined, args, node);
       return fail(node, `Fonction « ${name} » non disponible.`);
     }

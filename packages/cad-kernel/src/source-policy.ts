@@ -7,7 +7,11 @@ const SAFE_NODES = new Set([
   'DoWhileStatement', 'BreakStatement', 'ContinueStatement', 'Identifier', 'Literal',
   'ArrayExpression', 'ObjectExpression', 'Property', 'UnaryExpression', 'BinaryExpression',
   'LogicalExpression', 'ConditionalExpression', 'SequenceExpression', 'AssignmentExpression',
-  'UpdateExpression', 'CallExpression', 'MemberExpression',
+  'UpdateExpression', 'CallExpression', 'MemberExpression', 'ObjectPattern',
+]);
+
+const JSCAD_NAMESPACE_PROPERTIES = new Set([
+  'primitives', 'booleans', 'transforms', 'extrusions', 'expansions', 'measurements',
 ]);
 const SAFE_BINARY = new Set([
   '==', '!=', '===', '!==', '<', '>', '<=', '>=', '+', '-', '*', '/', '%', '**',
@@ -111,12 +115,42 @@ function collectFunctions(node: Node, state: PolicyState): void {
 function collectVariables(node: Node, state: PolicyState): void {
   if (node.type === 'VariableDeclarator') {
     const data = fields(node);
-    if (!data.id || !isNode(data.id) || data.id.type !== 'Identifier') {
-      unsafe(node, 'la déstructuration est refusée');
+    if (!data.id || !isNode(data.id)) unsafe(node, 'cible de déclaration invalide');
+    if (data.id.type === 'Identifier') {
+      const name = identifier(data.id, 'variable');
+      checkDeclarationName(name, state, node);
+      state.variables.add(name);
+    } else if (data.id.type === 'ObjectPattern') {
+      // Seule la déstructuration simple des namespaces JSCAD est acceptée.
+      // Les alias, valeurs par défaut, rest et propriétés calculées restent
+      // refusés afin de ne pas élargir la politique à du JavaScript arbitraire.
+      const properties = Array.isArray(fields(data.id).properties) ? fields(data.id).properties as Node[] : [];
+      if (properties.length === 0) unsafe(data.id, 'déstructuration JSCAD vide');
+      for (const property of properties) {
+        if (!isNode(property) || property.type !== 'Property') unsafe(property, 'propriété de déstructuration invalide');
+        const propertyData = fields(property);
+        if (propertyData.kind !== 'init' || propertyData.computed === true
+          || !isNode(propertyData.key) || propertyData.key.type !== 'Identifier'
+          || !isNode(propertyData.value) || propertyData.value.type !== 'Identifier') {
+          unsafe(property, 'seule une déstructuration simple est autorisée');
+        }
+        const key = identifier(propertyData.key, 'clé de déstructuration');
+        const name = identifier(propertyData.value, 'variable déstructurée');
+        if (key !== name || DANGEROUS_NAMES.has(name) || DANGEROUS_PROPERTIES.has(key)
+          || DANGEROUS_PROPERTIES.has(name) || name === 'Math' || name === 'params'
+          || name === 'jscad' || state.parameterNames.has(name) || state.variables.has(name)
+          || (state.declared.has(name) && !state.api.has(name))) {
+          unsafe(property, `identifiant réservé ou dupliqué « ${name} »`);
+        }
+        // Les noms comme cuboid/subtract existent déjà dans l’API directe ;
+        // leur déstructuration depuis jscad est une initialisation locale légitime.
+        state.declared.add(name);
+        state.allowed.add(name);
+        state.variables.add(name);
+      }
+    } else {
+      unsafe(data.id, 'la déstructuration est refusée');
     }
-    const name = identifier(data.id, 'variable');
-    checkDeclarationName(name, state, node);
-    state.variables.add(name);
   }
   eachChild(node, (child) => collectVariables(child, state));
 }
@@ -141,6 +175,26 @@ function validateNode(node: Node, state: PolicyState): void {
     case 'Literal':
       validateLiteral(node);
       return;
+    case 'ObjectPattern': {
+      const properties = Array.isArray(fields(node).properties) ? fields(node).properties as Node[] : [];
+      for (const property of properties) {
+        if (!isNode(property) || property.type !== 'Property') unsafe(property, 'propriété de déstructuration invalide');
+        const propertyData = fields(property);
+        if (propertyData.kind !== 'init' || propertyData.computed === true
+          || !isNode(propertyData.key) || propertyData.key.type !== 'Identifier'
+          || !isNode(propertyData.value) || propertyData.value.type !== 'Identifier') {
+          unsafe(property, 'seule une déstructuration simple est autorisée');
+        }
+        const key = identifier(propertyData.key, 'clé de déstructuration');
+        const name = identifier(propertyData.value, 'variable déstructurée');
+        if (key !== name) unsafe(property, 'les alias de déstructuration sont refusés');
+        if (DANGEROUS_PROPERTIES.has(key) || DANGEROUS_PROPERTIES.has(name)) {
+          unsafe(property, `propriété de déstructuration refusée « ${key} »`);
+        }
+        validateNode(propertyData.value, state);
+      }
+      return;
+    }
     case 'MemberExpression': {
       const data = fields(node);
       if (data.computed === true || data.optional === true || !isNode(data.object) || !isNode(data.property)
@@ -155,8 +209,12 @@ function validateNode(node: Node, state: PolicyState): void {
         }
       } else if (objectName === 'Math') {
         if (!SAFE_MATH.has(propertyName)) unsafe(node, `propriété Math.${propertyName} non autorisée`);
+      } else if (objectName === 'jscad') {
+        if (!JSCAD_NAMESPACE_PROPERTIES.has(propertyName) || DANGEROUS_PROPERTIES.has(propertyName)) {
+          unsafe(node, `namespace jscad.${propertyName} non autorisé`);
+        }
       } else {
-        unsafe(node, 'accès à une propriété sur un objet autre que params ou Math');
+        unsafe(node, 'accès à une propriété sur un objet autre que params, Math ou jscad');
       }
       validateNode(data.object, state);
       return;

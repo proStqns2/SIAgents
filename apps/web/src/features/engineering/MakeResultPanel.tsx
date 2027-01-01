@@ -17,6 +17,8 @@ import {
   type MakeResult,
 } from '@nexus-cad/unified-kernel';
 import { CadViewport } from './CadViewport';
+import { MermaidDiagram } from './MermaidDiagram';
+import { Latex } from '../../labs/mechanics/Latex';
 
 function objectResult(result: MakeResult) {
   const parsed = MakeResultObjectSchema.safeParse(result);
@@ -45,7 +47,7 @@ function JsonSection({ title, value }: { title: string; value: unknown }) {
 }
 
 function FormulasLatex({ formulas }: { formulas: string[] }) {
-  return <section className="make-json-section"><h4>Formules LaTeX</h4><ul className="make-formulas">{formulas.map((formula, index) => <li key={`${formula}-${index}`}><code>{formula}</code></li>)}</ul></section>;
+  return <section className="make-json-section"><h4>Formules LaTeX</h4><ul className="make-formulas">{formulas.map((formula, index) => <li key={`${formula}-${index}`}><Latex latex={formula} display /><code className="make-formula-source">{formula}</code></li>)}</ul></section>;
 }
 
 function Metrics({ metrics }: { metrics: Record<string, unknown> }) {
@@ -78,6 +80,8 @@ function FlowCanvas({ graph }: { graph: MakeFlowGraph }) {
     id: edge.id ?? `make-edge-${index}`,
     source: edge.source,
     target: edge.target,
+    // Les handles Make ne correspondent pas aux handles par défaut des nœuds
+    // non interactifs ; les omettre évite de perdre une arête valide.
     type: edge.type ?? 'smoothstep',
     label: edge.label ?? edge.relation,
   }));
@@ -146,13 +150,13 @@ function DomainResult({ response, compact, onError }: { response: MakeGeneration
       {!object?.bom && !object?.components && !object?.connections && object?.formulas === undefined && object?.formulasLatex === undefined && <JsonSection title="Résultat mécanique / électronique" value={result} />}
     </>}
     {response.domain === 'sysml' && <>
-      {mermaid && <JsonSection title="Diagramme Mermaid (source)" value={mermaid} />}
+      {mermaid && <MermaidDiagram code={mermaid} />}
       {openflowkit !== undefined && <JsonSection title="OpenFlowKit" value={openflowkit} />}
       {graph && <FlowCanvas graph={graph} />}
       {!mermaid && openflowkit === undefined && !graph && <JsonSection title="Diagramme SysML" value={result} />}
     </>}
     {response.domain === 'workflow' && <>
-      {graph ? <FlowCanvas graph={graph} /> : mermaid ? <JsonSection title="Source Mermaid" value={mermaid} /> : <JsonSection title="Graphe Workflow" value={result} />}
+      {graph ? <FlowCanvas graph={graph} /> : mermaid ? <MermaidDiagram code={mermaid} /> : <JsonSection title="Graphe Workflow" value={result} />}
       <Link to="/workflow" className="button button-secondary make-workflow-link">Ouvrir dans /workflow</Link>
     </>}
     {response.domain === 'multi' && <div className="make-multi-sections">{multiSectionDomains.map((domain) => {

@@ -111,10 +111,18 @@
 .make-agent-logs ol { margin: 0; padding-left: 20px; color: var(--text-secondary); font-size: .76rem; line-height: 1.6; }
 .make-agent-logs code, .make-formulas code { overflow-wrap: anywhere; }
 .make-formulas { margin: 0; padding-left: 20px; color: var(--text-secondary); font-size: .76rem; line-height: 1.7; }
+.make-formula-source { display: block; margin-top: 4px; color: var(--text-muted); font-size: .7rem; }
 .make-summary { white-space: pre-wrap; }
 .make-cad-execution { margin-top: 14px; }
 .make-cad-execution .button { margin-top: 10px; }
 .make-flow-canvas { height: 360px; margin-top: 14px; overflow: hidden; border: 1px solid var(--border-color); border-radius: 8px; background: var(--surface-input); }
+.make-mermaid { margin-top: 14px; }
+.make-mermaid-canvas { min-height: 120px; overflow: auto; border: 1px solid var(--border-color); border-radius: 8px; background: var(--surface-input); }
+.make-mermaid-canvas:empty { display: none; }
+.make-mermaid-canvas svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.make-mermaid-source { margin-top: 8px; }
+.make-mermaid-source summary { cursor: pointer; color: var(--accent); font-size: .75rem; }
+.make-mermaid-source pre { max-height: 360px; overflow: auto; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--border-color); border-radius: 7px; background: var(--surface-input); color: var(--text-primary); font: 11px/1.55 ui-monospace, monospace; }
 .make-workflow-link { display: inline-flex; margin-top: 14px; }
 .make-table { min-width: 480px; }
 .make-table th, .make-table td { padding: 7px; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: top; }

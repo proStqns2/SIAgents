@@ -12,6 +12,8 @@ Les dépendances sont déclarées dans les manifestes pnpm et leurs licences off
 | Lucide React | Icônes tree-shakables | ISC |
 | Inter Variable via Fontsource | Police locale, sans CDN | SIL OFL-1.1 |
 | Three.js | Rendu 3D PBR et export GLB du maillage JSCAD | MIT ; chargé paresseusement dans l’Atelier |
+| Mermaid (`@mermaid-js/mermaid-base`, `@mermaid-js/diagram-class`) | Rendu lazy des diagrammes SysML et Workflow, SVG assaini | MIT |
+| jsdom | Environnement DOM des tests unitaires | MIT ; dépendance de développement |
 | @jscad/modeling et serializers STL/OBJ | CSG et exports réels dans le Worker | MIT ; politique restrictive et audit de sandbox restant à faire |
 | Earcut | Triangulation des polygones JSCAD | BSD-2-Clause |
 | PixiJS | Rendu 2D haute densité prévu | MIT ; lazy au-delà de 500 entités |

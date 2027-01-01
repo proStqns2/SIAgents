@@ -1,6 +1,62 @@
 import { z } from 'zod';
 import { JsonObjectSchema, JsonValueSchema } from './json.js';
 
+export interface MakeValidationIssue {
+  path: string;
+  message: string;
+}
+
+interface MakeZodIssue {
+  code: string;
+  path: unknown[];
+  message: string;
+  keys?: string[];
+  errors?: unknown;
+}
+
+function makeIssuePath(parts: unknown[]): string {
+  return parts.map(String).join('.') || 'root';
+}
+
+function nestedMakeIssueBranches(issue: MakeZodIssue): MakeZodIssue[][] | null {
+  if (!Array.isArray(issue.errors)) return null;
+  return issue.errors.flatMap((branch) => Array.isArray(branch) ? [branch as MakeZodIssue[]] : []);
+}
+
+function makeIssueDepth(issue: MakeZodIssue): number {
+  const branches = nestedMakeIssueBranches(issue);
+  if (branches) return Math.max(0, ...branches.flat().map(makeIssueDepth));
+  if (issue.code === 'unrecognized_keys') return 100 + issue.path.length;
+  return issue.path.length;
+}
+
+function detailMakeIssue(issue: MakeZodIssue, prefix: unknown[]): MakeValidationIssue[] {
+  const pathParts = [...prefix, ...issue.path];
+  if (issue.code === 'unrecognized_keys') {
+    return (issue.keys ?? []).map((key) => ({
+      path: makeIssuePath([...pathParts, key]),
+      message: issue.message,
+    }));
+  }
+  const branches = nestedMakeIssueBranches(issue);
+  if (branches && branches.length > 0) {
+    // Zod 4 place les branches d’une union dans `errors`. Conserver la
+    // branche la plus précise donne par exemple result.summaryFr plutôt que
+    // le seul chemin générique result.
+    const scores = branches.map((branch) => Math.max(0, ...branch.map(makeIssueDepth)));
+    const bestScore = Math.max(...scores);
+    return branches
+      .filter((_branch, index) => scores[index] === bestScore)
+      .flatMap((branch) => branch.flatMap((nested) => detailMakeIssue(nested, pathParts)));
+  }
+  return [{ path: makeIssuePath(pathParts), message: issue.message }];
+}
+
+/** Chemins Zod lisibles, y compris dans les unions et objets stricts. */
+export function makeValidationIssues(error: z.ZodError, prefix: unknown[] = []): MakeValidationIssue[] {
+  return (error.issues as unknown as MakeZodIssue[]).flatMap((issue) => detailMakeIssue(issue, prefix));
+}
+
 /** Domaines exposés par l’orchestrateur Make, sans modifier les blueprints historiques. */
 export const MakeDomainSchema = z.enum(['cad3d', 'mechanical', 'electronics', 'sysml', 'workflow', 'multi']);
 export type MakeDomain = z.infer<typeof MakeDomainSchema>;
@@ -129,6 +185,8 @@ export const MakeFlowEdgeSchema = z.object({
   id: z.string().min(1).max(200).optional(),
   source: z.string().min(1).max(160),
   target: z.string().min(1).max(160),
+  sourceHandle: z.string().max(200).optional(),
+  targetHandle: z.string().max(200).optional(),
   relation: z.string().max(200).optional(),
   type: z.string().max(80).optional(),
   label: z.string().max(200).optional(),
