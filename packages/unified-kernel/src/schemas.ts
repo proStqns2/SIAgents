@@ -4,11 +4,17 @@ import { JsonObjectSchema } from './schemas/json.js';
 export * from './schemas/api.js';
 export * from './schemas/commands.js';
 export * from './schemas/document.js';
+export * from './schemas/doom.js';
 export * from './schemas/engineering-model-ir.js';
 export * from './schemas/engineering-blueprint.js';
+export * from './schemas/engineering-artifacts.js';
+export * from './schemas/hydraulic.js';
+export * from './schemas/jobs.js';
+export * from './schemas/mechanics.js';
 export * from './schemas/layer.js';
 export * from './schemas/primitives.js';
 export * from './schemas/json.js';
+export * from './schemas/make.js';
 export * from './schemas/sync.js';
 
 export const Vec3Schema = z.object({

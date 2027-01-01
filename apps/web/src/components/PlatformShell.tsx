@@ -3,7 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { Button } from '@nexus-cad/ui/button';
 import { Command, Moon, Sun } from '@nexus-cad/icons';
 import { useUiStore } from '../store/ui-store';
-import { toggleTheme } from '../lib/theme';
+import { isLightTheme, themeToggleLabel, toggleTheme } from '../lib/theme';
 import { SyncStatusBadge } from './SyncStatus';
 import { SiteIcon } from './SiteIcon';
 import { AccountButton } from './AccountButton';
@@ -12,12 +12,13 @@ const CommandPalette = lazy(() =>
   import('@nexus-cad/ui/command-palette').then((module) => ({ default: module.CommandPalette })),
 );
 
-export type PlatformSection = 'hub' | 'cad2d' | 'engineering' | 'workflow' | 'engines' | 'robotics' | 'settings' | 'auth';
+export type PlatformSection = 'hub' | 'cad2d' | 'engineering' | 'mechanics' | 'workflow' | 'engines' | 'robotics' | 'settings' | 'auth';
 
 const NAVIGATION = [
   { to: '/', id: 'hub', label: 'Hub', icon: 'agents' },
   { to: '/studio/cad-2d', id: 'cad2d', label: 'CAD 2D', icon: 'cad-2d' },
   { to: '/studio/engineering', id: 'engineering', label: 'Atelier 3D', icon: 'cad-3d' },
+  { to: '/studio/mechanics-lab', id: 'mechanics', label: 'Mécanique', icon: 'simulation' },
   { to: '/workflow', id: 'workflow', label: 'Workflow', icon: 'workflow' },
   { to: '/engines', id: 'engines', label: 'Engines', icon: 'simulation' },
   { to: '/robotics', id: 'robotics', label: 'Doom Solutions', icon: 'robot-logo' },
@@ -53,7 +54,7 @@ export function PlatformShell({ children, active, className = '' }: {
     {
       id: 'theme-toggle',
       label: 'Basculer le thème',
-      description: theme === 'dark' ? 'Activer Blueprint clair' : 'Activer Obsidian sombre',
+      description: themeToggleLabel(theme),
       onSelect: toggleTheme,
     },
     {
@@ -82,8 +83,8 @@ export function PlatformShell({ children, active, className = '' }: {
           <SyncStatusBadge compact />
           <Link to="/settings" className="settings-entry-link" aria-label="Ouvrir les Paramètres"><SiteIcon name="settings" size={17} /><span>Paramètres</span></Link>
           <AccountButton compact />
-          <Button variant="ghost" className="theme-button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Activer le thème Blueprint' : 'Activer le thème Obsidian'} title={theme === 'dark' ? 'Blueprint clair' : 'Obsidian sombre'}>
-            {theme === 'dark' ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+          <Button variant="ghost" className="theme-button" onClick={toggleTheme} aria-label={themeToggleLabel(theme)} title={themeToggleLabel(theme)}>
+            {isLightTheme(theme) ? <Moon size={17} aria-hidden="true" /> : <Sun size={17} aria-hidden="true" />}
           </Button>
           <Button variant="rim" className="command-button" onClick={() => setPaletteOpen(true)} aria-label="Ouvrir la palette de commandes">
             <Command size={15} aria-hidden="true" /><span>Commandes</span><kbd>⌘K</kbd>

@@ -5,9 +5,16 @@ import { getVersionMetadata } from './build-metadata.js';
 import { generateEngineering } from './ai/generate-engineering.js';
 import { getArenaHealth } from './ai/health.js';
 import { getHuggingFaceHealth } from './ai/huggingface.js';
+import { generateMake, getMakeHealth, toMakeErrorResponse } from './ai/make.js';
 import { toAiErrorResponse } from './ai/errors.js';
 import { syncOperations, toSyncErrorResponse } from './sync.js';
 import { signPrivateAsset } from './assets.js';
+import { askMechanics } from './mechanics/ask.js';
+import { askDoom } from './doom/ask.js';
+import { getDoomHealth } from './doom/health.js';
+import { hydraulicPipe } from './engineering/hydraulic.js';
+import { buildEngineeringArtifacts } from './engineering/artifacts.js';
+import { registerJobRoutes } from './jobs/http.js';
 
 const app = Fastify({ logger: true });
 
@@ -78,6 +85,63 @@ app.get('/api/ai/health', async () => getArenaHealth());
 
 app.get('/api/ai/huggingface/health', async () => getHuggingFaceHealth());
 
+app.post('/api/ai/make/generate', { bodyLimit: 4_000_000 }, async (request, reply) => {
+  try {
+    return await generateMake(request.body);
+  } catch (error) {
+    const response = toMakeErrorResponse(error);
+    return reply.code(response.status).send(response.body);
+  }
+});
+
+app.get('/api/ai/make/health', async () => getMakeHealth());
+
+app.post('/api/engineering/hydraulic', async (request, reply) => {
+  try {
+    return hydraulicPipe(request.body);
+  } catch (error) {
+    const response = toAiErrorResponse(error);
+    return reply.code(response.status).send(response.body);
+  }
+});
+
+app.post('/api/engineering/artifacts', { bodyLimit: 2_000_000 }, async (request, reply) => {
+  try {
+    return await buildEngineeringArtifacts(request.body);
+  } catch (error) {
+    const response = toAiErrorResponse(error);
+    return reply.code(response.status).send(response.body);
+  }
+});
+
+app.post('/api/mechanics/ask', async (request, reply) => {
+  try {
+    return await askMechanics(request.body);
+  } catch (error) {
+    const response = toAiErrorResponse(error);
+    return reply.code(response.status).send(response.body);
+  }
+});
+
+app.post('/api/doom/ask', async (request, reply) => {
+  try {
+    return await askDoom(request.body);
+  } catch (error) {
+    const response = toAiErrorResponse(error);
+    return reply.code(response.status).send(response.body);
+  }
+});
+
+app.get('/api/doom/health', async (request, reply) => {
+  try {
+    const query = request.query as { probe?: string };
+    return await getDoomHealth({ probe: query.probe === 'true' });
+  } catch (error) {
+    const response = toAiErrorResponse(error);
+    return reply.code(response.status).send(response.body);
+  }
+});
+
 app.post('/api/sync/operations', async (request, reply) => {
   try {
     return await syncOperations(request.body, request.headers.authorization);
@@ -95,6 +159,8 @@ app.post('/api/assets/sign', async (request, reply) => {
     return reply.code(response.status).send(response.body);
   }
 });
+
+registerJobRoutes(app);
 
 const port = Number(process.env.PORT ?? 3001);
 await app.listen({ port, host: '0.0.0.0' });

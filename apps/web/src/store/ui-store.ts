@@ -11,18 +11,22 @@ export type DrawerMode =
   | 'script'
   | 'agents';
 
-export type ThemeName = 'dark' | 'blueprint';
+export const THEME_NAMES = ['dark', 'blueprint', 'studio', 'cathedral'] as const;
+export type ThemeName = typeof THEME_NAMES[number];
+export function isThemeName(value: unknown): value is ThemeName {
+  return typeof value === 'string' && (THEME_NAMES as readonly string[]).includes(value);
+}
 export type ViewportMode = '2d' | '3d';
 export type StatusToggle = 'osnap' | 'otrack' | 'ortho' | 'polar' | 'grid' | 'snap';
 
 function initialTheme(): ThemeName {
   if (typeof document !== 'undefined') {
     const fromDocument = document.documentElement.dataset.theme;
-    if (fromDocument === 'dark' || fromDocument === 'blueprint') return fromDocument;
+    if (isThemeName(fromDocument)) return fromDocument;
   }
   try {
     const stored = window.localStorage.getItem('nexus-cad.theme.v1');
-    if (stored === 'dark' || stored === 'blueprint') return stored;
+    if (isThemeName(stored)) return stored;
   } catch {
     // Le thème reste sombre si le stockage du navigateur est indisponible.
   }
@@ -91,7 +95,7 @@ export const useUiStore = create<UiState>((set) => ({
   setTheme: (theme) => {
     if (typeof document !== 'undefined') {
       document.documentElement.dataset.theme = theme;
-      document.documentElement.classList.remove('theme-dark', 'theme-blueprint');
+      document.documentElement.classList.remove(...THEME_NAMES.map((name) => `theme-${name}`));
       document.documentElement.classList.add(`theme-${theme}`);
     }
     try {

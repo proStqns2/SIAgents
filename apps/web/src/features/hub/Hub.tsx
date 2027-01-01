@@ -15,6 +15,7 @@ import { SiteIcon } from '../../components/SiteIcon';
 import { HomeFilm } from './HomeFilm';
 import { SyncStatusBadge, useSyncStatus } from '../../components/SyncStatus';
 import { useDocumentStore } from '../../store/document-store';
+import { ENGINE_CATALOG } from '../../lib/engine-catalog';
 import './hub.css';
 
 const WORKSPACES = [
@@ -37,23 +38,38 @@ const WORKSPACES = [
     status: 'Moteur réel',
   },
   {
+    to: '/studio/mechanics-lab',
+    eyebrow: '03 · RK4 / MONTE CARLO',
+    title: 'Mécanique Lab',
+    description: 'Montages Bac/CPGE, schémas animés, incertitudes et bilan formel.',
+    image: '/assets/theme/cover-mechanical.webp',
+    icon: 'simulation',
+    status: 'Moteur local',
+  },
+  {
     to: '/workflow',
-    eyebrow: '03 · DETERMINISTIC DAG',
+    eyebrow: '04 · DETERMINISTIC DAG',
     title: 'Workflow DAG',
     description: 'Composez des étapes vérifiables sans IA implicite ni résultat fictif.',
     image: '/assets/theme/cover-agents.webp',
     icon: 'workflow',
     status: 'Éditeur réel',
   },
+] as const;
+
+const ADVANCED_PAGES = [
   {
     to: '/robotics',
-    eyebrow: '04 · DOOM SOLUTIONS',
     title: 'Doom Solutions',
-    description: 'Design 3D, électronique, code Arduino et simulation physique.',
-    image: '/robotics/robot-grid.png',
-    icon: 'assembly',
-    status: 'Pipeline complet',
+    detail: 'Robotique, électronique, code et simulation physique.',
+    icon: 'robot-logo' as const,
   },
+  ...ENGINE_CATALOG.map((engine) => ({
+    to: engine.route,
+    title: engine.name,
+    detail: engine.description,
+    icon: 'cad-3d' as const,
+  })),
 ] as const;
 
 const DOMAINS = [
@@ -111,6 +127,17 @@ export function Hub() {
             {WORKSPACES.map((workspace) => <Link to={workspace.to} className="workspace-card" key={workspace.to}>
               <div className="workspace-card-image"><img src={workspace.image} width="1600" height="900" loading="lazy" alt="" /><span className="workspace-card-icon"><SiteIcon name={workspace.icon} size={22} /></span></div>
               <div className="workspace-card-body"><p className="eyebrow">{workspace.eyebrow}</p><h3>{workspace.title}</h3><p>{workspace.description}</p><div className="workspace-card-footer"><span className="status-badge status-success">{workspace.status}</span><ArrowRight size={17} aria-hidden="true" /></div></div>
+            </Link>)}
+          </div>
+        </section>
+
+        <section className="hub-section hub-advanced-section" id="advanced-pages" aria-labelledby="advanced-pages-title">
+          <div className="section-heading"><div><p className="eyebrow">ADVANCED PAGES / 04</p><h2 id="advanced-pages-title">Doom Solutions & environnements avancés.</h2></div><span className="section-index">ROBOTICS · BLENDER · GODOT · UNREAL</span></div>
+          <div className="hub-advanced-grid">
+            {ADVANCED_PAGES.map((page) => <Link to={page.to} className="hub-advanced-card" key={page.to}>
+              <SiteIcon name={page.icon} size={21} />
+              <span><strong>{page.title}</strong><small>{page.detail}</small></span>
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>)}
           </div>
         </section>

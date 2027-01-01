@@ -320,6 +320,26 @@
 .serial-mini p { color: var(--rb-faint); font-family: Inter, sans-serif; }
 .scenario-check ol { margin: 9px 0 0; padding-left: 17px; color: var(--rb-muted); font-size: 9px; line-height: 1.9; }
 
+/* WebGL fallback — le shell et les contrôles du projet restent visibles. */
+.robot-2d-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 220px; overflow: hidden; color: var(--rb-text); background: #05080d; }
+.robot-2d-fallback-notice { z-index: 1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 8px 11px; border-bottom: 1px solid rgba(242,205,135,.25); color: var(--rb-amber); background: #151510; font-size: 9px; line-height: 1.4; }
+.robot-2d-fallback-notice strong { font-size: 10px; }
+.robot-2d-fallback-notice span { flex: 1 1 220px; color: var(--rb-muted); }
+.robot-2d-fallback-notice button { min-height: 25px; padding: 0 8px; border: 1px solid rgba(242,205,135,.35); border-radius: 4px; color: var(--rb-amber); }
+.robot-2d-fallback-controls { position: absolute; z-index: 2; top: 52px; left: 10px; right: 10px; display: flex; align-items: center; gap: 4px; pointer-events: none; }
+.robot-2d-fallback-controls button { width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid var(--rb-line-strong); border-radius: 4px; color: var(--rb-text); background: #0d1118; pointer-events: auto; }
+.robot-2d-fallback-controls button:hover { color: var(--rb-accent); border-color: var(--rb-accent); }
+.robot-2d-fallback-controls span { margin-left: auto; padding: 4px 6px; color: var(--rb-faint); background: #080a0f; font-size: 8px; pointer-events: auto; }
+.robot-2d-canvas { flex: 1; width: 100%; min-height: 0; touch-action: none; cursor: grab; }
+.robot-2d-canvas:active { cursor: grabbing; }
+.robot-2d-part { cursor: pointer; outline: none; }
+.robot-2d-part:focus .robot-2d-part-label, .robot-2d-part.is-selected .robot-2d-part-label { fill: #8bd3ff; }
+.robot-2d-part-label { fill: #a9b8c4; font: 9px Inter, sans-serif; pointer-events: none; }
+.robot-2d-empty { fill: var(--rb-muted); font: 12px Inter, sans-serif; }
+.robot-2d-selection { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 5px 10px; border-top: 1px solid var(--rb-line); color: var(--rb-muted); background: #080a0f; font-size: 9px; }
+.robot-2d-selection strong { color: var(--rb-text); font-weight: 500; }
+.robot-2d-selection span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* Feedback */
 .robot-toast { position: fixed; z-index: 100; right: 18px; bottom: 39px; max-width: 420px; display: flex; align-items: center; gap: 8px; padding: 10px 11px; border: 1px solid rgba(101,230,196,.3); border-radius: 5px; color: var(--rb-green); background: #0d1718; box-shadow: 0 10px 35px rgba(0,0,0,.45); font-size: 10px; }
 .robot-toast.is-error { color: var(--rb-red); border-color: rgba(255,125,135,.35); background: #1b1014; }

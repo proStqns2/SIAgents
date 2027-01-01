@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 const css = readFileSync('packages/tokens/src/theme.css', 'utf8');
 const darkBlock = css.match(/:root\s*\{([\s\S]*?)\}/)?.[1];
 const lightBlock = css.match(/:root\.theme-blueprint,[\s\S]*?\{([\s\S]*?)\}/)?.[1];
-if (!darkBlock || !lightBlock) throw new Error('Blocs de tokens introuvables');
+const studioBlock = css.match(/:root\.theme-studio,[\s\S]*?\{([\s\S]*?)\}/)?.[1];
+const cathedralBlock = css.match(/:root\.theme-cathedral,[\s\S]*?\{([\s\S]*?)\}/)?.[1];
+if (!darkBlock || !lightBlock || !studioBlock || !cathedralBlock) throw new Error('Blocs de tokens introuvables');
 
 function colors(block) {
   return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map((match) => [match[1], match[2]]));
@@ -26,7 +28,7 @@ const pairs = [
   ['danger-contrast', 'danger'], ['success', 'surface-panel'], ['warning', 'surface-panel'],
 ];
 let failures = 0;
-for (const [name, block] of [['Obsidian', colors(darkBlock)], ['Blueprint', colors(lightBlock)]]) {
+for (const [name, block] of [['Obsidian', colors(darkBlock)], ['Blueprint', colors(lightBlock)], ['Studio', colors(studioBlock)], ['Cathédrale', colors(cathedralBlock)]]) {
   console.log(name);
   for (const [foreground, background] of pairs) {
     const value = ratio(block[foreground], block[background]);

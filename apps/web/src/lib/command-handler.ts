@@ -9,7 +9,7 @@ import {
 import { useDocumentStore } from '../store/document-store';
 import { useUiStore } from '../store/ui-store';
 import { downloadDocument } from './persistence';
-import { commandSuggestions, resolveCommand } from './command-registry';
+import { commandHelpText, commandSuggestions, resolveCommand } from './command-registry';
 import {
   createArc,
   createCircle,
@@ -356,6 +356,22 @@ function executeCommandInternal(input: string, started: number): CommandResult {
       if (store.future.length === 0) return result('error', 'Aucune transaction à rétablir.', [], started);
       store.redo();
       return result('ok', 'Transaction rétablie.', [], started);
+    }
+    case 'HELP':
+      return result('ok', commandHelpText(), [], started);
+    case 'FIT':
+      ui.requestZoomExtents();
+      return result('ok', 'Vue ajustée sur les limites du document.', [], started);
+    case 'CLEAR': {
+      const locked = store.document.entities.find((entity) =>
+        store.document.layers.find((layer) => layer.id === entity.layerId)?.locked);
+      if (locked) return result('error', 'CLEAR refusé : un calque contient des entités verrouillées.', [], started);
+      if (store.document.entities.length === 0) return result('ok', 'Le document est déjà vide.', [], started);
+      const count = store.document.entities.length;
+      const ok = store.commit('Effacement du document', (draft) => { draft.entities = []; });
+      if (!ok) return result('error', store.lastError ?? 'Effacement du document refusé.', [], started);
+      store.select([]);
+      return result('ok', `${count} entité(s) effacée(s). Le document est maintenant vide.`, [], started);
     }
     case 'SOLVE':
       return openEngineering(ui, 'multi', 'Atelier ouvert : analyses mécaniques et multi-domaines disponibles.', started);

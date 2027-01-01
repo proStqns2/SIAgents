@@ -16,10 +16,10 @@
         let theme = 'dark';
         try {
           const stored = localStorage.getItem('nexus-cad.theme.v1');
-          if (stored === 'blueprint' || stored === 'dark') theme = stored;
+          if (['dark', 'blueprint', 'studio', 'cathedral'].includes(stored)) theme = stored;
         } catch { /* Le thème sombre reste le repli explicite. */ }
         document.documentElement.dataset.theme = theme;
-        document.documentElement.classList.remove('theme-dark', 'theme-blueprint');
+        document.documentElement.classList.remove('theme-dark', 'theme-blueprint', 'theme-studio', 'theme-cathedral');
         document.documentElement.classList.add(`theme-${theme}`);
       })();
     </script>

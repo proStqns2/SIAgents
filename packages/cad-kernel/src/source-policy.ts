@@ -15,7 +15,7 @@ const SAFE_BINARY = new Set([
 ]);
 const SAFE_UNARY = new Set(['!', '+', '-', '~']);
 const SAFE_ASSIGNMENT = new Set(['=', '+=', '-=', '*=', '/=', '%=', '**=']);
-const SAFE_MATH = new Set([
+export const SAFE_MATH = new Set([
   'abs', 'acos', 'asin', 'atan', 'atan2', 'ceil', 'cos', 'exp', 'floor', 'hypot',
   'log', 'max', 'min', 'pow', 'round', 'sin', 'sqrt', 'tan', 'PI', 'E',
 ]);
@@ -274,15 +274,15 @@ function parseProgram(source: string): Program {
 }
 
 /**
- * Validation syntaxique avant toute compilation dynamique. Elle ne se contente
- * pas de chercher des mots interdits : les nodes, identifiants, appels et
- * propriétés sont tous examinés, y compris les accès calculés et les échappements.
+ * Parse et valide le sous-ensemble JSCAD avant interprétation. Les nodes,
+ * identifiants, appels et propriétés sont examinés, y compris les accès
+ * calculés et les échappements ; aucun code n’est compilé dynamiquement.
  */
-export function assertSafeJscadSource(
+export function parseSafeJscadSource(
   source: string,
   parameterNames: string[],
   apiNames: string[],
-): void {
+): Program {
   const program = parseProgram(source);
   const state: PolicyState = {
     allowed: new Set(['params', 'Math', ...apiNames]),
@@ -315,4 +315,13 @@ export function assertSafeJscadSource(
     }
   }
   validateNode(program, state);
+  return program;
+}
+
+export function assertSafeJscadSource(
+  source: string,
+  parameterNames: string[],
+  apiNames: string[],
+): void {
+  parseSafeJscadSource(source, parameterNames, apiNames);
 }

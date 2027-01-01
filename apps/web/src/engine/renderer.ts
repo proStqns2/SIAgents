@@ -1,5 +1,6 @@
 import { distance, translateEntity, type CadDocument, type Entity, type Vec2 } from '@nexus-cad/unified-kernel';
 import type { ToolName } from '../store/document-store';
+import type { ThemeName } from '../store/ui-store';
 import { arcSamples, entityBBox } from '../lib/entities';
 import type { SnapResult } from './snap';
 import { gridSpacing, screenToWorld, worldToScreen, type ViewTransform } from './view';
@@ -11,7 +12,7 @@ export interface RenderState {
   draft: Vec2[];
   snap: SnapResult | null;
   selectedIds: string[];
-  theme: 'dark' | 'blueprint';
+  theme: ThemeName;
   showGrid: boolean;
   polar: boolean;
   moveDelta: Vec2;
@@ -291,7 +292,7 @@ function drawCrosshair(ctx: CanvasRenderingContext2D, state: RenderState, colors
 
 /** Rendu Canvas pur : aucune géométrie n’est générée par un modèle IA. */
 export function renderViewport(ctx: CanvasRenderingContext2D, state: RenderState): void {
-  const colors = state.theme === 'dark' ? DARK : BLUEPRINT;
+  const colors = state.theme === 'blueprint' || state.theme === 'cathedral' ? BLUEPRINT : DARK;
   ctx.clearRect(0, 0, state.view.width, state.view.height);
   ctx.fillStyle = colors.background;
   ctx.fillRect(0, 0, state.view.width, state.view.height);

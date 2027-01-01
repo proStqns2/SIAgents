@@ -1,6 +1,8 @@
 import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber';
 import { GizmoHelper, GizmoViewcube, Grid, OrbitControls, TransformControls } from '@react-three/drei';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { WebGLBoundary } from '../../components/WebGLBoundary';
+import { Robot2DFallback } from './Robot2DFallback';
 import {
   Box3,
   CylinderGeometry,
@@ -185,12 +187,54 @@ function Scene({ project, snapshot, running }: ViewportProps) {
 
 export function RobotViewport({ project, snapshot, running }: ViewportProps) {
   const projection = useRobotStore((state) => state.projection);
+  const [contextLost, setContextLost] = useState(false);
+  const [renderKey, setRenderKey] = useState(0);
+  const contextCanvas = useRef<HTMLCanvasElement | null>(null);
+  const handleContextLost = useCallback((event: Event) => {
+    event.preventDefault();
+    setContextLost(true);
+  }, []);
+
+  useEffect(() => () => {
+    contextCanvas.current?.removeEventListener('webglcontextlost', handleContextLost);
+    contextCanvas.current = null;
+  }, [handleContextLost]);
+
+  const retryWebGL = useCallback((boundaryRetry: () => void) => {
+    setContextLost(false);
+    setRenderKey((value) => value + 1);
+    boundaryRetry();
+  }, []);
+  const fallback = (reason: string, boundaryRetry: () => void) => <Robot2DFallback
+    project={project}
+    snapshot={snapshot}
+    reason={reason}
+    onRetry={() => retryWebGL(boundaryRetry)}
+  />;
+
   return (
     <div className="robot-viewport" aria-label="Viewport 3D du robot">
-      <Canvas shadows dpr={[1, 2]} camera={{ position: [4, 3, 5], fov: 45, near: 0.01, far: 1000 }} orthographic={projection === 'ortho'} onPointerMissed={() => useRobotStore.getState().selectPart(null)}>
-        <Suspense fallback={null}><Scene project={project} snapshot={snapshot} running={running} /></Suspense>
-      </Canvas>
-      <div className="viewport-hint">Glisser pour orbiter · clic pour sélectionner · gizmo pour transformer</div>
+      {contextLost
+        ? fallback('Le contexte WebGL a été perdu. Le rendu 3D est suspendu, pas simulé.', () => undefined)
+        : <WebGLBoundary fallback={fallback}>
+          <Canvas
+            key={renderKey}
+            shadows
+            dpr={[1, 2]}
+            camera={{ position: [4, 3, 5], fov: 45, near: 0.01, far: 1000 }}
+            orthographic={projection === 'ortho'}
+            onPointerMissed={() => useRobotStore.getState().selectPart(null)}
+            onCreated={({ gl }) => {
+              const canvas = gl.domElement;
+              if (contextCanvas.current) contextCanvas.current.removeEventListener('webglcontextlost', handleContextLost);
+              contextCanvas.current = canvas;
+              canvas.addEventListener('webglcontextlost', handleContextLost);
+            }}
+          >
+            <Suspense fallback={null}><Scene project={project} snapshot={snapshot} running={running} /></Suspense>
+          </Canvas>
+        </WebGLBoundary>}
+      {!contextLost && <div className="viewport-hint">Glisser pour orbiter · clic pour sélectionner · gizmo pour transformer</div>}
     </div>
   );
 }

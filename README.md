@@ -64,17 +64,17 @@ SUPABASE_ANON_KEY=<publishable-or-anon-key>
 
 ## Atelier 3D et API IA
 
-Le parcours réel est : prompt → API Arena → blueprint strict Zod → inspection/diff → acceptation ou rejet HITL → exécution JSCAD dans un Web Worker → géométrie Three.js → exports STL/OBJ/GLB/JSCAD.
+Dans `/studio/engineering`, Make Agents (Gemini Orchestrator) est le fournisseur par défaut ; Arena AI et Hugging Face restent sélectionnables. Le parcours Arena est : prompt → API Arena → blueprint strict Zod → inspection/diff → acceptation ou rejet HITL → exécution JSCAD dans un Web Worker → géométrie Three.js → exports STL/OBJ/GLB/JSCAD.
 
 Configuration serveur :
 
 ```bash
 ARENA_API_KEY=<secret-server-side>
 ARENA_BASE_URL=https://api.arena.ai/v1
-ARENA_MODEL=auto
+ARENA_MODEL=arena-auto
 ```
 
-Le nom historique `Arena_API` reste accepté en fallback pour le projet Vercel existant. Aucun secret Arena n’est lu par le navigateur. La génération Engineering utilise un délai global de 25 secondes et au maximum trois réparations automatiques. Une génération réelle nécessite une clé valide ; aucun fallback de démonstration n’est injecté.
+`auto` reste accepté comme alias historique et est converti en `arena-auto` côté serveur. Le client appelle directement `POST /v1/chat/completions`, sans choisir arbitrairement le premier modèle de `/v1/models`. Chaque requête utilise `max_tokens` pour borner la sortie ; le même timeout couvre la réception et la lecture du corps de réponse. Le nom historique `Arena_API` reste accepté en fallback pour le projet Vercel existant. Aucun secret Arena n’est lu par le navigateur. La génération Engineering utilise un délai global de 25 secondes et au maximum trois réparations automatiques. Une génération réelle nécessite une clé valide ; aucun fallback de démonstration n’est injecté.
 
 Le worker combine isolement, timeout et whitelist AST. `new Function` n’est utilisé qu’après validation ; cela ne constitue pas une frontière de sandbox système formellement prouvée.
 

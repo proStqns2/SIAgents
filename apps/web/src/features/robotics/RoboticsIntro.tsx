@@ -2,57 +2,72 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Box,
-  PenTool,
   Maximize2,
   Minimize2,
+  Monitor,
   Play,
   SkipForward,
   Volume2,
   VolumeX,
   Workflow as WorkflowIcon,
-  Zap,
 } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { createPortal } from 'react-dom';
 import { useReducedMotion } from '@nexus-cad/motion';
+import { ENGINE_CATALOG } from '../../lib/engine-catalog';
+import { DoomAgentWorkspace } from './DoomAgentWorkspace';
 import './robotics-intro.css';
 
 const INTRO_STORAGE_KEY = 'ryad.doom-solutions.intro.v1';
 
-const ATELIERS = [
-  {
-    to: '/studio/robot-builder',
-    number: '01',
-    title: 'Atelier robotique',
-    description: 'Dessine, câble, code et observe la physique.',
-    icon: Zap,
-    tag: 'ATELIER PRINCIPAL',
-  },
-  {
-    to: '/studio/cad-2d',
-    number: '02',
-    title: 'CAD 2D',
-    description: 'Dessin paramétrique, OSNAP et calques.',
-    icon: PenTool,
-    tag: 'PRÉCISION',
-  },
-  {
-    to: '/engines',
-    number: '03',
-    title: 'Moteurs 3D',
-    description: 'Blender, Godot et Unreal : projet, scène, exécution et export.',
-    icon: Box,
-    tag: 'MOTEUR RÉEL',
-  },
-  {
-    to: '/workflow',
-    number: '04',
-    title: 'Workflow DAG',
-    description: 'Compose des étapes vérifiables, sans détour.',
-    icon: WorkflowIcon,
-    tag: 'DÉTERMINISTE',
-  },
-] as const;
+const ENVIRONMENT_ICONS = {
+  blender: Box,
+  godot: WorkflowIcon,
+  unreal: Monitor,
+} as const;
+
+const TEASER_END_CARD_LEAD_TIME = 2;
+
+function DoomTeaser({ onOpenIntro }: { onOpenIntro: () => void }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [showEndLogo, setShowEndLogo] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const updateEndCard = (time: number, duration: number) => {
+    if (!Number.isFinite(duration) || duration <= 0) return;
+    setShowEndLogo(time >= Math.max(0, duration - TEASER_END_CARD_LEAD_TIME));
+  };
+
+  return <div className="doom-film">
+    <div className="doom-film-heading"><span><i /> DOOM SOLUTIONS / TEASER</span><span>00:08 · MP4</span></div>
+    <div className="doom-film-frame">
+      <video
+        ref={videoRef}
+        controls
+        preload="metadata"
+        playsInline
+        poster="/robotics/dr-doom-poster-fast.webp"
+        aria-label="Teaser Doom Solutions avec musique"
+        onPlay={() => { setShowEndLogo(false); setError(null); }}
+        onLoadedMetadata={(event) => updateEndCard(event.currentTarget.currentTime, event.currentTarget.duration)}
+        onTimeUpdate={(event) => updateEndCard(event.currentTarget.currentTime, event.currentTarget.duration)}
+        onSeeked={(event) => updateEndCard(event.currentTarget.currentTime, event.currentTarget.duration)}
+        onEnded={(event) => { setShowEndLogo(true); updateEndCard(event.currentTarget.currentTime, event.currentTarget.duration); }}
+        onError={() => setError('La vidéo locale est momentanément indisponible.')}
+      >
+        <source src="/robotics/dr-doom-fast.mp4" type="video/mp4" />
+        Votre navigateur ne prend pas en charge la lecture MP4.
+      </video>
+      <div className="doom-film-scan" aria-hidden="true" />
+      {showEndLogo && <div className="doom-film-end-logo" role="status">
+        <img src="/home/ryad-industries.webp" width="1600" height="206" alt="RYAD INDUSTRIES" />
+        <span>RYAD INDUSTRIES · FIN DU TEASER</span>
+      </div>}
+    </div>
+    <div className="doom-film-caption"><div><strong>Le laboratoire entre en scène.</strong><span>Doom Solutions · cinematic teaser</span></div><button type="button" onClick={onOpenIntro}><Play size={13} fill="currentColor" aria-hidden="true" /> Intro Doom Solutions</button></div>
+    {error && <p className="doom-film-error" role="alert">{error}</p>}
+  </div>;
+}
 
 function introWasSeen() {
   try {
@@ -196,47 +211,46 @@ export function RoboticsIntro() {
         <nav className="doom-nav" aria-label="Navigation Doom Solutions">
           <Link to="/studio/robot-builder">Atelier</Link>
           <Link to="/engines">Moteurs</Link>
+          <a href="#doom-environments">Advanced pages</a>
           <Link to="/">Hub</Link>
         </nav>
-        <Link to="/studio/robot-builder" className="doom-header-cta">Ouvrir l’atelier <ArrowRight size={15} aria-hidden="true" /></Link>
+        <a href="#doom-agents" className="doom-header-cta">Agents IA <ArrowRight size={15} aria-hidden="true" /></a>
       </header>
 
       <section className="doom-hero" aria-labelledby="doom-solutions-title">
         <div className="doom-hero-copy">
           <p className="doom-eyebrow"><span className="doom-live-dot" /> RYAD INDUSTRIES · DOOM SOLUTIONS</p>
           <h1 id="doom-solutions-title" aria-label="Doom Solutions"><span>DOOM</span><strong>SOLUTIONS</strong></h1>
-          <p className="doom-lead">Le laboratoire entre en scène. Une mécanique à la hauteur de vos idées, un robot à faire évoluer et une physique qui réagit en temps réel.</p>
+          <p className="doom-lead">Des agents d’ingénierie pour la mécanique, l’électronique, le génie civil et l’informatique. Des réponses du serveur IA, des outils déterministes et des hypothèses toujours explicites.</p>
           <div className="doom-hero-ctas">
-            <Link to="/studio/robot-builder" className="doom-primary-cta">Ouvrir l’atelier robotique <ArrowRight size={17} aria-hidden="true" /></Link>
-            <button type="button" className="doom-secondary-cta" onClick={openIntro}><Play size={15} fill="currentColor" aria-hidden="true" /> Rejouer l’intro Doom Solutions</button>
+            <a href="#doom-agents" className="doom-primary-cta">Explorer les agents <ArrowRight size={17} aria-hidden="true" /></a>
           </div>
           <div className="doom-hero-meta" aria-label="Capacités du laboratoire">
             <span>DESIGN 3D</span><span>ELECTRONICS</span><span>CODE</span><span>SIMULATE</span>
           </div>
         </div>
 
-        <div className="doom-film" aria-label="Film Doom Solutions">
-          <div className="doom-film-heading"><span><i /> DOOM SOLUTIONS / TEASER</span><span>00:08 · MP4</span></div>
-          <div className="doom-film-frame">
-            <video controls preload="none" playsInline poster="/robotics/dr-doom-poster-fast.webp" aria-label="Teaser Doom Solutions avec musique" onPlay={(event) => { event.currentTarget.preload = 'auto'; }}>
-              <source src="/robotics/dr-doom-fast.mp4" type="video/mp4" />
-              Votre navigateur ne prend pas en charge la lecture MP4.
-            </video>
-            <div className="doom-film-scan" aria-hidden="true" />
-            <button type="button" className="doom-film-intro-button" onClick={openIntro}><Play size={13} fill="currentColor" aria-hidden="true" /> Intro Doom Solutions</button>
-          </div>
-          <div className="doom-film-caption"><div><strong>Le laboratoire entre en scène.</strong><span>Doom Solutions · cinematic teaser</span></div><button type="button" onClick={openIntro}>DOOM <ArrowRight size={14} aria-hidden="true" /></button></div>
-        </div>
+        <DoomTeaser onOpenIntro={openIntro} />
       </section>
 
-      <section className="doom-workshops" aria-labelledby="doom-workshops-title">
-        <div className="doom-section-heading"><div><p className="doom-eyebrow">THE LAB / 04</p><h2 id="doom-workshops-title">Des outils. Pas des maquettes.</h2></div><span>CHOISIS TON ATELIER <ArrowRight size={14} aria-hidden="true" /></span></div>
-        <div className="doom-workshop-grid">
-          {ATELIERS.map(({ to, number, title, description, icon: Icon, tag }) => <Link to={to} className="doom-workshop-card" key={to}>
-            <div className="doom-workshop-card-top"><span>{number}</span><Icon size={19} aria-hidden="true" /></div>
-            <p className="doom-workshop-tag">{tag}</p><h3>{title}</h3><p>{description}</p><span className="doom-workshop-link">Ouvrir <ArrowRight size={14} aria-hidden="true" /></span>
-          </Link>)}
+      <DoomAgentWorkspace />
+
+      <section className="doom-environments" id="doom-environments" aria-labelledby="doom-environments-title">
+        <div className="doom-section-heading"><div><p className="doom-eyebrow">ADVANCED PAGES / 03</p><h2 id="doom-environments-title">Des pages dédiées. Des limites explicites.</h2></div><span>UNREAL · GODOT · BLENDER <ArrowRight size={14} aria-hidden="true" /></span></div>
+        <div className="doom-environment-grid">
+          {ENGINE_CATALOG.map((engine, index) => {
+            const Icon = ENVIRONMENT_ICONS[engine.id];
+            return <Link to={engine.route} className="doom-environment-card" data-environment={engine.id} key={engine.id}>
+              <div className="doom-environment-card-top"><span>0{index + 1}</span><Icon size={20} aria-hidden="true" /></div>
+              <p className="doom-environment-tag">{engine.eyebrow}</p>
+              <h3>{engine.name}</h3>
+              <p className="doom-environment-description">{engine.description}</p>
+              <dl className="doom-environment-meta"><div><dt>Exécution</dt><dd>{engine.mode}</dd></div><div><dt>Licence</dt><dd>{engine.license}</dd></div></dl>
+              <span className="doom-environment-link">Ouvrir la page dédiée <ArrowRight size={14} aria-hidden="true" /></span>
+            </Link>;
+          })}
         </div>
+        <p className="doom-environment-note">Les runtimes natifs ne sont pas simulés. Les exports et connexions externes restent à configurer.</p>
       </section>
 
       <footer className="doom-footer"><span>RYAD INDUSTRIES / DOOM SOLUTIONS</span><Link to="/engines/unreal">Sources Unreal · Pixel Streaming MIT <ArrowRight size={12} aria-hidden="true" /></Link><span>Des ateliers fonctionnels. Pas de faux runtime.</span></footer>

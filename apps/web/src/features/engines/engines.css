@@ -27,6 +27,7 @@
 .engine-status-error { border-color: var(--danger); color: var(--danger); }
 .engine-page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; padding: .25rem 0 1.25rem; }
 .engine-page-heading { max-width: 48rem; }
+.engine-navigation-links { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1rem; }
 .engine-back-link { display: inline-flex; align-items: center; gap: .35rem; margin-bottom: 1.1rem; color: var(--text-muted); font-size: .68rem; text-decoration: none; }
 .engine-back-link:hover { color: var(--accent); }
 .engine-page-heading h1 { margin: .25rem 0 .45rem; font-size: clamp(1.8rem, 3.5vw, 3.3rem); font-weight: 560; letter-spacing: -.065em; line-height: 1; }

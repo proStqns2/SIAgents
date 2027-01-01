@@ -15,7 +15,9 @@ import {
 } from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { CadKernelError } from './errors.js';
-import { assertSafeJscadSource } from './source-policy.js';
+import { ensureFileReader } from './file-reader.js';
+import { executeJscadProgram, type JscadExecutionOptions } from './interpreter.js';
+import { parseSafeJscadSource } from './source-policy.js';
 
 export type CadFormat = 'stl' | 'obj' | 'glb' | 'jscad';
 
@@ -33,6 +35,8 @@ export interface JscadGeometry {
 export interface CadExecutionInput {
   blueprint: CadBlueprint;
   parameterValues?: Record<string, number>;
+  /** Limites optionnelles pour les tests ou un runner serveur isolé. */
+  execution?: JscadExecutionOptions;
 }
 
 export interface CadExecutionResult {
@@ -72,19 +76,6 @@ const api: Record<string, unknown> = {
 };
 const apiNames = Object.keys(api);
 
-function errorLocation(source: string, error: unknown): { line?: number; column?: number } {
-  const text = error instanceof Error ? `${error.message}\n${error.stack ?? ''}` : String(error);
-  const match = text.match(/(?:<anonymous>|evalmachine\.<anonymous>|eval at [^\n]+):(\d+):(\d+)/);
-  if (match) return { line: Number(match[1]), column: Number(match[2]) };
-  const lineMatch = text.match(/line\s+(\d+)/i);
-  if (lineMatch) {
-    const line = Number(lineMatch[1]);
-    const before = source.split('\n').slice(0, line - 1).join('\n');
-    return { line, column: before.length + 1 };
-  }
-  return {};
-}
-
 function parameterValues(blueprint: CadBlueprint, overrides: Record<string, number> = {}): Record<string, number> {
   if (typeof overrides !== 'object' || overrides === null || Array.isArray(overrides)) {
     throw new CadKernelError('INVALID_PARAMETER', 'Les surcharges de paramètres doivent être un objet.');
@@ -115,28 +106,21 @@ function isGeometry(value: unknown): value is JscadGeometry {
       && Array.isArray((polygon as { vertices?: unknown }).vertices));
 }
 
-/** Exécute uniquement le sous-ensemble JSCAD injecté, dans un contexte strict. */
+/** Exécute uniquement le sous-ensemble JSCAD injecté, sans compilation dynamique. */
 export function executeCad(input: CadExecutionInput): CadExecutionResult {
   const { blueprint } = input;
-  assertSafeJscadSource(
+  const program = parseSafeJscadSource(
     blueprint.sourceCode,
     blueprint.parameters.map((parameter) => parameter.name),
     apiNames,
   );
   const values = parameterValues(blueprint, input.parameterValues);
-  let factory: (this: undefined, params: Record<string, number>, ...apiValues: unknown[]) => unknown;
-  try {
-    factory = new Function('params', ...apiNames, `'use strict';\n${blueprint.sourceCode}\nreturn main(params);`) as typeof factory;
-  } catch (error) {
-    const location = errorLocation(blueprint.sourceCode, error);
-    throw new CadKernelError('JSCAD_SYNTAX_ERROR', `Syntaxe JSCAD invalide : ${error instanceof Error ? error.message : 'erreur inconnue'}`, location.line, location.column);
-  }
   let geometry: unknown;
   try {
-    geometry = factory.call(undefined, values, ...apiNames.map((name) => api[name]));
+    geometry = executeJscadProgram(program, values, api, input.execution);
   } catch (error) {
-    const location = errorLocation(blueprint.sourceCode, error);
-    throw new CadKernelError('JSCAD_EXECUTION_ERROR', `Exécution JSCAD impossible : ${error instanceof Error ? error.message : 'erreur inconnue'}`, location.line, location.column);
+    if (error instanceof CadKernelError) throw error;
+    throw new CadKernelError('JSCAD_EXECUTION_ERROR', `Exécution JSCAD impossible : ${error instanceof Error ? error.message : 'erreur inconnue'}.`);
   }
   if (typeof geometry === 'object' && geometry !== null && 'then' in geometry) {
     throw new CadKernelError('ASYNC_NOT_SUPPORTED', 'Une fonction main asynchrone n’est pas acceptée.');
@@ -181,7 +165,20 @@ export function geometryToBufferGeometry(geometry: JscadGeometry): BufferGeometr
     if (triangles.length === 0) throw new CadKernelError('TRIANGULATION_FAILED', 'Triangulation d’un polygone JSCAD impossible.');
     const offset = positions.length / 3;
     for (const vertex of polygon.vertices) positions.push(vertex[0]!, vertex[1]!, vertex[2]!);
-    for (const triangle of triangles) indices.push(offset + triangle);
+    for (let index = 0; index < triangles.length; index += 3) {
+      const a = triangles[index]!;
+      const b = triangles[index + 1]!;
+      const c = triangles[index + 2]!;
+      const pa = polygon.vertices[a]!;
+      const pb = polygon.vertices[b]!;
+      const pc = polygon.vertices[c]!;
+      const ab = [pb[0]! - pa[0]!, pb[1]! - pa[1]!, pb[2]! - pa[2]!];
+      const ac = [pc[0]! - pa[0]!, pc[1]! - pa[1]!, pc[2]! - pa[2]!];
+      const triangleNormal = cross(ab, ac);
+      const orientation = triangleNormal.reduce((sum, value, axis) => sum + value * normal[axis]!, 0);
+      if (orientation < 0) indices.push(offset + a, offset + c, offset + b);
+      else indices.push(offset + a, offset + b, offset + c);
+    }
   }
   if (indices.length === 0) throw new CadKernelError('EMPTY_MESH', 'La géométrie ne contient aucun triangle exploitable.');
   const result = new BufferGeometry();
@@ -204,6 +201,7 @@ export function geometryToMesh(geometry: JscadGeometry, blueprint: CadBlueprint)
 }
 
 export async function geometryToGlb(geometry: JscadGeometry, blueprint: CadBlueprint): Promise<ArrayBuffer> {
+  ensureFileReader();
   const mesh = geometryToMesh(geometry, blueprint);
   try {
     const result = await new GLTFExporter().parseAsync(mesh, { binary: true, onlyVisible: false });
