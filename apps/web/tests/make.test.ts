@@ -16,10 +16,12 @@ const result = {
   provider: 'make',
   domain: 'cad3d',
   engine: 'openjscad',
-  result: { code: 'function main(params) { return cuboid([80, 40, 20]); }', metrics: { triangles: 12, bounds: [[0, 0, 0], [80, 40, 20]] } },
+  result: { code: 'function main(params) { return cuboid([80, 40, 20]); }', summaryFr: 'Plaque générée', metrics: { triangles: 12, bounds: [[0, 0, 0], [80, 40, 20]] } },
   agentLogs: ['ROUTING', 'CODEGEN', 'VALIDATE', 'DONE'],
   warnings: [],
   durationMs: 42,
+  status: 'succeeded',
+  completedAt: '2027-01-01T16:11:23.455Z',
 } as const;
 
 beforeEach(() => vi.unstubAllGlobals());
@@ -37,6 +39,16 @@ describe('client Make relatif', () => {
   it('remonte le message JSON du serveur', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ok: false, error: 'Configuration serveur absente.' }), { status: 503 })));
     await expect(requestMakeGeneration(input)).rejects.toThrow('Configuration serveur absente.');
+  });
+
+  it('remonte les chemins Zod sans exposer la configuration serveur', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
+      ok: false,
+      error: 'La réponse Make ne respecte pas le contrat JSON attendu.',
+      code: 'MAKE_RESPONSE_INVALID',
+      details: { issues: [{ path: 'result.summaryFr', message: 'champ invalide' }] },
+    }), { status: 502 })));
+    await expect(requestMakeGeneration(input)).rejects.toThrow('result.summaryFr: champ invalide');
   });
 
   it('valide la santé sans appeler de génération', async () => {

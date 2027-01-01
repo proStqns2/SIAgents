@@ -44,6 +44,10 @@ function JsonSection({ title, value }: { title: string; value: unknown }) {
   return <section className="make-json-section"><h4>{title}</h4><pre>{jsonText(value)}</pre></section>;
 }
 
+function FormulasLatex({ formulas }: { formulas: string[] }) {
+  return <section className="make-json-section"><h4>Formules LaTeX</h4><ul className="make-formulas">{formulas.map((formula, index) => <li key={`${formula}-${index}`}><code>{formula}</code></li>)}</ul></section>;
+}
+
 function Metrics({ metrics }: { metrics: Record<string, unknown> }) {
   const entries = Object.entries(metrics);
   if (!entries.length) return null;
@@ -60,17 +64,22 @@ function RecordsTable({ rows }: { rows: unknown[] }) {
 }
 
 function FlowCanvas({ graph }: { graph: MakeFlowGraph }) {
-  const nodes: Node[] = graph.nodes.map((node, index) => ({
-    id: node.id,
-    position: node.position ?? { x: 40 + (index % 3) * 240, y: 40 + Math.floor(index / 3) * 140 },
-    data: { label: node.label ?? node.name ?? node.id, kind: node.kind ?? node.type ?? 'agent' },
-  }));
-  const edges: Edge[] = graph.edges.map((edge) => ({
-    id: edge.id,
+  const nodes: Node[] = graph.nodes.map((node, index) => {
+    const data = asRecord(node.data);
+    const label = node.label ?? node.name ?? (typeof data?.label === 'string' ? data.label : node.id);
+    const kind = node.kind ?? node.type ?? (typeof data?.kind === 'string' ? data.kind : 'agent');
+    return {
+      id: node.id,
+      position: node.position ?? { x: 40 + (index % 3) * 240, y: 40 + Math.floor(index / 3) * 140 },
+      data: { ...(node.data ?? {}), label, kind },
+    };
+  });
+  const edges: Edge[] = graph.edges.map((edge, index) => ({
+    id: edge.id ?? `make-edge-${index}`,
     source: edge.source,
     target: edge.target,
     type: edge.type ?? 'smoothstep',
-    label: edge.label,
+    label: edge.label ?? edge.relation,
   }));
   return <div className="make-flow-canvas" aria-label="Graphe Make React Flow"><ReactFlowProvider><ReactFlow nodes={nodes} edges={edges} fitView nodesDraggable={false} nodesConnectable={false} elementsSelectable={false} deleteKeyCode={null}><Background /><Controls showInteractive={false} /></ReactFlow></ReactFlowProvider></div>;
 }
@@ -113,27 +122,31 @@ function DomainResult({ response, compact, onError }: { response: MakeGeneration
   ];
   const metrics = object?.metrics;
   const graph = graphFromResult(object);
+  const summary = object?.summaryFr ?? object?.summary;
   const code = typeof result === 'string' ? result : object?.code ?? object?.sourceCode;
-  const mermaid = typeof result === 'string' ? result : object?.mermaid ?? object?.diagram;
+  const mermaid = typeof result === 'string' ? result : object?.diagramCode ?? object?.mermaid ?? object?.diagram;
   const openflowkit = object?.openflowkit ?? object?.flowkit;
   const multiSectionDomains = ['cad3d', 'mechanical', 'electronics', 'sysml', 'workflow'] as const;
   const hasMultiSections = multiSectionDomains.some((domain) => object?.[domain] !== undefined);
 
   return <div className={compact ? 'make-domain-result make-domain-compact' : 'make-domain-result'}>
-    {!compact && <div className="make-result-heading"><div><p className="eyebrow">MAKE AGENTS · {response.domain}</p><h3>Résultat {response.engine}</h3></div><span className="status-badge status-success">DONE</span></div>}
+    {!compact && <div className="make-result-heading"><div><p className="eyebrow">MAKE AGENTS · {response.domain}</p><h3>Résultat {response.engine}</h3></div><span className="status-badge status-success">{response.status ?? 'DONE'}</span></div>}
+    {response.agentLogs.length > 0 && <section className="make-agent-logs" aria-label="Journaux de l’agent Make"><h4>Journaux de l’agent</h4><ol>{response.agentLogs.map((entry, index) => <li key={`${entry}-${index}`}><code>{entry}</code></li>)}</ol></section>}
     {metrics && <Metrics metrics={metrics} />}
-    {object?.summary && <p className="settings-muted">{object.summary}</p>}
+    {summary && <p className="settings-muted make-summary">{summary}</p>}
     {response.domain === 'cad3d' && <>
       {code ? <><JsonSection title="Source OpenJSCAD" value={code} /><CadExecution code={code} material={object?.material} onError={onError} /></> : <p role="alert" className="inline-error">Le résultat CAO ne contient pas de source OpenJSCAD validée.</p>}
     </>}
     {(response.domain === 'mechanical' || response.domain === 'electronics') && <>
       {object?.bom && <section className="make-json-section"><h4>BOM</h4><RecordsTable rows={object.bom} /></section>}
+      {object?.components && <section className="make-json-section"><h4>Composants</h4><RecordsTable rows={object.components} /></section>}
       {object?.connections && <section className="make-json-section"><h4>Connexions</h4><RecordsTable rows={object.connections} /></section>}
       {object?.formulas !== undefined && <JsonSection title="Formules" value={object.formulas} />}
-      {!object?.bom && !object?.connections && object?.formulas === undefined && <JsonSection title="Résultat mécanique / électronique" value={result} />}
+      {object?.formulasLatex && <FormulasLatex formulas={object.formulasLatex} />}
+      {!object?.bom && !object?.components && !object?.connections && object?.formulas === undefined && object?.formulasLatex === undefined && <JsonSection title="Résultat mécanique / électronique" value={result} />}
     </>}
     {response.domain === 'sysml' && <>
-      {mermaid && <JsonSection title="Source Mermaid" value={mermaid} />}
+      {mermaid && <JsonSection title="Diagramme Mermaid (source)" value={mermaid} />}
       {openflowkit !== undefined && <JsonSection title="OpenFlowKit" value={openflowkit} />}
       {graph && <FlowCanvas graph={graph} />}
       {!mermaid && openflowkit === undefined && !graph && <JsonSection title="Diagramme SysML" value={result} />}
@@ -155,7 +168,7 @@ function DomainResult({ response, compact, onError }: { response: MakeGeneration
 
 export function MakeResultPanel({ response, compact = false, onError = () => undefined }: { response: MakeGenerationResult; compact?: boolean; onError?: (message: string) => void }) {
   return <section className={compact ? 'make-result-panel make-result-compact' : 'make-result-panel'} data-testid="make-result">
-    {!compact && <div className="make-result-meta"><span>Job <code>{response.jobId}</code></span><span>Durée <strong>{response.durationMs} ms</strong></span><span>Provider <strong>{response.provider}</strong></span></div>}
+    {!compact && <div className="make-result-meta"><span>Job <code>{response.jobId}</code></span><span>Durée <strong>{response.durationMs} ms</strong></span><span>Provider <strong>{response.provider}</strong></span>{response.status && <span>Statut <strong>{response.status}</strong></span>}{response.completedAt && <span>Terminé <strong>{response.completedAt}</strong></span>}</div>}
     <DomainResult response={response} compact={compact} onError={onError} />
   </section>;
 }

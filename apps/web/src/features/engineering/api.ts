@@ -163,12 +163,29 @@ export function subscribeGenerationJob(
 }
 
 function makeErrorMessage(payload: unknown, status: number): string {
+  const apiError = typeof payload === 'object' && payload !== null
+    ? ApiErrorSchema.safeParse(payload)
+    : null;
+  let message: string;
   if (typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'string') {
-    return payload.error;
+    message = payload.error;
+  } else if (apiError?.success) {
+    message = `${apiError.data.error.code}: ${apiError.data.error.message}`;
+  } else {
+    message = `Erreur Make HTTP ${status} au format invalide.`;
   }
-  const error = ApiErrorSchema.safeParse(payload);
-  if (error.success) return `${error.data.error.code}: ${error.data.error.message}`;
-  return `Erreur Make HTTP ${status} au format invalide.`;
+  let details: unknown;
+  if (typeof payload === 'object' && payload !== null && 'details' in payload) details = payload.details;
+  else if (apiError?.success) details = apiError.data.error.details;
+  if (typeof details !== 'object' || details === null || !('issues' in details) || !Array.isArray(details.issues)) return message;
+  const locations = details.issues.map((issue: unknown) => {
+    if (typeof issue !== 'object' || issue === null) return null;
+    const entry = issue as { path?: unknown; message?: unknown };
+    const path = typeof entry.path === 'string' ? entry.path : 'racine';
+    const issueMessage = typeof entry.message === 'string' ? entry.message : 'champ invalide';
+    return `${path}: ${issueMessage}`;
+  }).filter((entry): entry is string => entry !== null).join(' · ');
+  return locations && !message.includes(locations) ? `${message} — ${locations}` : message;
 }
 
 /** Appel relative : l’URL du webhook reste exclusivement dans le serveur. */

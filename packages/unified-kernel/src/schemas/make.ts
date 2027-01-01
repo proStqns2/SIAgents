@@ -46,6 +46,7 @@ export const MakeRequestSchema = z.object({
 export type MakeRequest = z.infer<typeof MakeRequestSchema>;
 
 const LogObjectSchema = z.object({
+  step: z.string().min(1).max(80).optional(),
   stage: z.string().min(1).max(80).optional(),
   message: z.string().min(1).max(4_000).optional(),
   log: z.string().min(1).max(4_000).optional(),
@@ -88,6 +89,7 @@ export const MakeWebhookPayloadSchema = z.object({
   domain: MakeDomainSchema.optional(),
   durationMs: z.number().nonnegative().finite().optional(),
   status: z.string().trim().min(1).max(80).optional(),
+  completedAt: z.string().trim().min(1).max(100).optional(),
 }).strict().superRefine((payload, context) => {
   const candidates = [payload.result, payload.output, payload.data].filter((value) => value !== undefined);
   if (candidates.length !== 1) {
@@ -124,9 +126,10 @@ export const MakeFlowNodeSchema = z.object({
 }).strict();
 
 export const MakeFlowEdgeSchema = z.object({
-  id: z.string().min(1).max(200),
+  id: z.string().min(1).max(200).optional(),
   source: z.string().min(1).max(160),
   target: z.string().min(1).max(160),
+  relation: z.string().max(200).optional(),
   type: z.string().max(80).optional(),
   label: z.string().max(200).optional(),
 }).strict();
@@ -142,11 +145,14 @@ export const MakeResultObjectSchema = z.object({
   sourceCode: z.string().max(200_000).optional(),
   mermaid: z.string().max(200_000).optional(),
   diagram: z.string().max(200_000).optional(),
+  diagramCode: z.string().max(200_000).optional(),
   openflowkit: JsonValueSchema.optional(),
   flowkit: JsonValueSchema.optional(),
   bom: z.array(JsonValueSchema).max(1_000).optional(),
+  components: z.array(JsonValueSchema).max(1_000).optional(),
   connections: z.array(JsonValueSchema).max(1_000).optional(),
   formulas: JsonValueSchema.optional(),
+  formulasLatex: z.array(z.string().max(4_000)).max(100).optional(),
   metrics: MakeMetricsSchema.optional(),
   warnings: z.array(z.union([z.string(), z.record(z.string(), JsonValueSchema)])).max(100).optional(),
   graph: MakeFlowGraphSchema.optional(),
@@ -154,6 +160,7 @@ export const MakeResultObjectSchema = z.object({
   edges: z.array(MakeFlowEdgeSchema).max(1_000).optional(),
   title: z.string().max(200).optional(),
   summary: z.string().max(4_000).optional(),
+  summaryFr: z.string().max(20_000).optional(),
   status: z.string().max(80).optional(),
   engine: z.string().max(80).optional(),
   parameters: JsonValueSchema.optional(),
@@ -188,6 +195,8 @@ export const MakeGenerationResultSchema = z.object({
   agentLogs: z.array(z.string()),
   warnings: z.array(z.string()),
   durationMs: z.number().nonnegative().finite(),
+  status: z.string().trim().min(1).max(80).optional(),
+  completedAt: z.string().trim().min(1).max(100).optional(),
 }).strict();
 export type MakeGenerationResult = z.infer<typeof MakeGenerationResultSchema>;
 

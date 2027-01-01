@@ -1,6 +1,7 @@
 import {
   MakeGenerationResultSchema,
   MakeHealthSchema,
+  MakeResultObjectSchema,
   MakeResultSchema,
   MakeRequestSchema,
   MakeWebhookPayloadSchema,
@@ -9,7 +10,7 @@ import {
   type MakeHealth,
   type MakeRequest,
 } from '@nexus-cad/unified-kernel';
-import { AiHttpError, zodIssues } from './errors.js';
+import { AiHttpError, zodIssues, type AiIssue } from './errors.js';
 
 export const MAKE_TIMEOUT_MS = 35_000;
 
@@ -36,6 +37,44 @@ const DEFAULT_ENGINE: Record<MakeDomain, string> = {
   workflow: 'react-flow',
   multi: 'make',
 };
+
+function joinIssuePath(parts: unknown[]): string {
+  return parts.map(String).join('.') || 'root';
+}
+
+/** Conserve les chemins précis, y compris les clés refusées par un objet strict. */
+function detailedIssues(
+  error: Parameters<typeof zodIssues>[0],
+  prefix: unknown[] = [],
+): AiIssue[] {
+  return error.issues.flatMap((issue) => {
+    const pathParts = [...prefix, ...issue.path];
+    if (issue.code === 'unrecognized_keys') {
+      return issue.keys.map((key) => ({
+        path: joinIssuePath([...pathParts, key]),
+        message: issue.message,
+      }));
+    }
+    return [{ path: joinIssuePath(pathParts), message: issue.message }];
+  });
+}
+
+function validationError(
+  status: number,
+  code: string,
+  message: string,
+  error: Parameters<typeof zodIssues>[0],
+  prefix: unknown[] = [],
+): AiHttpError {
+  const issues = detailedIssues(error, prefix);
+  const fields = issues.map((issue) => `${issue.path}: ${issue.message}`).join(' · ');
+  return new AiHttpError(
+    status,
+    code,
+    fields ? `${message} Champs fautifs : ${fields}` : message,
+    { issues },
+  );
+}
 
 function missingConfiguration(): AiHttpError {
   return new AiHttpError(503, 'MAKE_NOT_CONFIGURED', 'MAKE_WEBHOOK_URL non configurée côté serveur.');
@@ -77,11 +116,13 @@ function parseRequest(input: unknown): MakeRequest {
 function logText(value: unknown): string {
   if (typeof value === 'string') return value;
   if (typeof value !== 'object' || value === null) return '';
-  const entry = value as { stage?: unknown; message?: unknown; log?: unknown; text?: unknown; level?: unknown };
+  const entry = value as { step?: unknown; stage?: unknown; message?: unknown; log?: unknown; text?: unknown; level?: unknown };
   const message = typeof entry.message === 'string'
     ? entry.message
     : typeof entry.log === 'string' ? entry.log : typeof entry.text === 'string' ? entry.text : '';
-  const stage = typeof entry.stage === 'string' ? entry.stage : '';
+  const stage = typeof entry.step === 'string'
+    ? entry.step
+    : typeof entry.stage === 'string' ? entry.stage : '';
   const level = typeof entry.level === 'string' ? entry.level : '';
   return [stage, level, message].filter(Boolean).join(' · ');
 }
@@ -193,21 +234,38 @@ export async function generateMake(
   const payload = await postMake(url, request, env, options);
   const parsed = MakeWebhookPayloadSchema.safeParse(payload);
   if (!parsed.success) {
-    throw new AiHttpError(502, 'MAKE_RESPONSE_INVALID', 'La réponse Make ne respecte pas le contrat JSON attendu.', {
-      issues: zodIssues(parsed.error),
-    });
+    throw validationError(
+      502,
+      'MAKE_RESPONSE_INVALID',
+      'La réponse Make ne respecte pas le contrat JSON attendu.',
+      parsed.error,
+    );
   }
   const body = parsed.data;
   const rawResult = body.result !== undefined
     ? body.result
     : body.output !== undefined ? body.output : body.data;
-  const parsedResult = MakeResultSchema.safeParse(normalizeResult(rawResult));
+  const normalizedResult = normalizeResult(rawResult);
+  const parsedResult = MakeResultSchema.safeParse(normalizedResult);
   if (!parsedResult.success) {
-    throw new AiHttpError(502, 'MAKE_RESULT_INVALID', 'Le résultat métier Make ne respecte pas le contrat attendu.', {
-      issues: zodIssues(parsedResult.error),
-    });
+    // Une union Zod masque les champs fautifs d’un objet. On revalide alors
+    // l’objet directement pour renvoyer des chemins comme result.summaryFr.
+    const objectResult = typeof normalizedResult === 'object' && normalizedResult !== null && !Array.isArray(normalizedResult)
+      ? MakeResultObjectSchema.safeParse(normalizedResult)
+      : null;
+    const error = objectResult && !objectResult.success ? objectResult.error : parsedResult.error;
+    throw validationError(
+      502,
+      'MAKE_RESULT_INVALID',
+      'Le résultat métier Make ne respecte pas le contrat attendu.',
+      error,
+      ['result'],
+    );
   }
   const result = parsedResult.data;
+  const resultEngine = typeof result === 'object' && result !== null && !Array.isArray(result)
+    ? result.engine
+    : undefined;
   const agentLogs = (body.agentLogs ?? []).map(logText).filter(Boolean);
   const warnings = (body.warnings ?? []).map(warningText).filter(Boolean);
   return MakeGenerationResultSchema.parse({
@@ -215,11 +273,13 @@ export async function generateMake(
     jobId: request.jobId,
     provider: 'make',
     domain: request.domain,
-    engine: body.engine ?? DEFAULT_ENGINE[request.domain],
+    engine: body.engine ?? resultEngine ?? DEFAULT_ENGINE[request.domain],
     result,
     agentLogs,
     warnings,
     durationMs: Math.max(0, now() - started),
+    ...(body.status === undefined ? {} : { status: body.status }),
+    ...(body.completedAt === undefined ? {} : { completedAt: body.completedAt }),
   });
 }
 
