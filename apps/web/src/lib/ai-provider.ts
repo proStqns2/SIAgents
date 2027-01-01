@@ -49,9 +49,9 @@ export function usePreferredAiProvider() {
 
 /** Préférence de l’Atelier seulement ; les autres ateliers conservent AiProvider. */
 export function getPreferredAtelierProvider(): AtelierProvider {
-  return readProvider(AtelierProviderSchema, 'arena');
+  return readProvider(AtelierProviderSchema, 'make');
 }
 
 export function usePreferredAtelierProvider() {
-  return useProvider<AtelierProvider>(AtelierProviderSchema, 'arena');
+  return useProvider<AtelierProvider>(AtelierProviderSchema, 'make');
 }

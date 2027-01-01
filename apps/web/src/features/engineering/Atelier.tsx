@@ -415,9 +415,9 @@ export function Atelier() {
             setMakeStage('idle');
           }
         }}>
-          <option value="arena">Arena AI · recommandé</option>
+          <option value="arena">Arena AI</option>
           <option value="huggingface">Hugging Face · Texte → 3D</option>
-          <option value="make">Make Agents (Gemini Orchestrator)</option>
+          <option value="make">Make Agents (Gemini Orchestrator) · défaut</option>
         </select>
         <div className="ai-provider-health">
           {atelierProvider === 'make' ? <>

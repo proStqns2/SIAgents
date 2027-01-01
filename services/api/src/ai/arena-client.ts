@@ -1,4 +1,4 @@
-import type { ArenaConfig, ArenaRuntimeOptions } from './config.js';
+import { normalizeArenaModel, type ArenaConfig, type ArenaRuntimeOptions } from './config.js';
 import { AiHttpError } from './errors.js';
 import type { ChatMessage } from './prompt.js';
 
@@ -13,6 +13,8 @@ export interface ArenaRequestOptions extends ArenaRuntimeOptions {
   responseFormat?: 'json' | 'text';
 }
 
+const ARENA_MAX_OUTPUT_TOKENS = 8_000;
+
 function headers(config: ArenaConfig): Record<string, string> {
   return {
     Accept: 'application/json',
@@ -21,34 +23,8 @@ function headers(config: ArenaConfig): Record<string, string> {
   };
 }
 
-async function fetchWithTimeout(
-  url: string,
-  init: RequestInit,
-  timeoutMs: number,
-  fetchImpl: typeof fetch,
-): Promise<Response> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), Math.max(1, timeoutMs));
-  try {
-    return await fetchImpl(url, { ...init, signal: controller.signal });
-  } catch (error) {
-    if (controller.signal.aborted) {
-      throw new AiHttpError(504, 'ARENA_TIMEOUT', 'Le service Arena AI a dépassé le timeout.');
-    }
-    if (error instanceof AiHttpError) throw error;
-    const detail = error instanceof Error ? error.message : 'erreur réseau';
-    throw new AiHttpError(502, 'ARENA_NETWORK_ERROR', `Impossible de joindre Arena AI : ${detail}`);
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-async function readJson(response: Response): Promise<unknown> {
-  try {
-    return await response.json();
-  } catch {
-    throw new AiHttpError(502, 'ARENA_INVALID_RESPONSE', 'La réponse Arena AI n’est pas du JSON valide.');
-  }
+function arenaTimeout(): AiHttpError {
+  return new AiHttpError(504, 'ARENA_TIMEOUT', 'Le service Arena AI a dépassé le timeout.');
 }
 
 function assertUpstreamOk(response: Response): void {
@@ -68,19 +44,60 @@ function assertUpstreamOk(response: Response): void {
   throw new AiHttpError(502, 'ARENA_UPSTREAM_ERROR', `Arena AI a répondu avec le statut HTTP ${response.status}.`);
 }
 
+/**
+ * Exécute la requête et la lecture du corps dans le même délai. Auparavant,
+ * le timer était annulé dès les en-têtes reçus : un corps bloqué pouvait donc
+ * dépasser le délai global sans produire ARENA_TIMEOUT.
+ */
+async function fetchJsonWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+  fetchImpl: typeof fetch,
+): Promise<unknown> {
+  const controller = new AbortController();
+  const delay = Number.isFinite(timeoutMs) ? Math.max(1, timeoutMs) : 10_000;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(arenaTimeout());
+    }, delay);
+  });
+  try {
+    const response = await Promise.race([
+      fetchImpl(url, { ...init, signal: controller.signal }),
+      timeout,
+    ]);
+    assertUpstreamOk(response);
+    try {
+      return await Promise.race([response.json() as Promise<unknown>, timeout]);
+    } catch (error) {
+      if (error instanceof AiHttpError) throw error;
+      if (controller.signal.aborted) throw arenaTimeout();
+      throw new AiHttpError(502, 'ARENA_INVALID_RESPONSE', 'La réponse Arena AI n’est pas du JSON valide.');
+    }
+  } catch (error) {
+    if (error instanceof AiHttpError) throw error;
+    if (controller.signal.aborted) throw arenaTimeout();
+    const detail = error instanceof Error ? error.message : 'erreur réseau';
+    throw new AiHttpError(502, 'ARENA_NETWORK_ERROR', `Impossible de joindre Arena AI : ${detail}`);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 export async function listArenaModels(
   config: ArenaConfig,
   options: ArenaRequestOptions = {},
 ): Promise<string[]> {
   const fetchImpl = options.fetchImpl ?? fetch;
-  const response = await fetchWithTimeout(
+  const payload = await fetchJsonWithTimeout(
     `${config.baseUrl}/models`,
     { method: 'GET', headers: headers(config) },
     Math.min(options.timeoutMs ?? 5_000, 25_000),
     fetchImpl,
   );
-  assertUpstreamOk(response);
-  const payload = await readJson(response);
   if (typeof payload !== 'object' || payload === null || !('data' in payload) || !Array.isArray(payload.data)) {
     throw new AiHttpError(502, 'ARENA_INVALID_RESPONSE', 'La liste des modèles Arena AI est invalide.');
   }
@@ -96,15 +113,11 @@ export async function listArenaModels(
 
 export async function resolveArenaModel(
   config: ArenaConfig,
-  options: ArenaRequestOptions = {},
+  _options: ArenaRequestOptions = {},
 ): Promise<string> {
-  if (config.model !== 'auto') return config.model;
-  const models = await listArenaModels(config, options);
-  const model = models[0];
-  if (!model) {
-    throw new AiHttpError(503, 'ARENA_MODEL_UNAVAILABLE', 'Aucun modèle Arena AI n’est disponible.');
-  }
-  return model;
+  // Arena Auto est un routeur côté API : ne pas choisir arbitrairement le
+  // premier modèle direct renvoyé par /models (souvent non facturable).
+  return normalizeArenaModel(config.model);
 }
 
 export async function requestArenaChat(
@@ -114,14 +127,17 @@ export async function requestArenaChat(
   options: ArenaRequestOptions = {},
 ): Promise<ArenaChatResult> {
   const fetchImpl = options.fetchImpl ?? fetch;
-  const response = await fetchWithTimeout(
+  const payload = await fetchJsonWithTimeout(
     `${config.baseUrl}/chat/completions`,
     {
       method: 'POST',
       headers: headers(config),
       body: JSON.stringify({
-        model,
+        model: normalizeArenaModel(model),
         messages,
+        stream: false,
+        // Arena refuse les requêtes sans borne de coût (billing_unbounded_request).
+        max_tokens: ARENA_MAX_OUTPUT_TOKENS,
         ...(options.responseFormat === 'text'
           ? { temperature: 0.2 }
           : { response_format: { type: 'json_object' }, temperature: 0.15 }),
@@ -130,8 +146,6 @@ export async function requestArenaChat(
     Math.min(options.timeoutMs ?? 10_000, 25_000),
     fetchImpl,
   );
-  assertUpstreamOk(response);
-  const payload = await readJson(response);
   if (typeof payload !== 'object' || payload === null || !('choices' in payload) || !Array.isArray(payload.choices)) {
     throw new AiHttpError(502, 'ARENA_INVALID_RESPONSE', 'La réponse de chat Arena AI est invalide.');
   }

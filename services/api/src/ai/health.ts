@@ -1,6 +1,6 @@
 import { ArenaHealthSchema, type ArenaHealth } from '@nexus-cad/unified-kernel';
 import { listArenaModels } from './arena-client.js';
-import { getArenaConfig, type ArenaRuntimeOptions } from './config.js';
+import { getArenaConfig, normalizeArenaModel, type ArenaRuntimeOptions } from './config.js';
 import { AiHttpError } from './errors.js';
 
 export async function getArenaHealth(options: ArenaRuntimeOptions = {}): Promise<ArenaHealth> {
@@ -18,22 +18,22 @@ export async function getArenaHealth(options: ArenaRuntimeOptions = {}): Promise
   }
 
   const started = now();
-  let configuredModel: string | null = env.ARENA_MODEL?.trim() || 'auto';
-  if (configuredModel === 'auto') configuredModel = null;
+  const configuredModel = normalizeArenaModel(env.ARENA_MODEL);
   try {
     const config = getArenaConfig(env);
-    const models = await listArenaModels(config, {
+    // La sonde vérifie l’accès à l’API, mais ne choisit pas arbitrairement un
+    // modèle direct : Arena Auto route lui-même la requête.
+    await listArenaModels(config, {
       ...options,
       env,
       fetchImpl: options.fetchImpl ?? fetch,
       timeoutMs: 5_000,
     });
-    const model = config.model === 'auto' ? models[0] ?? null : config.model;
     return ArenaHealthSchema.parse({
       configured: true,
       reachable: true,
       latencyMs: Math.max(0, now() - started),
-      model,
+      model: config.model,
     });
   } catch (error) {
     const aiError = error instanceof AiHttpError

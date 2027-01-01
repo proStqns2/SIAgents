@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { generateEngineering } from '../src/ai/generate-engineering';
 import { getArenaHealth } from '../src/ai/health';
+import { getDoomHealth } from '../src/doom/health';
+import { requestArenaChat } from '../src/ai/arena-client';
 
 const blueprint = {
   schemaVersion: 'nexus.engineering-blueprint/v1',
@@ -116,6 +118,71 @@ describe('routeur Arena AI', () => {
     );
     expect(result.blueprint.title).toBe('Fixture serveur');
     expect(JSON.stringify(result)).not.toContain('legacy-test-key');
+  });
+
+  it('utilise arena-auto directement avec une requête Chat Completions bornée', async () => {
+    const fetchMock = vi.fn(async () => chatResponse(JSON.stringify(blueprint)));
+    await generateEngineering(
+      { prompt: 'Fixture auto', domain: 'cad3d' },
+      { env: { ...env, ARENA_MODEL: 'auto' }, fetchImpl: fetchMock as typeof fetch },
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toBe('https://arena.test/v1/chat/completions');
+    const body = requestBody(init);
+    expect(body).toMatchObject({
+      model: 'arena-auto',
+      stream: false,
+      response_format: { type: 'json_object' },
+    });
+    expect(body.max_tokens).toEqual(expect.any(Number));
+    expect(body.max_tokens).toBeGreaterThan(0);
+  });
+
+  it('applique ARENA_TIMEOUT même si la lecture du corps reste bloquée', async () => {
+    const stalledResponse = {
+      ok: true,
+      status: 200,
+      json: () => new Promise<unknown>(() => undefined),
+    } as unknown as Response;
+    const fetchMock = vi.fn(async () => stalledResponse);
+    await expect(requestArenaChat(
+      { apiKey: 'test-only-key', baseUrl: 'https://arena.test/v1', model: 'arena-auto' },
+      [{ role: 'user', content: 'Sonde' }],
+      'auto',
+      { fetchImpl: fetchMock as typeof fetch, timeoutMs: 5 },
+    )).rejects.toMatchObject({ status: 504, code: 'ARENA_TIMEOUT' });
+  }, 200);
+
+  it.each([
+    [400, 'ARENA_BAD_REQUEST'],
+    [422, 'ARENA_BAD_REQUEST'],
+    [429, 'ARENA_RATE_LIMIT'],
+    [504, 'ARENA_TIMEOUT'],
+    [500, 'ARENA_UPSTREAM_ERROR'],
+  ])('mappe l’erreur amont HTTP %i sans diffuser les secrets', async (status, code) => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({
+      error: { code: 'upstream_detail', message: 'test-only-key' },
+    }), { status }));
+    await expect(requestArenaChat(
+      { apiKey: 'test-only-key', baseUrl: 'https://arena.test/v1', model: 'arena-auto' },
+      [{ role: 'user', content: 'Requête' }],
+      'arena-auto',
+      { fetchImpl: fetchMock as typeof fetch },
+    )).rejects.toSatisfy((error: unknown) => {
+      expect(error).toMatchObject({ status: status === 500 ? 502 : status === 429 ? 429 : status === 504 ? 504 : 422, code });
+      expect(JSON.stringify(error)).not.toContain('test-only-key');
+      return true;
+    });
+  });
+
+  it('annonce arena-auto dans l’état Doom non sondé', async () => {
+    const health = await getDoomHealth({ env: { ...env, ARENA_MODEL: 'auto' }, probe: false });
+    expect(health.providers.find((provider) => provider.provider === 'arena')).toMatchObject({
+      configured: true,
+      reachable: null,
+      model: 'arena-auto',
+    });
   });
 
   it('teste la connectivité sans exposer la clé', async () => {

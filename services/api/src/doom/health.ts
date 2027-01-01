@@ -4,7 +4,7 @@ import {
   type DoomProvider,
   type DoomProviderHealth,
 } from '@nexus-cad/unified-kernel';
-import type { ArenaRuntimeOptions } from '../ai/config.js';
+import { normalizeArenaModel, type ArenaRuntimeOptions } from '../ai/config.js';
 import { getArenaHealth } from '../ai/health.js';
 import { getHuggingFaceHealth } from '../ai/huggingface.js';
 import { getGeminiHealth } from '../ai/gemini.js';
@@ -81,7 +81,7 @@ export async function getDoomHealth(options: DoomHealthOptions = {}): Promise<Do
     unprobedStatus(
       'arena',
       arenaConfigured,
-      env.ARENA_MODEL?.trim() || (arenaConfigured ? 'auto' : null),
+      arenaConfigured ? normalizeArenaModel(env.ARENA_MODEL) : null,
       arenaConfigured ? undefined : 'ARENA_API_KEY n’est pas configurée côté serveur.',
     ),
     unprobedStatus(

@@ -2,6 +2,13 @@ import { AiHttpError } from './errors.js';
 
 /** URL fournie par le cahier des charges ; elle reste configurable sans modifier le code. */
 export const DEFAULT_ARENA_BASE_URL = 'https://api.arena.ai/v1';
+export const ARENA_AUTO_MODEL = 'arena-auto';
+
+/** `auto` est l’alias historique de configuration ; Arena attend `arena-auto`. */
+export function normalizeArenaModel(value: string | undefined): string {
+  const model = value?.trim();
+  return !model || model.toLowerCase() === 'auto' ? ARENA_AUTO_MODEL : model;
+}
 
 export interface ArenaConfig {
   apiKey: string;
@@ -47,6 +54,6 @@ export function getArenaConfig(env: NodeJS.ProcessEnv = process.env): ArenaConfi
     throw new AiHttpError(401, 'ARENA_KEY_MISSING', 'ARENA_API_KEY n’est pas configurée côté serveur.');
   }
   const baseUrl = normalizeBaseUrl(env.ARENA_BASE_URL?.trim() || DEFAULT_ARENA_BASE_URL, env);
-  const model = env.ARENA_MODEL?.trim() || 'auto';
+  const model = normalizeArenaModel(env.ARENA_MODEL);
   return { apiKey, baseUrl, model };
 }
